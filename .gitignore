@@ -14,7 +14,6 @@ gallery/api/showcase.json
 .DS_Store
 .synapse/
 __pycache__/
-CLAUDE.md
 AGENT.md
 PRODUCT.md
 /shots/
@@ -34,3 +33,10 @@ PRODUCT.md
 /shot-polish/after-v1/
 /shot-polish/final/
 /shot-polish/_work/
+
+# Vmotion: generated per render, never committed
+episodes/*/out/
+studio/out/
+studio/public/episode/
+studio/public/avatar/
+.cache/

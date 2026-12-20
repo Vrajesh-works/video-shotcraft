@@ -1,0 +1,5 @@
+node_modules/
+out/
+# staged per render by scripts/stage_episode.py; never committed
+public/episode/
+public/avatar/

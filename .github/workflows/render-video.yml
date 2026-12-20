@@ -1,0 +1,298 @@
+name: Render video
+
+# Deterministic render engine. No AI models, no API keys: it only runs the
+# scripts and Remotion code already committed to the repo.
+#
+# Trigger: push a voiceover to episodes/<slug>/voice.wav (or voice.mp3), or run
+# it by hand from the Actions tab with the episode folder name.
+#
+# Output: one artifact per episode, "vmotion-<slug>", holding
+#   final-16x9.mp4, final-9x16.mp4, thumb-16x9.png, metadata.md
+
+on:
+  push:
+    paths:
+      - 'episodes/*/voice.wav'
+      - 'episodes/*/voice.mp3'
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: 'Episode folder under episodes/ (for example: example-template)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}-${{ inputs.episode || github.sha }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '22'
+  DEEPFILTER_VERSION: '0.5.6'
+  RHUBARB_VERSION: '1.14.0'
+  FORCE_COLOR: '0'
+
+jobs:
+  detect:
+    name: Find episodes to render
+    runs-on: ubuntu-latest
+    outputs:
+      episodes: ${{ steps.find.outputs.episodes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List episodes with a new voiceover
+        id: find
+        env:
+          INPUT_EPISODE: ${{ inputs.episode }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$INPUT_EPISODE" ]; then
+            names="$INPUT_EPISODE"
+          else
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              files=$(git show --name-only --pretty=format: HEAD)
+            else
+              files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            fi
+            names=$(printf '%s\n' "$files" | grep -E '^episodes/[^/]+/voice\.(wav|mp3)$' | cut -d/ -f2 | sort -u || true)
+          fi
+          NAMES="$names" python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, re, sys
+          from pathlib import Path
+          ok = []
+          for name in os.environ.get("NAMES", "").split():
+              ep = Path("episodes") / name
+              if not re.fullmatch(r"[A-Za-z0-9._-]+", name) or not ep.is_dir():
+                  print(f"::warning::skipping '{name}': not an episode folder", file=sys.stderr)
+                  continue
+              if not any((ep / f).is_file() for f in ("voice.wav", "voice.mp3")):
+                  print(f"::warning::skipping '{name}': no voice.wav or voice.mp3", file=sys.stderr)
+                  continue
+              for need in ("script.txt", "storyboard.json"):
+                  if not (ep / need).is_file():
+                      print(f"::error::{ep / need} is missing", file=sys.stderr)
+                      raise SystemExit(1)
+              ok.append(name)
+          print("episodes=" + json.dumps(ok))
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+  prepare:
+    name: Audio chain + Manim (${{ matrix.episode }})
+    needs: detect
+    if: needs.detect.outputs.episodes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ${{ fromJSON(needs.detect.outputs.episodes) }}
+    env:
+      EP: episodes/${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: System packages (FFmpeg, Pango/Cairo for Manim)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+          # LaTeX is large; install it only when a Manim scene actually uses Tex/MathTex.
+          if ls "$EP"/manim/*.py >/dev/null 2>&1 && grep -qE '\b(Math)?Tex\(' "$EP"/manim/*.py; then
+            sudo apt-get install -y -q --no-install-recommends texlive-latex-base texlive-latex-extra \
+              texlive-fonts-recommended texlive-science dvisvgm
+          fi
+
+      - name: Cache deep-filter and Rhubarb binaries
+        id: bincache
+        uses: actions/cache@v4
+        with:
+          path: ~/vmotion-bin
+          key: bins-df${{ env.DEEPFILTER_VERSION }}-rh${{ env.RHUBARB_VERSION }}
+
+      - name: Download deep-filter ${{ env.DEEPFILTER_VERSION }} and Rhubarb ${{ env.RHUBARB_VERSION }}
+        if: steps.bincache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/vmotion-bin
+          curl -fsSL --retry 3 -o ~/vmotion-bin/deep-filter \
+            "https://github.com/Rikorose/DeepFilterNet/releases/download/v${DEEPFILTER_VERSION}/deep-filter-${DEEPFILTER_VERSION}-x86_64-unknown-linux-musl"
+          chmod +x ~/vmotion-bin/deep-filter
+          curl -fsSL --retry 3 -o /tmp/rhubarb.zip \
+            "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v${RHUBARB_VERSION}/Rhubarb-Lip-Sync-${RHUBARB_VERSION}-Linux.zip"
+          unzip -q /tmp/rhubarb.zip -d ~/vmotion-bin
+
+      - name: Put binaries on PATH
+        run: |
+          echo "$HOME/vmotion-bin" >> "$GITHUB_PATH"
+          echo "$HOME/vmotion-bin/Rhubarb-Lip-Sync-${RHUBARB_VERSION}-Linux" >> "$GITHUB_PATH"
+
+      - name: Python packages (librosa, pedalboard, Manim)
+        run: pip install -r scripts/requirements.txt
+
+      - name: 1. Polish voice (FFmpeg -> DeepFilterNet -> pedalboard -> trim dead air)
+        run: python scripts/polish_voice.py "$EP" --require-denoise
+
+      - name: 2. Lip sync (Rhubarb -> mouth-cues.json)
+        run: |
+          rhubarb --version
+          rhubarb -q -f json -d "$EP/script.txt" -o "$EP/out/mouth-cues.json" "$EP/out/voice.clean.wav"
+
+      - name: 3. Analyze audio (librosa -> audio-map.json)
+        run: python scripts/analyze_audio.py "$EP"
+
+      - name: 4. Render Manim clips (if any)
+        run: python scripts/render_manim.py "$EP"
+
+      - name: 5. Timeline check + metadata.md
+        run: |
+          python scripts/build_timeline.py "$EP" --no-stage
+          python scripts/build_metadata.py "$EP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: work-${{ matrix.episode }}
+          path: |
+            ${{ env.EP }}/out/
+            !${{ env.EP }}/out/manim_media/
+          retention-days: 3
+          if-no-files-found: error
+
+  render:
+    name: Render ${{ matrix.format }} (${{ matrix.episode }})
+    needs: [detect, prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ${{ fromJSON(needs.detect.outputs.episodes) }}
+        format: ['16x9', '9x16']
+    env:
+      EP: episodes/${{ matrix.episode }}
+      FMT: ${{ matrix.format }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: System packages (FFmpeg + headless Chrome libraries)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg libnss3 libdbus-1-3 libatk1.0-0 \
+            libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 \
+            libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: work-${{ matrix.episode }}
+          path: ${{ env.EP }}/out
+
+      - name: Install Remotion + chrome-headless-shell
+        working-directory: studio
+        run: |
+          npm ci
+          npx remotion browser ensure
+
+      - name: Stage episode into studio/public
+        run: python scripts/build_timeline.py "$EP"
+
+      - name: WebGL smoke test (1 frame)
+        working-directory: studio
+        run: |
+          mkdir -p out
+          npx remotion still src/index.ts WebGLSmoke out/smoke.png --frame=15 \
+            --gl=swangle --chrome-mode=headless-shell --props=public/episode/props.json
+
+      - name: Render Episode-${{ matrix.format }} (concurrency 1)
+        working-directory: studio
+        run: |
+          npx remotion render src/index.ts "Episode-$FMT" "out/video-$FMT.mp4" \
+            --concurrency=1 --gl=swangle --chrome-mode=headless-shell \
+            --props=public/episode/props.json --log=info
+
+      - name: Thumbnail
+        if: matrix.format == '16x9'
+        working-directory: studio
+        run: |
+          npx remotion still src/index.ts Thumbnail-16x9 out/thumb-16x9.png \
+            --gl=swangle --chrome-mode=headless-shell --props=public/episode/props.json
+
+      - name: BGM auto-ducking + loudness normalization (-14 LUFS)
+        run: |
+          BGM=$(python -c "import json;print(json.load(open('$EP/out/timeline.json'))['bgm'])")
+          VOL=$(python -c "import json;print(json.load(open('$EP/out/timeline.json'))['bgmVolume'])")
+          python scripts/mix_audio.py --video "studio/out/video-$FMT.mp4" --out "deliver/final-$FMT.mp4" \
+            --bgm "$BGM" --bgm-volume "$VOL" --lufs -14
+          if [ -f studio/out/thumb-16x9.png ]; then cp studio/out/thumb-16x9.png deliver/; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.episode }}-${{ matrix.format }}
+          path: deliver/
+          retention-days: 3
+          if-no-files-found: error
+
+  package:
+    name: Package deliverables (${{ matrix.episode }})
+    needs: [detect, render]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        episode: ${{ fromJSON(needs.detect.outputs.episodes) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ matrix.episode }}-*
+          path: deliver
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: work-${{ matrix.episode }}
+          path: work
+
+      - name: Collect files
+        run: |
+          cp work/metadata.md deliver/
+          ls -la deliver
+          for f in final-16x9.mp4 final-9x16.mp4 thumb-16x9.png metadata.md; do
+            test -s "deliver/$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          {
+            echo "## ${{ matrix.episode }} is ready for review"
+            echo
+            echo "Download the **vmotion-${{ matrix.episode }}** artifact below."
+            echo
+            cat deliver/metadata.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vmotion-${{ matrix.episode }}
+          path: |
+            deliver/final-16x9.mp4
+            deliver/final-9x16.mp4
+            deliver/thumb-16x9.png
+            deliver/metadata.md
+          retention-days: 30
+          if-no-files-found: error

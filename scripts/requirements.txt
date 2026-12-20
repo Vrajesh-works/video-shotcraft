@@ -1,0 +1,9 @@
+# Python side of the Vmotion render chain (Python 3.11).
+# System tools installed separately: ffmpeg, deep-filter (DeepFilterNet
+# v0.5.6 binary), rhubarb (Rhubarb Lip Sync v1.14.0), and for Manim:
+# libcairo2-dev libpango1.0-dev pkg-config (+ texlive only for MathTex/Tex).
+numpy>=1.26,<3
+soundfile>=0.12
+librosa==0.11.0
+pedalboard==0.9.26
+manim==0.22.1

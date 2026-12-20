@@ -1,0 +1,102 @@
+{
+  "title": "Why small habits compound",
+  "series": "Vmotion / Ep 00",
+  "slug": "example-template",
+  "language": "en",
+  "fps": 30,
+  "bgm": {"track": "tonight-hiphop.mp3", "volume": 0.2},
+  "wipeSfx": "transition-soft.mp3",
+  "avatarRig": "auto",
+  "titles": [
+    "Why 1% Better Every Day Adds Up to 37x",
+    "The Boring Math That Makes Habits Work",
+    "Small Habits, Huge Results: The 37x Rule"
+  ],
+  "thumbnail": {"headline": "1% a day is 37x a year", "kicker": "Habits", "accentWord": "37x"},
+  "youtube": {
+    "description": "One percent a day sounds like nothing. Over a year it is a factor of 37.8. Here is the math, why the first months feel flat, and how to build a habit that survives them.",
+    "tags": ["habits", "compound interest", "self improvement", "atomic habits", "productivity", "1 percent better"],
+    "hashtags": ["habits", "productivity", "math"],
+    "pinnedComment": "What is one habit you would start at 1 percent today?",
+    "shorts": {"title": "1% better every day = 37x in a year", "description": "The math behind small habits. Full video on the channel."}
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "type": "avatar",
+      "chapter": "Intro",
+      "say": "Get one percent better every day for a year and you end up nearly thirty eight times better. Here is why.",
+      "caption": "1% better a day. 37x better a year.",
+      "props": {"framing": "bust", "side": "right"}
+    },
+    {
+      "id": "math-title",
+      "type": "title",
+      "chapter": "The math",
+      "say": "Here is the math.",
+      "seconds": 2.5,
+      "props": {"kicker": "01", "headline": "The math of one percent"}
+    },
+    {
+      "id": "curve",
+      "type": "manim",
+      "chapter": "The math",
+      "say": "Take one point zero one and multiply it by itself three hundred and sixty five times. For months the line barely moves. On day one hundred you are only about two point seven times better. Then it bends, and it keeps bending.",
+      "caption": "1.01 multiplied by itself 365 times",
+      "props": {"file": "manim/compound.py", "scene": "CompoundCurve"}
+    },
+    {
+      "id": "result",
+      "type": "stat",
+      "chapter": "The math",
+      "say": "The result is about thirty seven point eight. Not thirty seven percent better. Thirty seven times.",
+      "props": {"value": 37.8, "decimals": 1, "suffix": "x", "label": "after 365 days at 1 percent"}
+    },
+    {
+      "id": "catch",
+      "type": "avatar",
+      "chapter": "Why it feels slow",
+      "say": "The catch: the first months feel like nothing is happening. That is where most people quit.",
+      "caption": "The flat part is where people quit.",
+      "props": {"framing": "close", "side": "left"}
+    },
+    {
+      "id": "loop",
+      "type": "diagram",
+      "chapter": "The habit loop",
+      "say": "So make the habit automatic. A cue triggers a craving, the craving drives a response, and the reward teaches your brain to do it again.",
+      "caption": "Cue, craving, response, reward",
+      "props": {
+        "heading": "The habit loop",
+        "nodes": [
+          {"id": "cue", "label": "Cue", "x": 0.1, "y": 0.5, "sub": "a trigger you see"},
+          {"id": "craving", "label": "Craving", "x": 0.37, "y": 0.1, "sub": "the want"},
+          {"id": "response", "label": "Response", "x": 0.64, "y": 0.5, "sub": "the habit"},
+          {"id": "reward", "label": "Reward", "x": 0.37, "y": 0.9, "accent": true, "sub": "teaches the loop"}
+        ],
+        "edges": [
+          {"from": "cue", "to": "craving"},
+          {"from": "craving", "to": "response"},
+          {"from": "response", "to": "reward"},
+          {"from": "reward", "to": "cue", "label": "again", "accent": true}
+        ],
+        "steps": [["cue"], ["craving", "cue->craving"], ["response", "craving->response"], ["reward", "response->reward"], ["reward->cue"]]
+      }
+    },
+    {
+      "id": "start",
+      "type": "bullets",
+      "chapter": "Start small",
+      "say": "Start small. Make it obvious, make it easy, and track it so you can see the streak.",
+      "props": {"heading": "Start small", "items": ["Make it obvious", "Make it easy", "Track the streak"]}
+    },
+    {
+      "id": "outro",
+      "type": "avatar",
+      "chapter": "Takeaway",
+      "say": "One percent is invisible today. Give it a year.",
+      "caption": "Invisible today. Obvious in a year.",
+      "props": {"framing": "close", "side": "right"}
+    }
+  ]
+}

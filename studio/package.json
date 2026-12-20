@@ -1,0 +1,30 @@
+{
+  "name": "vmotion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vmotion episode renderer: storyboard-driven explainer compositions with 3D avatar cut-ins (16:9 and 9:16).",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts",
+    "smoke": "remotion still src/index.ts WebGLSmoke out/smoke.png --frame=15 --gl=swangle --chrome-mode=headless-shell",
+    "render:16x9": "remotion render src/index.ts Episode-16x9 out/video-16x9.mp4 --concurrency=1 --gl=swangle --chrome-mode=headless-shell --props=public/episode/props.json",
+    "render:9x16": "remotion render src/index.ts Episode-9x16 out/video-9x16.mp4 --concurrency=1 --gl=swangle --chrome-mode=headless-shell --props=public/episode/props.json",
+    "thumb": "remotion still src/index.ts Thumbnail-16x9 out/thumb-16x9.png --gl=swangle --chrome-mode=headless-shell --props=public/episode/props.json"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.4.2",
+    "@remotion/cli": "4.0.484",
+    "@remotion/google-fonts": "4.0.484",
+    "@remotion/three": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/three": "0.180.0",
+    "typescript": "6.0.3"
+  }
+}

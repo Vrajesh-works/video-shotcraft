@@ -1,0 +1,59 @@
+name: Vmotion studio checks
+
+# Fast pre-merge checks for the Vmotion additions. No secrets, no rendering
+# beyond one WebGL frame.
+on:
+  pull_request:
+    paths:
+      - 'studio/**'
+      - 'scripts/**'
+      - 'episodes/**/storyboard.json'
+      - '.github/workflows/render-video.yml'
+      - '.github/workflows/studio-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Python scripts compile
+        run: python -m py_compile scripts/*.py
+
+      - name: Storyboards resolve (preview timing, no audio)
+        run: |
+          for sb in episodes/*/storyboard.json; do
+            python scripts/build_timeline.py "$(dirname "$sb")" --no-stage
+          done
+
+      - name: Type-check and unit tests
+        working-directory: studio
+        run: |
+          npm ci
+          npx tsc --noEmit -p tsconfig.json
+          npm test
+
+      - name: Headless Chrome libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev \
+            libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 \
+            libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+
+      - name: WebGL smoke frame
+        working-directory: studio
+        run: |
+          npx remotion browser ensure
+          npx remotion still src/index.ts WebGLSmoke out/smoke.png --frame=15 --gl=swangle --chrome-mode=headless-shell

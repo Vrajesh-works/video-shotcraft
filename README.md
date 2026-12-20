@@ -1,3 +1,20 @@
+> ## Vmotion
+>
+> I run this fork as **Vmotion**, my cloud-only video studio for YouTube
+> episodes in any genre. I message Claude from my phone, it writes the script
+> and storyboard into `episodes/<slug>/`, I upload my voiceover, and GitHub
+> Actions renders a 16:9 video, a 9:16 Short, a thumbnail and the upload
+> metadata. No AI video models and no API keys are involved: every frame comes
+> from Remotion, Three.js and Manim code, and the voice is my own recording.
+>
+> - How Claude works here: [CLAUDE.md](CLAUDE.md)
+> - Locked visual style: [STYLE.md](STYLE.md)
+> - Recording and uploading: [episodes/README.md](episodes/README.md)
+> - Renderer: [studio/](studio/) and [.github/workflows/render-video.yml](.github/workflows/render-video.yml)
+> - Avatar file: [assets/avatar/README.md](assets/avatar/README.md)
+>
+> Everything below is the original video-shotcraft README, kept as is.
+
 <div align="center">
 
 <picture>
