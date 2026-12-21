@@ -58,7 +58,7 @@ multiple tracks, see ../references/workbench.md):
   (projects-empty), and a high-resolution close-up card (card4-hires, captured separately at 4x)
 - `audio/*.mp3`: the 11 SFX used in this film (legacy fixed dependency; sources and unverified items are in `public/audio/ATTRIBUTION.md`)
 
-> Note: the screenshot assets in this template come from an internal research management tool (all data is fictional demo data).
+> Note: the screenshot assets in this template are rendered from the fictional demo pages in `themes/ui.cjs` (all data is made up). Regenerate them with `scripts/build-palette-assets.cjs` plus a Playwright screenshot of each clip listed in `src/themes/palette-assets.json`.
 > Before distributing a film externally, replace the whole set with screenshots of the target product itself.
 
 ## 4. Guide to reproducing for a new product (the shortest path that keeps quality)
