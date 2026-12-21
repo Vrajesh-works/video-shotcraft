@@ -2,9 +2,9 @@
 const fs=require('node:fs'),path=require('node:path');
 const {render}=require('../themes/ui.cjs');
 const L=require('../src/aifl/live-layout.json');
-const {chromium}=require(process.env.SHOTCRAFT_PLAYWRIGHT || 'playwright');
+const {chromium}=require(process.env.VMOTION_PLAYWRIGHT || 'playwright');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.SHOTCRAFT_BROWSER,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.VMOTION_BROWSER,headless:true});
  try {
   const page=await browser.newPage(); const pages={};
   for(const kind of ['projects','detail','papers','wbr','experiments']){

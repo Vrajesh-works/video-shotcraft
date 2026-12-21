@@ -1,41 +1,41 @@
 ---
 name: collab-cursor-moves
-一句话: 协作光标当演员——cast-ensemble 五光标群演氛围层（错峰飞入+正弦漂移+打字 cameo+聚拢围观）
-适用: 协作/多人主题的画布场景，给画面铺"团队在场"体温
-时长: A ~5.2s（156f）
-能量: A 低中（氛围层，可垫任何时长）
+summary: Collaboration cursors as actors. A cast-ensemble ambient layer of five cursors (staggered fly-in + sine drift + typing cameo + gathering to look on).
+use_when: Canvas scenes on collaboration / multiplayer themes, to lay the warmth of "the team is present" over the frame
+duration: A ~5.2s (156f)
+energy: A low-medium (ambient layer, can pad any duration)
 ---
 
-## 意图
-库内光标一直是"操作工具"（cursor-flyover 的光标
-是单光标点击导览）。本卡把带身份名牌的协作光标升格成**演员**：
-五枚光标错峰入场后持续漂移当氛围粒子，"团队在场"感全靠它，其中一枚
-还能停下来打字（cameo 戏份）。SVG 光标+名牌 chip 成本极低、叙事密度
-极高，是"协作"主题最便宜的视觉论证。
+## Intent
+Cursors in the library have always been "operating tools" (the cursor in cursor-flyover
+is a single-cursor click tour). This card promotes collaboration cursors with identity name tags to **actors**:
+five cursors enter staggered and then keep drifting as ambient particles, and the "team is present" feeling comes entirely from them. One of them
+can even stop and type (the cameo bit). SVG cursors + name-tag chips cost very little and carry a very high narrative density,
+making this the cheapest visual argument for a "collaboration" theme.
 
-## 式
-| 式 | 做法 | 适用 |
+## Forms
+| Form | Approach | Use for |
 |----|------|------|
-| A cast-ensemble | 5 枚具名彩色光标错峰 spring 飞入 video-shotcraft 的分镜白板（头像组同帧弹出、便签带作者色）→双频正弦漂移驻场→一枚挂在插入点上打出简报卡标题→结尾全员 smooth 聚拢围观 | 画布/白板类产品全片氛围层；主内容之外需要"别人也在"的背景活性 |
+| A cast-ensemble | 5 named colored cursors fly in staggered on springs onto the vmotion storyboard whiteboard (avatar group pops out on the same frame, sticky notes carry the author color) -> dual-frequency sine drift as residents -> one parks on an insertion point and types out a brief-card title -> at the end everyone gathers in with a smooth move to look on | A full-piece ambient layer for canvas/whiteboard products; background liveliness that says "others are here too" beyond the main content |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 入场 | 5 枚 delay 2/7/11/16/22f 错峰，spring(damping 15, stiffness 80)；名牌晚 10f 淡入+上浮 12px；右上头像组同帧弹出（槽宽随弹出长） | 名牌跟光标同帧出现读作贴纸；随减速淡入才是"人到了自报家门" |
-| A 漂移 | 双频正弦叠加（0.055/0.021 rad/f，每枚相位不同），幅度 ±40/26px | 单频正弦读作钟摆；双频不同相才是"人手的随机" |
-| A 打字 cameo | 48–104f 打 29 字（1.6–2.4f/字确定性抖动，空格后多停 0.9f）；光标箭头挂在行内插入点锚点上，换行也跟着走；打字时手稳（漂移压到 0） | 箭头和插入点分开算位置必错位；行内零宽锚点让浏览器排版替你算 |
-| A 聚拢 | 98f 起 28f smooth 到卡片四周围观位（不压标题和眉题），漂移幅度衰减到 25% 保留 | 聚拢后漂移不能归零——完全静止的光标群读作死机 |
+| A entrance | 5 cursors with delay 2/7/11/16/22f staggered, spring(damping 15, stiffness 80); name tag fades in 10f later + floats up 12px; top-right avatar group pops on the same frame (slot width grows with the pop) | A name tag appearing on the same frame as the cursor reads as a sticker; fading in as it decelerates is "the person arrives and announces themselves" |
+| A drift | Two superimposed sines (0.055/0.021 rad/f, a different phase for each), amplitude +-40/26px | A single sine reads as a pendulum; two frequencies out of phase are the "randomness of a human hand" |
+| A typing cameo | Types 29 characters over 48-104f (1.6-2.4f per character with deterministic jitter, an extra 0.9f pause after spaces); the cursor arrow hangs on the in-line insertion-point anchor and follows through line wraps; the hand is steady while typing (drift pressed to 0) | Computing the arrow and the insertion point positions separately is bound to misalign; a zero-width inline anchor lets the browser's layout compute it for you |
+| A gathering | From 98f, 28f smooth to onlooker positions around the card (not covering the title or eyebrow), drift amplitude decays to 25% and is kept | Drift must not drop to zero after gathering: a completely still cursor group reads as a freeze |
 
-## 已知坑
-- demo 在手搓画面上调校通过（瓷白白板 + 便签 + 简报卡，板名挂 video-shotcraft 标志，标题 "Ship a launch film by Friday."）——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 名牌颜色=身份编码，全片必须一致（蓝=Designer 就一直蓝）；中途换色观众会以为换了人
-- 换标题文案时保持字数与空格数，打字节奏（每字抖动按下标取、空格多停）与收尾帧才不变
-- 漂移光标永远不许盖住正在阅读的主内容——氛围层要让戏，漂移范围避开主体安全区
-- 与 cursor-flyover 分工：那是光标"操作 UI"（点击有 payload），本卡光标"表演给你看"（位移即剧情）；光标要点东西时回那张卡
-- 声音：入场每枚一声极轻 pop，漂移段静，打字段 keyboard 轻声
+## Known pitfalls
+- The demo was tuned on a hand-built frame (porcelain-white whiteboard + sticky notes + brief card, the board name carries the vmotion mark, title "Ship a launch film by Friday."). The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Name-tag color = identity encoding and must stay consistent across the whole piece (if blue = Designer, it stays blue); changing colors midway makes viewers think it is a different person
+- When changing the title copy, keep the character count and the space count, so the typing rhythm (per-character jitter is taken by index, extra pause on spaces) and the end frame do not change
+- A drifting cursor must never cover the main content being read: the ambient layer yields the scene, so keep the drift range away from the main subject's safe zone
+- Division of labor with cursor-flyover: that card is the cursor "operating the UI" (clicks have a payload), in this card the cursors "perform for you" (the movement is the plot); when a cursor needs to click something, go back to that card
+- Sound: one very light pop for each entrance, quiet during drift, a soft keyboard sound during typing
 
-## 参考实现
+## Reference implementation
 demos/interaction/collab-cursor-moves/
-（CursorCastEnsemble.tsx）
-原片出处：figma-devmode 0:05 + miro-promo 全片 + pitch-app 82–90s 打字 cameo
+(CursorCastEnsemble.tsx)
+Source clip: figma-devmode 0:05 + miro-promo full piece + pitch-app 82-90s typing cameo

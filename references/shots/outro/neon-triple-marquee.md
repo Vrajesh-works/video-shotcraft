@@ -1,59 +1,59 @@
 ---
 name: neon-triple-marquee
-一句话: 三行对向霓虹跑马灯 recap——三连词空心霓虹灯管巨字上中下排满一面斜拍的砖墙，奇偶行反向匀速无限横滚，三行按 1/3 相位轮流点亮，结尾逐行断电
-适用: 片尾主题词复读机段落；三连词口号的"余韵"拍法；音乐段无旁白铺陈
-时长: 4–5s（demo 150f：18f 逐行点火上电 + 循环体 + 18f 逐行断电 + 8f 熄灯 hold）
-能量: 中高（持续流动 + 逐行脉冲，无瞬时冲击）
-标签: typography
+summary: A three-row counter-scrolling neon marquee recap. Giant hollow neon-tube letters of a three-word phrase fill an obliquely shot brick wall in top, middle and bottom rows, odd and even rows scroll endlessly in opposite directions at constant speed, the three rows light up in turn at 1/3 phase offsets, and at the end they cut power row by row.
+use_when: A closing passage that repeats the theme words; the "afterglow" treatment of a three-word slogan; music passages with no narration
+duration: 4-5s (demo 150f: 18f row-by-row ignition power-up + loop body + 18f row-by-row power-down + 8f lights-out hold)
+energy: Medium-high (continuous flow + row-by-row pulses, no instantaneous impact)
+tags: typography
 ---
 
-## 意图
-一行 marquee 只是网页装饰；三行叠起来、奇偶反向、再让亮度按相位轮流
-走，就成了"主题词在观众眼前列队巡游"。命门是**明暗轮唱**：任一时刻
-只有一行是霓虹主角，其余压暗成细描边背景——三行全亮是灯牌事故，
-轮流亮才是 recap。反向对滚制造"包围感"：上下行向右、中行向左，
-视线被夹在中间，词从两侧源源不断流过，读作"这三个词说不完"。
+## Intent
+A single marquee row is just web decoration; stack three rows, run the odd and even rows in opposite directions, and then let the brightness
+travel through the rows in phase, and it becomes "the theme words parading in formation before the viewer's eyes". The lifeline is the **light-dark round-robin**: at any moment
+only one row is the neon star and the others are dimmed into thin-stroke background. All three rows lit is a signage accident,
+and lighting in turn is the recap. Counter-scrolling creates a sense of "being surrounded": the top and bottom rows go right, the middle row goes left,
+the eye is sandwiched in between, and words flow past from both sides without end, reading as "these three words can never be fully said".
 
-## 动效核心
-- 无缝回绕：副本按固定 unitW 等距绝对定位，`(frame*speed) % unitW`
-  取模平移——匀速 linear（marquee 类是库内 linear 豁免项）
-- 空心灯管字三层：`-webkit-text-stroke`，color transparent——暗态玻璃管（同色 0.3 透明度、常亮，三行结构永远在）
-  → 通电彩色管体（描边 6→10px + 三层 drop-shadow 辉光 9/36/90px）→ 近白热芯（2→3.8px）；亮度同时驱动
-  身后砖墙上的同色溢光（screen 叠加，砖缝被照出来）——只调 opacity 不调辉光读不出"霓虹通电"
-- 轮唱：周期 42f，每行一个 14f 槽，槽长 16f（与下一行重叠 2f 交接，不出现全暗空拍）；槽内前 2 帧启辉闪烁
-  （0.6 → 0.25 → 满）、3f 升满、平台、末 5f ease-in 熄灭——保证"一亮俩暗"永远成立
-- 机位：整面墙放在 perspective 1700 的 3D 平面里斜拍，rotateY −17°→−9° 全程 smooth 极缓摇近 + scale 1→1.05；
-  墙脚下一条湿地面，最下一行的翻转倒影（模糊 3px + 渐隐遮罩）与三行各自的地面色光池随亮度呼吸
-- 三行配色冰青/洋红/钠灯琥珀（#38d9ff/#ff3d9a/#ffae34），蓝黑砖墙 #0a0b14；中行反向且略快（9/11/9 px/f）
-- 上电 / 断电：开场三行按 0/5/10f 依次跑一段确定性点火闪烁序列；124f 起自上而下每行错峰 6f 闪两下熄灭，
-  落到只剩暗态玻璃管的熄灯海报（不淡到死黑）
-- 字体 Avenir Next Condensed Heavy 286px（回退 DIN Condensed / Impact），词距按 canvas 实测宽度排，分隔用空心菱形 ◇（边框与同层灯管同色同粗）
+## Motion core
+- Gapless wrap-around: copies are absolutely positioned at equal intervals of a fixed unitW, translated by `(frame*speed) % unitW`
+  modulo; constant-speed linear (marquee types are the library's linear exemption)
+- Hollow tube letters in three layers: `-webkit-text-stroke`, color transparent. Dark-state glass tube (same hue at 0.3 opacity, always on, so the three-row structure is always there)
+  -> energized colored tube body (stroke 6->10px + three layers of drop-shadow glow 9/36/90px) -> near-white hot core (2->3.8px); brightness also drives
+  the same-color spill light on the brick wall behind (screen blend, lighting up the brick joints). Adjusting only opacity without the glow does not read as "neon powered on"
+- Round-robin: period 42f, each row gets a 14f slot, slot length 16f (overlapping the next row by 2f for the handoff, so there is never an all-dark empty beat); inside a slot the first 2 frames are a strike flicker
+  (0.6 -> 0.25 -> full), 3f ramp to full, a plateau, and the last 5f ease-in to off, guaranteeing "one lit, two dim" always holds
+- Camera position: the whole wall sits in a 3D plane at perspective 1700 shot obliquely, rotateY -17 deg -> -9 deg with a very slow smooth swing closer over the whole shot + scale 1->1.05;
+  a wet floor at the foot of the wall, the flipped reflection of the bottom row (blur 3px + fade-out mask) and each row's own floor color-light pool breathe with the brightness
+- Three-row colors ice cyan / magenta / sodium-lamp amber (#38d9ff/#ff3d9a/#ffae34), blue-black brick wall #0a0b14; the middle row runs in reverse and slightly faster (9/11/9 px/f)
+- Power-up / power-down: at the open the three rows run a deterministic ignition flicker sequence in order at 0/5/10f; from 124f each row from top to bottom, staggered 6f, flashes twice and goes out,
+  landing on a lights-out poster with only the dark-state glass tubes left (not faded to dead black)
+- Font Avenir Next Condensed Heavy 286px (fallback DIN Condensed / Impact), word spacing laid out by canvas-measured width, the separator is a hollow diamond (border the same color and thickness as the tube on the same layer)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 字号/行距 | 286px 窄体，行距 290px 排满墙面 | 行间留白 >80px 读作三条横幅广告而非一面词墙 |
-| 滚速 | 9/11/9 px/f，中行反向 | 窄体字更密，比宽体慢一档；>20 读不清词只见光带；三行同速同向读作整版平移 |
-| 脉冲周期 | 42f，每行 14f 槽 + 2f 交接重叠 | 周期 <30f 三行抢闪读作故障；>70f 轮唱感断掉；不留重叠会每 14f 出现一次全暗空拍 |
-| 亮度区间 | 暗态玻璃 0.3 + 通电描边 6→10px + 三层辉光 | 暗态 <0.2 暗行消失，"三行"结构丢了 |
-| 辉光 | 三层 drop-shadow，亮态 9/36/90px + 墙面溢光 0.55 | 单层或 <20px 读作普通描边字不读作霓虹；没有墙面溢光读作"屏上的字"不是"墙上的灯" |
-| 斜拍 | rotateY −17°→−9°，perspective 1700 | >25° 远端词挤成一团读不清；0° 回到平铺，失去纵深 |
-| 上电/断电 | 入：逐行错峰 5f 点火；出：124f 起逐行错峰 6f 断电 | 硬切进出读作素材没铺满；整组同时淡出没有"关灯"的仪式感 |
+| Font size / line spacing | 286px condensed, line spacing 290px filling the wall | Row whitespace >80px reads as three banner ads rather than one word wall |
+| Scroll speed | 9/11/9 px/f, middle row reversed | Condensed type is denser, one notch slower than wide type; >20 and the words cannot be read, only light bands; three rows at the same speed in the same direction read as a whole-sheet pan |
+| Pulse period | 42f, each row 14f slot + 2f handoff overlap | A period <30f makes the three rows fight to flash and reads as a glitch; >70f and the round-robin feel breaks; without overlap an all-dark empty beat appears every 14f |
+| Brightness range | dark-state glass 0.3 + energized stroke 6->10px + three layers of glow | Dark state <0.2 and the dim rows vanish, losing the "three rows" structure |
+| Glow | three-layer drop-shadow, lit state 9/36/90px + wall spill 0.55 | A single layer or <20px reads as ordinary stroked text, not neon; without the wall spill it reads as "text on a screen", not "a light on a wall" |
+| Oblique shot | rotateY -17 deg -> -9 deg, perspective 1700 | >25 deg and the far-end words crowd together unreadably; 0 deg goes back to flat and loses depth |
+| Power-up/down | in: row-by-row ignition staggered 5f; out: from 124f row-by-row power-down staggered 6f | A hard-cut in/out reads as the footage not filling the frame; the whole group fading out together has no ceremony of "turning the lights off" |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 page-waterfall-wall 分工：那卡是页面截图纵向瀑布做"内容体量感"，
-  本卡是文字行横向对滚做"主题词余韵"——素材是词不是页，位置在片尾不在中段
-- 与 outro-group-photo-launch 分工：全家福是峰值终镜（元素合影+发布会收场），
-  本卡是终镜前的 recap 铺垫或低成本备选终镜，两者可串（本卡→淡出→全家福）不可叠
-- 副本数按 `ceil(1920/unitW)+3` 留冗余——短词（≤4 字符）unitW 小，
-  副本不足会在回绕瞬间露右侧空缺
-- 实战品牌色版：三行可统一品牌色靠明暗区分，但辉光对比须 ≥ demo 的
-  暗态 0.3 → 通电满亮 + 三层辉光的幅度，不然轮唱读不出来
-- 3D 斜拍平面里的 drop-shadow 辉光开销不小（demo 1080p 约 7s 渲完 150f）；倒影层只画管体不画辉光（cheap）
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Division of labor with page-waterfall-wall: that card is a vertical waterfall of page screenshots for a "sense of content volume",
+  this card is horizontally counter-scrolling text rows for the "afterglow of the theme words": the material is words not pages, and the position is the end of the piece, not the middle
+- Division of labor with outro-group-photo-launch: the group photo is the peak final shot (an elements group photo + launch-event close),
+  this card is a recap setup before the final shot or a low-cost alternative final shot; the two can be chained (this card -> fade out -> group photo) but not layered
+- The copy count has redundancy at `ceil(1920/unitW)+3`: for short words (<=4 characters) unitW is small,
+  and with too few copies the right side shows a gap at the instant of wrap-around
+- Production brand-color version: the three rows can share a brand color and be distinguished by brightness, but the glow contrast must be >= the demo's
+  amplitude of dark state 0.3 -> energized full brightness + three layers of glow, otherwise the round-robin cannot be read
+- The drop-shadow glow in a 3D oblique plane is not cheap (the demo takes about 7s to render 150f at 1080p); the reflection layer draws only the tube body and not the glow (cheap)
 
-## 参考实现
+## Reference implementation
 demos/outro/neon-triple-marquee/
-（NeonTripleMarquee.tsx）
-原片出处：clickup-30 61–64.5s
+(NeonTripleMarquee.tsx)
+Source clip: clickup-30 61-64.5s

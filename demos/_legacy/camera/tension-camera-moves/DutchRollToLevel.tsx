@@ -2,28 +2,28 @@ import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { FakeDashboard, Card, G } from '../../_fixtures/Fixtures';
 
-// 斜角滚正（dutch-roll-to-level）：呈现痛点时整帧带 -10° 斜角悬着（叠极缓慢
-// 正弦漂移防止读作静态歪图），帧 70 解决方案的一拍整帧带单次过冲滚回水平
-// （-10° → +1.2° → 0），同时警示条淡出、干净卡浮现——"世界被扶正"打在节拍上。
-// 帧 0–70 斜置漂移 / 70–84 滚正冲过头 / 84–94 收回 0 / 94–140 真静止。
+// dutch-roll-to-level: while presenting the pain point the whole frame hangs at a -10 deg dutch angle (with a very slow sine drift on top
+// so it does not read as a static crooked picture); on frame 70, the beat of the solution, the whole frame rolls back to level with a single overshoot
+// (-10 deg -> +1.2 deg -> 0), while the warning bar fades out and a clean card emerges: "the world is set right" lands on the beat.
+// Frames 0-70 tilted drift / 70-84 roll to level overshooting / 84-94 settle back to 0 / 94-140 truly still.
 
-const ROLL = 70; // 滚正起拍
-const LEVEL = 94; // 完全归位帧
+const ROLL = 70; // roll-to-level starts on this beat
+const LEVEL = 94; // frame when fully back in place
 
 export const DutchRollToLevel: React.FC = () => {
   const f = useCurrentFrame();
 
-  // —— 斜置期的缓慢漂移（帧 70 前）：±0.8° 长周期正弦 + 2px 纵漂 ——
+  // -- Slow drift during the tilted period (before frame 70): +-0.8 deg long-period sine + 2px vertical drift --
   const driftT = Math.min(f, ROLL);
   const driftRot = Math.sin(driftT * 0.035) * 0.8;
   const driftY = Math.sin(driftT * 0.05) * 2;
-  // 滚正期间漂移随进度淡出
+  // drift fades out with progress during the roll-to-level
   const driftFade = interpolate(f, [ROLL, ROLL + 6], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // —— 滚正：-10° 用 14f 冲过 0 到 +1.2°，再 10f 收回 0（单次过冲不振荡） ——
+  // -- Roll to level: -10 deg takes 14f to overshoot past 0 to +1.2 deg, then 10f back to 0 (a single overshoot, no oscillation) --
   const baseRot =
     f < ROLL
       ? -10
@@ -39,14 +39,14 @@ export const DutchRollToLevel: React.FC = () => {
   const rot = baseRot + driftRot * driftFade;
   const y = driftY * driftFade;
 
-  // scale 1.15（防旋转露边）→ 滚正同步收到 1.08
+  // scale 1.15 (prevents edges showing when rotated) -> eases to 1.08 in sync with the roll to level
   const scale = interpolate(f, [ROLL, LEVEL], [1.15, 1.08], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.inOut(Easing.cubic),
   });
 
-  // —— 警示条（痛点）：斜置期悬在上方，滚正一拍淡出；干净卡反向淡入 ——
+  // -- Warning bar (pain point): hangs above during the tilted period, fades out on the roll-to-level beat; the clean card fades in the opposite way --
   const alertOpacity = interpolate(f, [ROLL, ROLL + 12], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -68,7 +68,7 @@ export const DutchRollToLevel: React.FC = () => {
       >
         <FakeDashboard variant="B" />
 
-        {/* 痛点警示条：深色横幅压在页面上方（斜着更显歪） */}
+        {/* pain point warning bar: a dark banner pressed onto the top of the page (looks more crooked when tilted) */}
         <div
           style={{
             position: 'absolute',
@@ -87,7 +87,7 @@ export const DutchRollToLevel: React.FC = () => {
             boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
           }}
         >
-          {/* 警示三角 */}
+          {/* warning triangle */}
           <div
             style={{
               width: 0,
@@ -100,7 +100,7 @@ export const DutchRollToLevel: React.FC = () => {
           <div style={{ height: 16, width: 420, background: G.mid, borderRadius: 8 }} />
         </div>
 
-        {/* 解决方案：干净卡随滚正浮现在同一位置 */}
+        {/* solution: the clean card emerges at the same position as the roll to level */}
         <div style={{ position: 'absolute', left: 560, top: 96, opacity: cleanOpacity }}>
           <Card w={800} h={140} seed={2} style={{ boxShadow: '0 10px 30px rgba(0,0,0,0.12)' }} />
         </div>

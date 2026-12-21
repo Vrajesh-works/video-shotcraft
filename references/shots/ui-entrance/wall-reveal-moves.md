@@ -1,47 +1,38 @@
 ---
 name: wall-reveal-moves
-一句话: 整墙批量入场两式——bento 逐格点亮、蓝图描线成形，全部原位显形不位移，与 deck-deal-flyin 的飞入位移型互补成品类矩阵
-适用: 功能墙/卡片墙/整页界面的整体亮相；内容已在原位、要"显形"而非"涌入"的段落
-时长: 单式约 5s（A 150f / B 150f @30fps，含建立 hold 与静止收尾）
-能量: 中
+summary: Two variants of whole-wall batch entrance: bento cell-by-cell light-up and blueprint line-draw formation. Everything reveals in place without displacement, complementing deck-deal-flyin's fly-in displacement type to form a category matrix.
+use_when: The overall reveal of feature walls / card walls / whole-page interfaces; segments where the content is already in place and needs to "appear" rather than "pour in"
+duration: about 5s per variant (A 150f / B 150f @30fps, including the establishing hold and still ending)
+energy: medium
 ---
 
-## 意图
-"一墙内容怎么出场"库内此前只有 deck-deal-flyin 一个答案——高能量、位移型、
-"东西涌进来"。但不是每面墙都该涌：品牌段要庄重、
-"从设计到实物"要讲工序。这两式共同点是**非位移批量入场**——元素原地显形，
-版式从第一帧就成立，观众看的是"状态变化的波前扫过一面墙"而不是"物体飞行"。
-选型先问一句：这面墙该"涌进来"还是"亮起来"？前者去 deck-deal-flyin，后者进本卡。
+## Intent
+For "how does a wall of content make its entrance" the library previously had only one answer, deck-deal-flyin: high energy, displacement type, "things pouring in". But not every wall should pour in: a brand segment should be solemn, and "from design to the real thing" needs to tell a process. What these two variants share is a **non-displacement batch entrance**: elements appear in place, the layout holds from the first frame, and the viewer watches "a wavefront of state change sweep across a wall" and not "objects flying". Selection starts with one question: should this wall "pour in" or "light up"? The former goes to deck-deal-flyin, the latter to this card.
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Variant selection
+| Variant | Method | Use for |
 |----|------|------|
-| A bento-light-up 逐格点亮 | 暗场 3×2 bento 墙（两行宽窄互补 600/420/420 ↔ 420/420/600，暗色卡面）压暗待命，强调色彗星流光逐格描边一圈、内容随即提亮上浮，全亮后镜头缓推收住；墙上方眉标是 video-shotcraft 标志 + 字标，主标题「Every shot, tuned in one place.」 | 内容庄重/暗场品牌段；节奏沉稳的功能总览 |
-| B wireframe-draw-on 蓝图描线成形 | 界面先以 SVG 细线蓝图分组描画，再一条强调色发光竖线左→右扫过，扫过处线框实体化成真实界面（demo 里是 video-shotcraft 工作台，侧栏 logo 方块内描出镜刻标志） | "从设计到实物/从想法到产品"叙事；产品首次整体亮相 |
+| A bento-light-up, cell-by-cell lighting | A dark-field 3x2 bento wall (two rows with complementary wide and narrow cells 600/420/420 and 420/420/600, dark card faces) is dimmed on standby, an accent-colored comet streak traces each cell's outline in turn and its content brightens and floats up right after; once all are lit the camera slowly pushes in and settles. The eyebrow above the wall is the vmotion mark + wordmark, and the main title is "Every shot, tuned in one place." | Solemn content / dark-field brand segments; a steady-paced feature overview |
+| B wireframe-draw-on, blueprint line formation | The interface is first drawn in groups as a thin-line SVG blueprint, then an accent-colored glowing vertical line sweeps from left to right and where it passes the wireframe becomes the real interface (the demo is the vmotion workbench, with the lens mark drawn inside the sidebar logo square) | "From design to the real thing / from idea to product" narratives; the first overall reveal of a product |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 节拍 | hold 20f → 每格间隔 12f 依次激活（六格 ~96f 全亮）→ scale 1→1.04 缓推 25f（bezier 0.33,0,0.2,1）→ 静止收尾 | 12f 级联是"逐格可辨"与"整墙拖沓"的平衡点；格数增多可压到 8–10f，但间隔均匀本身就是这一式的庄重感来源，别学发牌加速 |
-| A 单格 | 暗态 opacity 0.18 + translateY 20px；SVG rect pathLength=100 描边 8f：22% 周长的彗星段（#e8b45e 6px 高斯辉光 + #ffe3ae 2.5px 亮芯）领跑，身后留 1.5px 细边；描边过半（+6f）内容 back-out(0.3,1.4,0.5,1) 弹出 8f 提亮归位；描完 +12f 流光退火到 0.4 常亮细边 | 描边与内容弹出要**接力不同步**——同帧起读作整格闪现；点亮中段辉光脉冲用 lit·(1−lit)·4 抛物线，峰值幅度按格 seed 微差（正弦哈希，禁真随机） |
-| B 描线 | hold 20f → 分组错峰各 30f 描完：侧栏 20f 起/顶栏 30f 起/6 卡 40+i*3f 起/折线图 52f 起；SVG pathLength=1 + dashoffset 1→0，蓝图冷灰蓝 #6c7894（外框 1.6px / 内件 1.25px）round，淡蓝 24px 点阵底 + 卡角裁切标记 | 分组错峰是"手在画"的感觉来源，全部同帧起笔读作打印机；卡内占位线再按 +3f 细错峰，长短用 seed 哈希微差 |
-| B 实体化 | 88–118f 实体层 clip-path inset(0 right% 0 0) 从左向右展开 30f，bezier(0.55,0,0.25,1)；前沿跟 4px 强调色竖线（#ffc46b + 双层辉光 boxShadow），86–92f 淡入、112–120f 淡出；竖线身后 260px 一段渐隐暖光（刚显影的余温） | 竖线位置与 clip 前沿必须同一个 scan 值驱动，异步读作穿帮；描线段与扫描段之间留 ~6f 喘息（82→88f），线框画完立刻扫读作赶工 |
-| 静止收尾 | 两式动作全部落定后真静止 ≥15f（A 在缓推结束后、B 在扫描线淡出后起算） | R1 呼吸判例：静止期一切属性锁死，包括辉光/阴影/高光残留 |
+| A beat | hold 20f, then each cell activates at 12f intervals (six cells fully lit at about 96f), then scale 1 to 1.04 slow push over 25f (bezier 0.33,0,0.2,1), then a still ending | The 12f cascade is the balance point between "cells distinguishable one by one" and "the whole wall dragging"; with more cells it can be pressed to 8-10f, but the even spacing itself is the source of this variant's solemnity, so do not copy the deal's acceleration |
+| A single cell | Dark state opacity 0.18 + translateY 20px; SVG rect pathLength=100 stroke over 8f: a comet segment of 22% of the perimeter (#e8b45e 6px Gaussian glow + #ffe3ae 2.5px bright core) leads, leaving a 1.5px thin border behind; once the stroke is past half (+6f) the content pops out with back-out(0.3,1.4,0.5,1) and brightens back to place over 8f; 12f after the stroke finishes the streak anneals to a 0.4 steady-lit thin border | The stroke and the content pop-out must **hand off, not sync**: starting on the same frame reads as the whole cell flashing in; the glow pulse in the middle of lighting uses a lit*(1-lit)*4 parabola, with peak amplitude varied slightly by per-cell seed (sine hash, no true random) |
+| B line drawing | hold 20f, then groups finish drawing in 30f each, staggered: sidebar from 20f / top bar from 30f / 6 cards from 40+i*3f / line chart from 52f; SVG pathLength=1 + dashoffset 1 to 0, blueprint cool gray-blue #6c7894 (outer frame 1.6px / inner parts 1.25px) round, light blue 24px dot grid base + card-corner crop marks | Group stagger is the source of the feel of "a hand drawing"; all starting on the same frame reads as a printer; placeholder lines inside cards are further staggered by +3f, with lengths varied slightly by seed hash |
+| B solidify | 88-118f: the solid layer's clip-path inset(0 right% 0 0) expands from left to right over 30f, bezier(0.55,0,0.25,1); the leading edge is followed by a 4px accent vertical line (#ffc46b + double-layer glow boxShadow), fading in at 86-92f and out at 112-120f; behind the line, a 260px fading warm glow (the residual warmth of fresh development) | The line position and the clip front must be driven by the same scan value, or asynchrony reads as a glitch; leave about 6f of breathing room between the line-drawing and scan sections (82 to 88f), since scanning right after the wireframe finishes reads as rushing |
+| Still ending | After both variants' motion has fully settled, true stillness of at least 15f (counted from the end of the slow push in A, and from the scan line fading out in B) | R1 breathing precedent: during the still period every property is locked, including glow / shadow / highlight residue |
 
-## 已知坑
-- **demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验**
-- A/B 的强调色描边/扫描线属"单点高质量光效"范畴（Q4 三约束内合规），但一支片
-  整墙点亮 ≤1 次（P4 手法去重）——A 和 B 同片共用即算两次整墙光效，选一
-- B 式线框几何必须与实体层布局逐像素对位（demo 里按 FakeDashboard A 手排），
-  换素材要重排线框——对不齐则扫描线扫过瞬间元素跳位，一眼穿帮；改了品牌名 / logo
-  也算换素材（字宽变了，面包屑后面的元素会整组右移），线长要按实体层实测字宽重对
-- 两式都是"原位显形"，别混入位移入场（如逐格点亮时再加 translateX 飞入）——
-  位移需求去 deck-deal-flyin，杂交会两头不像
-- A 式暗态 opacity 0.18 依赖暗底（#2a2a28）成立，亮底下压暗读作褪色故障
+## Known pitfalls
+- **The demo passed tuning on grayscale / placeholder material; the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.**
+- The accent outline / scan line of A/B fall under "single-point high-quality light effect" (compliant within Q4's three constraints), but one film lights a whole wall at most once (P4 technique deduplication): using A and B in the same film counts as two whole-wall light effects, so pick one.
+- B's wireframe geometry must align pixel by pixel with the solid layer's layout (the demo hand-lays it per FakeDashboard A); changing material means re-laying the wireframe, and if they do not line up the elements jump position the moment the scan line passes, which is obvious at a glance; changing the brand name / logo also counts as changing material (the text width changes and the elements after the breadcrumb all shift right), so line lengths must be re-aligned to the measured text widths of the solid layer.
+- Both variants are "reveal in place"; do not mix in displacement entrances (such as adding a translateX fly-in during the cell lighting). For displacement needs go to deck-deal-flyin; a hybrid ends up like neither.
+- A's dark state opacity 0.18 only works on a dark base (#2a2a28); on a light base dimming reads as a fading glitch.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/wall-reveal-moves/
-（BentoLightUp.tsx / WireframeDrawOn.tsx）
+(BentoLightUp.tsx / WireframeDrawOn.tsx)
 
-实现状态：两式均有参考实现与 Gallery 动态样片。
+Implementation status: both variants have reference implementations.

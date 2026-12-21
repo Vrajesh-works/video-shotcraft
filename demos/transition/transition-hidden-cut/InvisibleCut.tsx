@@ -1,48 +1,48 @@
-// invisible-cut：前景遮挡隐形切——离镜头极近的失焦前景物贴脸横扫，糊满全屏的那一两帧里
-// 背景从 A 无痕硬切成 B，前景扫出画时观众以为还是同一镜。（invisible-cut + foreground-occlusion-swipe）
+// invisible-cut: foreground-occlusion invisible cut. A defocused foreground object very close to the lens sweeps across the face of the frame, and in the one or two frames when it blurs the whole screen
+// the background hard-cuts from A to B without a trace; when the foreground sweeps out, the viewer thinks it is still the same shot. (invisible-cut + foreground-occlusion-swipe)
 //
-// 第二轮重设计（暖沙生活方式 · "点下预订，一晃就订好了"）：
-// - look = sand（米色 · 赤陶 · 靛蓝点缀），衬线标题 + 无衬线 UI；产品 = video-shotcraft 的成片渲染页。
-//   A：发布片镜头详情——左侧 860px 程序绘制的沙丘日落"镜头画面"（角标 = 镜刻标志 + 镜头号），右侧衬线大标题、
-//   镜头数/片长、规格与赤陶「Render」大按钮；B：渲染完成——左侧 168px 衬线「That's a wrap.」，右侧一张票根卡
-//   （顶部还是那张沙丘画面 = 视觉连续，打孔线、大号渲染编号、赤陶对勾印章）。因果是一条线：按下 Render → 一晃 → 片子出好了。
-//   版式左右互换，换景幅度大但不突兀。
-// - 遮挡物 = 贴着镜头掠过的失焦深棕前景（像镜头前走过一根立柱）：纯渐变绘制（中心实、两侧 340px 软边 = 失焦 +
-//   运动模糊的观感），前缘一道赤陶轮廓光读作"受光的物体"；前方 640px 软投影先扫过页面（近物遮光）。
-//   不用 CameraMotionBlur（12 倍采样太贵），软边渐变本身就是糊。
-// - 一条 take 的错觉：全程一条恒定方向的慢横移（内容 +40→−40px，smooth 缓动起止）贯穿切点；
-//   遮挡物同向但快 50 倍（近大远小的视差）；切前 A 被"带风"拖左 28px（ease-in），切后 B 从右 28px 回稳（ease-out 14f）。
+// Second-round redesign (warm sand lifestyle, "press book and in a blink it's booked"):
+// - look = sand (beige, terracotta, indigo garnish), serif titles + sans-serif UI; product = vmotion's film render page.
+//   A: launch-film shot detail: on the left a procedurally drawn 860px "shot frame" of a dune sunset (corner tag = mark + shot number), on the right a large serif title,
+//   shot count / duration, specs, and a big terracotta "Render" button; B: render complete: on the left a 168px serif "That's a wrap.", on the right a ticket-stub card
+//   (the top is still that dune picture = visual continuity, perforation line, large render number, terracotta check-mark stamp). Cause and effect is a single line: press Render → a blink → the film is out.
+//   The layout swaps left and right, so the change of scene is large but not jarring.
+// - The occluder = a defocused deep brown foreground grazing past the lens (like a pillar walking past in front of the camera): drawn purely with gradients (solid in the center, 340px soft edges on both sides = the look of defocus +
+//   motion blur), with a terracotta rim light on the leading edge that reads as "a lit object"; a 640px soft drop shadow ahead sweeps over the page first (a near object blocking light).
+//   CameraMotionBlur is not used (12x sampling is too expensive); the soft-edged gradient is itself the blur.
+// - The illusion of one take: a slow lateral move of constant direction runs through the cut point the whole time (content +40→−40px, smooth easing at start and end);
+//   the occluder moves the same way but 50x faster (near-large far-small parallax); before the cut A is dragged 28px left "by the wind" (ease-in), after the cut B settles back from 28px to the right (ease-out 14f).
 //
-// 时间表（30fps，共 110f）：
-//   0–24    A 静置（首帧即完整画面），横移极缓起步，照片里的日轮微微呼吸
-//   24–32   预备：Render 按钮按下（0.96 缩放 + 压暗 6f）→ 文案换成「Rendering…」
-//   32–46   遮挡物右→左扫过 14f（bezier 0.3,0,0.7,1）；39f 实心区盖满 1920，硬切 A→B
-//   39–53   B 从右回稳；46–64 印章弹簧落座、对勾描画；45–68 说明行与确认码错峰升起
-//   70–110  hold 40f：横移收尾、日轮呼吸
+// Timeline (30fps, 110f total):
+//   0-24    A at rest (first frame is already a complete picture), the lateral move starts very slowly, the sun disc in the photo breathes slightly
+//   24-32   Anticipation: the Render button is pressed (0.96 scale + darken, 6f) → the label changes to "Rendering…"
+//   32-46   Occluder sweeps right → left in 14f (bezier 0.3,0,0.7,1); at 39f the solid area covers all 1920, hard cut A→B
+//   39-53   B settles back from the right; 46-64 stamp spring-lands and the check-mark draws; 45-68 caption line and confirmation code rise staggered
+//   70-110  hold 40f: the lateral move winds down, sun disc breathes
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, bezier, mix, ramp } from '../../_fixtures/Polish';
 import { LOOKS, SERIF, Stage, alpha, springAt, type } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const INVISIBLE_CUT_DURATION = 110;
 
 const S = LOOKS.sand;
 const PAD = 120;
-const PRESS = 24; // 按下 Render
-const SW_START = 32; // 遮挡物入画
-const SW_END = 46; // 遮挡物出画
-const CUT = 39; // 硬切：实心区盖满画幅的那一帧
-const SOFT = 340; // 遮挡物软边宽
-const CORE = 2600; // 遮挡物实心宽（> 1920，留出 >1 帧的全遮窗口）
+const PRESS = 24; // press Render
+const SW_START = 32; // occluder enters frame
+const SW_END = 46; // occluder leaves frame
+const CUT = 39; // hard cut: the frame where the solid area covers the whole frame
+const SOFT = 340; // occluder soft-edge width
+const CORE = 2600; // occluder solid width (> 1920, leaving a full-cover window of more than 1 frame)
 const OCC_W = CORE + SOFT * 2;
-const B_SHIFT = 40; // B 页排版右移量（抵消横移终点 −40）
+const B_SHIFT = 40; // right shift of B page layout (cancels the pan's end point −40)
 
-// 遮挡物左缘位置：从画右外 → 画左外
-const SWEEP_EASE = bezier(0.3, 0, 0.7, 1); // 起止有加减速、中段最快
+// Occluder left-edge position: from outside the right of the frame → outside the left of the frame
+const SWEEP_EASE = bezier(0.3, 0, 0.7, 1); // eases at start and end, fastest in the middle
 const occX = (f: number) => mix(1940, -OCC_W - 20, ramp(f, SW_START, SW_END - SW_START, SWEEP_EASE));
 
-// ───────────── 程序绘制的沙丘日落 ─────────────
+// ───────────── Procedurally drawn dune sunset ─────────────
 const Dunes: React.FC<{ w: number; h: number; f: number; id: string }> = ({ w, h, f, id }) => {
   const breathe = 1 + 0.04 * Math.sin(f / 16);
   return (
@@ -79,15 +79,15 @@ const Dunes: React.FC<{ w: number; h: number; f: number; id: string }> = ({ w, h
       <rect width={860} height={760} fill={`url(#sky${id})`} />
       <circle cx={560} cy={400} r={190 * breathe} fill={`url(#sun${id})`} opacity={0.95} />
       <circle cx={560} cy={400} r={56} fill="#fffbf2" />
-      {/* 远丘 */}
+      {/* far dune */}
       <path d="M0 440 C 140 400 260 420 380 440 C 520 462 640 410 860 420 L860 760 L0 760 Z" fill={`url(#d1${id})`} />
-      {/* 中丘：脊线左亮右暗 */}
+      {/* middle dune: ridge line bright on the left, dark on the right */}
       <path d="M0 540 C 120 470 230 460 330 500 C 430 540 520 470 640 486 C 740 498 800 530 860 520 L860 760 L0 760 Z" fill={`url(#d2${id})`} />
-      {/* 脊线受光：沿中丘脊一道亮边 */}
+      {/* ridge line lit: a bright edge along the middle dune's ridge */}
       <path d="M0 540 C 120 470 230 460 330 500 C 430 540 520 470 640 486" fill="none" stroke="#f3b27a" strokeWidth={3} opacity={0.55} />
-      {/* 近丘 */}
+      {/* near dune */}
       <path d="M0 650 C 160 590 300 600 430 640 C 560 680 700 600 860 620 L860 760 L0 760 Z" fill={`url(#d3${id})`} />
-      {/* 营地：三顶小帐篷剪影 + 一点暖灯 */}
+      {/* camp: silhouettes of three small tents + a little warm lamp light */}
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(${196 + i * 46} ${598 - i * 4})`}>
           <path d="M0 0 L 18 -26 L 36 0 Z" fill="#3b1a0c" />
@@ -99,7 +99,7 @@ const Dunes: React.FC<{ w: number; h: number; f: number; id: string }> = ({ w, h
   );
 };
 
-// ───────────── A：发布片镜头详情 ─────────────
+// ───────────── A: launch-film shot detail ─────────────
 const PageA: React.FC<{ f: number }> = ({ f }) => {
   const down = ramp(f, PRESS, 4, EASE.out) * (1 - ramp(f, PRESS + 5, 8, EASE.out));
   const reserving = f >= PRESS + 4;
@@ -115,7 +115,7 @@ const PageA: React.FC<{ f: number }> = ({ f }) => {
           background: 'rgba(255,248,238,0.86)', boxShadow: `0 8px 24px -8px ${alpha(S.shadow, 0.4)}`,
           ...type(30, 650), color: S.ink,
         }}>
-          <ShotcraftMark size={34} tone="light" /> Shot 03 <span style={{ color: S.ink2, fontWeight: 500 }}>· Golden hour</span>
+          <VmotionMark size={34} tone="light" /> Shot 03 <span style={{ color: S.ink2, fontWeight: 500 }}>· Golden hour</span>
         </div>
       </div>
 
@@ -156,7 +156,7 @@ const PageA: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// ───────────── B：渲染完成 ─────────────
+// ───────────── B: render complete ─────────────
 const PageB: React.FC<{ f: number }> = ({ f }) => {
   const seal = springAt(f, CUT + 7, { damping: 13, stiffness: 190 });
   const check = ramp(f, CUT + 12, 14, EASE.out);
@@ -175,11 +175,11 @@ const PageB: React.FC<{ f: number }> = ({ f }) => {
           Launch film · 12 shots, beat-synced,<br />crafted with {BRAND.name}
         </div>
         <div style={{ ...type(32, 500), color: S.ink3, marginTop: 30, opacity: rows[1], transform: `translateY(${(1 - rows[1]) * 22}px)` }}>
-          MP4 and JianYing project saved to your folder
+          MP4 and Project project saved to your folder
         </div>
       </div>
 
-      {/* 票根卡 */}
+      {/* ticket-stub card */}
       <div style={{
         position: 'absolute', left: 1140, top: 150, width: 660, height: 780, borderRadius: 34, overflow: 'hidden', background: S.surface,
         boxShadow: `inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 4px ${alpha(S.shadow, 0.1)}, 0 44px 90px -30px ${alpha(S.shadow, 0.42)}`,
@@ -187,7 +187,7 @@ const PageB: React.FC<{ f: number }> = ({ f }) => {
         <div style={{ position: 'absolute', left: 0, top: 0, width: 660, height: 330, overflow: 'hidden' }}>
           <Dunes w={660} h={330} f={f} id="b" />
         </div>
-        {/* 打孔线 + 两侧半圆缺口 */}
+        {/* perforation line + semicircle notches on both sides */}
         <div style={{ position: 'absolute', left: 44, right: 44, top: 520, borderTop: `3px dashed ${alpha(S.ink3, 0.45)}` }} />
         {[-26, 634].map((x) => (
           <div key={x} style={{ position: 'absolute', left: x, top: 494, width: 52, height: 52, borderRadius: 26, background: S.bg[1], boxShadow: `inset 0 2px 6px ${alpha(S.shadow, 0.18)}` }} />
@@ -206,7 +206,7 @@ const PageB: React.FC<{ f: number }> = ({ f }) => {
           <div style={{ ...type(30, 500), color: S.ink2, marginTop: 14 }}>12 shots · 0:45 · 1080p</div>
         </div>
       </div>
-      {/* 赤陶印章：压在照片与票面交界处，弹簧落座 + 对勾描画 */}
+      {/* terracotta stamp: pressed at the junction of photo and ticket, spring-lands + check-mark draws */}
       <div style={{
         position: 'absolute', left: 1640, top: 270, width: 150, height: 150,
         transform: `rotate(${mix(-30, -8, seal)}deg) scale(${mix(1.8, 1, seal).toFixed(4)})`, opacity: Math.min(1, seal * 3),
@@ -225,13 +225,13 @@ const PageB: React.FC<{ f: number }> = ({ f }) => {
 export const InvisibleCut: React.FC = () => {
   const frame = useCurrentFrame();
   const DUR = INVISIBLE_CUT_DURATION;
-  // 贯穿切点的慢横移：内容 +40 → −40px（smooth 起止）；B 页整体右移 40px 排版，落定时回到 120 安全边
+  // slow lateral move through the cut point: content +40 → −40px (smooth start and end); the B page's layout is shifted right 40px as a whole, returning to the 120 safe margin when settled
   const pan = 40 - 80 * ramp(frame, 0, DUR, EASE.smooth);
-  // 带风推挤：切前 A 被拖左（ease-in），切后 B 从右回稳（ease-out）
+  // wind shove: before the cut A is dragged left (ease-in), after the cut B settles back from the right (ease-out)
   const shove = frame < CUT ? -28 * ramp(frame, SW_START - 2, CUT - SW_START + 2, EASE.exit) : 28 * (1 - ramp(frame, CUT, 14, EASE.out));
   const x = occX(frame);
   const sweeping = frame >= SW_START && frame <= SW_END;
-  // 近物遮光：遮挡物前方的软投影
+  // near-object light blocking: the soft drop shadow ahead of the occluder
   const lead = x;
 
   return (
@@ -243,12 +243,12 @@ export const InvisibleCut: React.FC = () => {
 
       {sweeping && (
         <>
-          {/* 前方软投影 */}
+          {/* front soft shadow */}
           <div style={{
             position: 'absolute', top: 0, bottom: 0, left: lead - 640, width: 640 + SOFT,
             background: `linear-gradient(90deg, ${alpha('#2a170c', 0)} 0px, ${alpha('#2a170c', 0.38)} 640px, ${alpha('#2a170c', 0.5)} ${640 + SOFT}px)`,
           }} />
-          {/* 失焦前景：两侧软边 + 实心核 + 前缘赤陶轮廓光 */}
+          {/* defocused foreground: soft edges on both sides + solid core + terracotta rim light on the leading edge */}
           <div style={{
             position: 'absolute', top: -40, bottom: -40, left: x, width: OCC_W,
             background: `linear-gradient(90deg, rgba(43,26,16,0) 0px, rgba(43,26,16,0.85) ${SOFT * 0.6}px, #2b1a10 ${SOFT}px, #24150c ${SOFT + CORE}px, rgba(36,21,12,0.8) ${SOFT + CORE + SOFT * 0.4}px, rgba(36,21,12,0) ${OCC_W}px)`,
@@ -260,7 +260,7 @@ export const InvisibleCut: React.FC = () => {
             <div style={{
               position: 'absolute', inset: 0,
               background: 'linear-gradient(180deg, rgba(255,210,170,0.08) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.25) 100%)',
-              // 只作用在实心区，软边处渐隐（否则在透明软边上画出一道硬边）
+              // applies only to the solid area, fading out at the soft edges (otherwise a hard edge is drawn on the transparent soft edge)
               WebkitMaskImage: `linear-gradient(90deg, transparent 0px, #000 ${SOFT}px, #000 ${SOFT + CORE}px, transparent ${OCC_W}px)`,
               maskImage: `linear-gradient(90deg, transparent 0px, #000 ${SOFT}px, #000 ${SOFT + CORE}px, transparent ${OCC_W}px)`,
             }} />

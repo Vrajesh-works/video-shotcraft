@@ -1,45 +1,45 @@
 ---
 name: deck-deal-flyin
-一句话: 暗色石墨桌面上的实体牌堆特写环绕开局，灯从牌堆亮到旁边的页面板，一摞卡像发牌一样硬加速甩进网格，相机追着发牌升起后仰、落在整块满板的跑道式俯瞰上定格
-适用: 展示"内容量大/源源不断汇入"的列表页与卡片墙；建立信息密度的第一印象
-时长: 150f（约 5s：0–36 牌堆特写 + 预备，36–~101 发牌，108–150 满板 hold）
-能量: 高（节奏爬升段主力，不放开场第一镜）
+summary: Opens with an orbiting close-up of a physical card deck on a dark graphite desk, then light moves from the deck to the page board beside it. The stack of cards is hard-accelerated into the grid like a deal, and the camera chases the deal while rising and tilting back, landing and holding on a runway-style overhead view of the full board.
+use_when: List pages and card walls that show "a large volume of content / a constant stream pouring in"; builds a first impression of information density
+duration: 150f (about 5s: 0-36 deck close-up + anticipation, 36 to about 101 deal, 108-150 full-board hold)
+energy: high (the main force of the rhythm-climbing section; do not put it as the opening first shot)
 ---
 
-## 意图
-先给悬念（这一摞是什么？），再给答案（是几十个项目，它们自己飞进页面各就各位）。观众要感受到"东西源源不断地涌进来"，每张卡带着急迫感砸到位。
+## Intent
+Give the suspense first (what is this stack?), then the answer (dozens of items that fly into the page and take their places on their own). The viewer should feel "things pouring in without end", with every card slamming into place with urgency.
 
-## 动效核心
-- 前半（pile-orbit-open，可选）：所有卡叠成有物理高度的实体牌堆，放在页面板旁的暗色拉丝石墨桌面上，顶光只打牌堆，相机侧斜特写绕堆环绕；拉远时"灯"从牌堆处以柔边光圈把暗着的页面板照亮——页面板始终是摆在暗桌上的一块展板，四周暗场贯穿到尾帧
-- **预备拍（anticipation，借鉴迪士尼法则 2）**：首张出牌前给一拍段落级预备——牌堆整体微下压 + 顶卡向出牌反方向回拉，观众的眼睛先被引到牌堆再看发牌。预备只做段落级一次，**不逐卡加**（逐卡预备会拖垮 R2 的硬加速节拍）
-- 后半（deck-deal）：26 张卡从牌堆按阅读序发向网格目标位，出牌间隔硬加速收缩；单卡飞行带 z 弧顶、过冲 settle、落地 press 回弹（settle/press 即法则 5 的 follow-through——快停配缓冲，砍掉读作硬冻结）
-- 相机追着发牌往板尾走（越来越快），同时升高、后仰、侧转，落在一张跑道式俯瞰：整块板沿对角线伸向远处、26 张卡全部在画，远端压暗做景深；满板后静止 hold（> 0.5s，只留 1.5% 极缓推近），左下升起标语 + mono 计数行（计数跟着落地张数跳）。收尾停顿期各层不同帧停稳——卡体先落定、阴影收敛滞后 ~3f、残影最后消散（拖拽层级，借鉴法则 5；全要素同帧冻结读作机械）
+## Motion core
+- First half (pile-orbit-open, optional): all cards are stacked into a physical deck with real height, placed on a dark brushed-graphite desk beside the page board. Top light hits only the deck, and the camera orbits the deck in a side-angled close-up. While pulling back, a "lamp" with a soft-edged aperture lights up the dark page board from the deck. The page board is always a display board sitting on a dark desk, with the dark field running to the last frame all around.
+- **Anticipation beat (Disney principle 2)**: before the first card is dealt, give one section-level beat of anticipation: the deck presses down slightly as a whole and the top card pulls back opposite to the deal direction, so the viewer's eye is led to the deck before watching the deal. Anticipation is done once at section level, **not added per card** (per-card anticipation drags down the hard-acceleration beat of R2).
+- Second half (deck-deal): 26 cards are dealt from the deck to grid target positions in reading order, with the deal interval shrinking by hard acceleration. A single card's flight has a z arc apex, an overshoot settle, and a landing press rebound (settle/press is principle 5's follow-through: a fast stop needs a cushion, and cutting it reads as a hard freeze).
+- The camera chases the deal toward the end of the board (faster and faster) while rising, tilting back and turning sideways, and lands on a runway-style overhead view: the whole board extends diagonally into the distance, all 26 cards are in frame, and the far end is darkened for depth of field. After the board is full it holds still (more than 0.5s, with only a 1.5% very slow push-in), a slogan rises at bottom left plus a mono counter line (the count jumps with the number of landed cards). In the closing pause the layers settle on different frames: card bodies settle first, shadows converge about 3f later, and ghost trails dissolve last (drag hierarchy, borrowed from principle 5; freezing all elements on the same frame reads as mechanical).
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| orbit 环绕 | 相机关键帧走单调三次 Hermite 样条逐帧展开（关键帧处速度连续，无顿挫）。帧 0→30，rotX 48/rotY −30/rotZ 9/zoom 1.9 绕到 rotX 42/rotY 24/rotZ −6/zoom 1.8，persp 1100 | 特写四件套缺一不可：侧面倾斜角+可感知高度+orbit+反差深色材质（Q7，用户逐项点名） |
-| 堆叠高度 | STACK_STEP=3px 物理层高 × 26 张 → 顶卡 z≈78px；姿态抖动 px/py 按 `(((k*7)%9)−4)*2` 确定性公式 ±8px、rotZ ±3° | 抖动必须确定性伪随机（硬规则：渲染必须可复现），真随机会渲染间抖动 |
-| 石墨桌面 | 4 层叠加：随拉远扩大的顶光 radial + 104deg 宽幅镜面高光带 + 确定性 feTurbulence 各向异性拉丝纹小图平铺（baseFrequency 0.0018×0.62，alpha 0.4）+ 115deg 冷灰渐变；平面向外扩 4000px、远处柔边隐进暗场。页面板（截图内容区 x 352–1568 + 纸面延长）开场被 0.88 暗层盖住，34→64f 以牌堆为圆心柔边光圈揭开；落进未照亮区域的卡用同一公式压暗 | 别再整层淡出金属换成全屏白纸——暗/亮反差是这镜的质感来源；拉丝纹在 0.5x 俯瞰下对比要压低，否则出摩尔纹 |
-| 预备拍 | 首发 cue 前 10f（26→36）：牌堆整体下压 48px（约堆高六成）+ 顶卡向出牌反方向回拉 30px，缓动 easeOut，首发瞬间释放 | **幅度必须过肉眼阈值**：4px/2px 初版用户实测完全无感，放大 12 倍（48/30px）才裁决通过（判例 2026-07-09 进化轮 #2）——渲染后自查"不逐帧能否看出蓄力"，看不出等于没做；帧预算从 orbit 尾段挪，不挤占发牌段 |
-| 发牌节拍 | 第 k 张 cue = 36 + 4k − 0.0792·k(k−1)，间隔 4f 收缩到 0.2f | 均匀间隔立刻显得机械；匀加速不够狠也被否——要"hard-accelerating"级别（R2/B3） |
-| 卡量 | 10 真卡 + 16 extras = 26 张；网格向下扩 5 行、纸面延长 2036px | 卡不够多涌入感不成立——宁多勿少；extras 落进真实扩展格位，不悬浮（Q9） |
-| 单卡飞行 | deal 8f（bezier(0.3,0,0.2,1)，z 弧顶 +110px sin、scale 峰值 1.06）+ settle 4f（bezier(0.3,0,0.25,1.15) 轻过冲）+ press 0.996→1 回弹 2f | 落地要弹必须 y1>1 的 bezier；settle+press 合计 6f ≈ 飞行 8f 的 30%——快停配足缓冲（法则 5 比例）；落定后强制 identity transform 防斜板亚像素漂移 |
-| 收尾拖拽层级 | rest 段内分层停稳：卡体 press 回弹结束即锁定，落地阴影 `0 32px→0 2px` 收敛滞后卡体 2–4f，飞行残影 opacity 尾梢再拖 3–5f 消散 | 借鉴法则 5 的 drag hierarchy（根→主→次级错帧 2–4f）；0.5s rest 静止判例不变——层级错帧发生在 rest 段头部，rest 末端全部锁死（模式已沉为 assets/lib/helpers/motion.ts lagged） |
-| 运动模糊（单卡） | 飞行中 5% 路径滞后 blur(6px) 残影，opacity 0.25·(1−t) | ghost 残影比真 motion blur 便宜且够用——单卡层面维持此方案 |
-| 运动模糊（相机） | 追逐 scroll 等 ≥30px/f 的快速运镜段用 `@remotion/motion-blur` 的 `<CameraMotionBlur shutterAngle={180} samples={10}>` 包镜；用 `<Sequence>` 把包裹范围切到快速段起点，慢速特写段（<10px/f）不包 | 30fps 下相机每帧跳 50–70px 会频闪，快摇拖影是电影摄像机的物理本能；shutterAngle 越大拖影越长（>270 发糊），samples 按渲染预算调（每 +1 约 +1 倍渲染时间）；整镜全包会把慢速 orbit 段的 1px 级细纹理（拉丝金属）采样抹软——只包快速段；借鉴 Remotion 官方生态非用户判例（2026-07-11 进化轮 #8） |
-| 追逐 + 升起 | 锚点 f62 正视板顶（zoom 0.8，rotX 22）→ f86 板中（zoom 0.56，rotX 38，rotZ −10）→ f110 跑道俯瞰（zoom 0.5，rotX 52，rotY −6，rotZ −26，persp 3300，屏幕右移 300px 给左下标语让位）→ f150 zoom 0.508 | persp 要随后仰同步加大（1100→3300），否则近端越过相机平面穿帮；满板后静止是用户逐字要求（R2），hold 只许极缓推近 |
+| Orbit | Camera keyframes are expanded per frame with a monotone cubic Hermite spline (continuous velocity at keyframes, no hitching). Frame 0 to 30, rotX 48/rotY -30/rotZ 9/zoom 1.9 orbiting to rotX 42/rotY 24/rotZ -6/zoom 1.8, persp 1100 | The four ingredients of a close-up are all required: side tilt angle + perceivable height + orbit + high-contrast dark material (Q7, called out item by item by the user) |
+| Stack height | STACK_STEP=3px physical layer height x 26 cards, so the top card is at z about 78px; pose jitter px/py by the deterministic formula `(((k*7)%9)-4)*2` for +-8px, rotZ +-3 degrees | Jitter must be deterministic pseudo-random (hard rule: renders must be reproducible); true randomness makes frames jitter between renders |
+| Graphite desk | 4 stacked layers: a top-light radial that grows as the camera pulls back + a 104deg wide specular highlight band + a deterministic feTurbulence anisotropic brushed-grain tile (baseFrequency 0.0018x0.62, alpha 0.4) + a 115deg cool gray gradient; the plane extends 4000px outward and fades into the dark field in the distance. The page board (screenshot content area x 352-1568 + paper extension) is covered at the start by a 0.88 dark layer, revealed from 34 to 64f by a soft-edged aperture centered on the deck; cards landing in unlit areas are darkened with the same formula | Do not go back to fading the whole metal layer out for a full-screen white paper; the dark/light contrast is the texture source of this shot. The brushed grain needs lower contrast at 0.5x overhead or moire appears |
+| Anticipation | The 10f before the first deal cue (26 to 36): the whole deck presses down 48px (about 60% of the stack height) + the top card pulls back 30px opposite to the deal direction, easeOut, released at the instant of the first deal | **The amplitude must clear the naked-eye threshold**: the first version with 4px/2px was entirely unnoticed in the user's test, and only at 12x (48/30px) was it ruled passing (precedent 2026-07-09 evolution round #2). After rendering, self-check "can you see the wind-up without stepping frame by frame"; if not, it is the same as not doing it. The frame budget is taken from the orbit tail, not squeezed from the deal section |
+| Deal rhythm | The k-th card cue = 36 + 4k - 0.0792*k(k-1), the interval shrinking from 4f to 0.2f | A uniform interval looks mechanical at once; uniform acceleration that is not harsh enough was also rejected: it must be "hard-accelerating" grade (R2/B3) |
+| Card volume | 10 real cards + 16 extras = 26 cards; the grid extends 5 rows downward, the paper extends 2036px | Without enough cards the feel of pouring in fails: better more than fewer; extras land in real extended grid slots and never float (Q9) |
+| Single card flight | deal 8f (bezier(0.3,0,0.2,1), z arc apex +110px sine, scale peak 1.06) + settle 4f (bezier(0.3,0,0.25,1.15) light overshoot) + press 0.996 to 1 rebound 2f | To get a landing bounce the bezier needs y1>1; settle+press total 6f, about 30% of the 8f flight: a fast stop needs enough cushion (principle 5 proportion); after settling, force an identity transform to prevent sub-pixel drift on the tilted board |
+| Closing drag hierarchy | Layers settle in staggered fashion within the rest section: card bodies lock as soon as the press rebound ends, the landing shadow `0 32px to 0 2px` converges 2-4f after the card body, and the flight ghost opacity tail drags another 3-5f before dissolving | Borrowed from principle 5's drag hierarchy (root, primary, secondary offset by 2-4f); the 0.5s rest stillness precedent is unchanged: the staggering happens at the head of the rest section and everything is locked by the end of rest (the pattern has become assets/lib/helpers/motion.ts lagged) |
+| Motion blur (single card) | In flight a 5% path-lag blur(6px) ghost, opacity 0.25*(1-t) | A ghost trail is cheaper than true motion blur and good enough; keep this approach at the single card level |
+| Motion blur (camera) | For fast camera sections at 30px/f or more such as the chase scroll, wrap the shot in `@remotion/motion-blur`'s `<CameraMotionBlur shutterAngle={180} samples={10}>`; use `<Sequence>` to cut the wrapped range to the start of the fast section, and do not wrap the slow close-up section (under 10px/f) | At 30fps a camera that jumps 50-70px per frame strobes, and the trail from a fast pan is the physical instinct of a film camera; a larger shutterAngle makes longer trails (above 270 it smears), and samples are tuned to the render budget (each +1 is about +1x render time); wrapping the whole shot smears the 1px-level fine texture (brushed metal) in the slow orbit section, so wrap only the fast section; borrowed from the official Remotion ecosystem, not a user precedent (2026-07-11 evolution round #8) |
+| Chase + rise | Anchors: f62 head-on view of the board top (zoom 0.8, rotX 22) to f86 mid-board (zoom 0.56, rotX 38, rotZ -10) to f110 runway overhead (zoom 0.5, rotX 52, rotY -6, rotZ -26, persp 3300, screen shifted 300px right to make room for the bottom-left slogan) to f150 zoom 0.508 | Perspective must grow with the tilt back (1100 to 3300), or the near end crosses the camera plane and breaks the illusion; holding still after the board is full is a verbatim user requirement (R2), and the hold may only have a very slow push-in |
 
-## 声音
-orbit 拉远+首批发牌钉 whoosh-big（模板片钉在 f308），发牌加速段钉 whoosh-fast（f340/356）。连发落位音防机枪感三招：双样本交替、音量阶梯递减、间隔跟随动画曲线加速——密到糊成一片时让声音淡出成一条 swoosh，不逐卡配音（S2）。
+## Sound
+The orbit pull-back + first batch of deals pin whoosh-big (pinned at f308 in the template film), and the deal acceleration section pins whoosh-fast (f340/356). Three tricks to avoid machine-gun feel in the continuous landing sounds: alternate two samples, step the volume down, and let the interval follow the animation curve's acceleration. When it gets so dense it blurs into one mass, let the sound fade out into a single swoosh rather than sounding every card (S2).
 
-## 已知坑
-- 抽象 flood 式多轮不收敛，换"发牌"物理隐喻一轮通过（R2/B3）——群体运动先找物理隐喻再写代码
-- 卡纹理必须真实页面元素切片（Q1），手搓假卡一眼假；extras 复用真卡切片错位摆放
-- 全部同时飞读作爆炸，错峰递加速是灵魂；前半 orbit 若砍掉，发牌起点要另给"牌堆从哪来"的交代
-- anticipation/follow-through 手法借鉴自迪士尼 12 法则（pixel2motion skill 内置提炼版）；预备拍幅度已有用户判例（2026-07-09："OK能看出来了"，此前两档小幅度均无感）；拖拽层级错帧仍是默认建议——与 R2 判例冲突时（如用户要求更快更硬）判例优先
-- 教科书比例（预备 = 主动作 20–30%）在拉远机位下产出的像素位移过小——**先算像素再算比例**，宣传片观众看的是全景不是特写
-- `<Sequence>` 重定基帧号 + CameraMotionBlur 内部 Freeze 会让 PageCam 采样错帧（横向错模糊穿帮）——绝对帧编排的镜头给 PageCam 传 `frame` prop 还原绝对帧（lib 组件已支持）
+## Known pitfalls
+- An abstract flood style failed to converge over many rounds, and switching to the physical metaphor of "dealing cards" passed in one round (R2/B3): for group motion, find a physical metaphor first, then write code.
+- Card textures must be slices of real page elements (Q1); hand-built fake cards look fake at a glance. Extras reuse real card slices, placed offset.
+- Everything flying at once reads as an explosion; staggered, increasing acceleration is the soul. If the first-half orbit is cut, the deal start needs another explanation of "where the deck came from".
+- The anticipation/follow-through techniques are borrowed from Disney's 12 principles (the distilled version built into the pixel2motion skill). The anticipation amplitude has a user precedent (2026-07-09: "OK, I can see it now", after two earlier small amplitudes were both unnoticed); drag hierarchy staggering remains the default recommendation, but when it conflicts with the R2 precedent (such as the user asking for faster and harder), the precedent wins.
+- The textbook proportion (anticipation = 20-30% of the main action) yields too small a pixel displacement at a pulled-back camera: **compute pixels first, then proportions**, because promo viewers watch the wide shot, not the close-up.
+- `<Sequence>` rebasing the frame number + the internal Freeze of CameraMotionBlur makes PageCam sample the wrong frame (cross-direction blur breaks the illusion): for shots choreographed in absolute frames, pass PageCam the `frame` prop to restore the absolute frame (the lib component already supports this).
 
-## 参考实现
-demos/ui-entrance/deck-deal-flyin/DeckDealFlyin.tsx（原 template/src/aifl/live/SceneFlyIn.tsx 0–113 段）
+## Reference implementation
+demos/ui-entrance/deck-deal-flyin/DeckDealFlyin.tsx (originally template/src/aifl/live/SceneFlyIn.tsx, section 0-113)

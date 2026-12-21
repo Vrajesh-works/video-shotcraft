@@ -1,40 +1,31 @@
 ---
 name: cloner-depth-echo
-一句话: 克隆纵队——主卡瞬间"复印"出 7 个半透明分身沿斜向纵深排开成队，停一拍后全体加速吸回本体合一+弹跳
-适用: "多副本/多租户/规模感/批量处理"卖点；一镜讲完"一个=很多"
-时长: 138f（约 4.6s）
-能量: 中（陈列-收束型）
+summary: Clone column. The main card instantly "photocopies" 7 translucent clones that line up in a diagonal depth column; after a beat all of them accelerate back into the original, merging with a bounce.
+use_when: Selling points about "many copies / multi-tenant / scale / batch processing"; says "one = many" in a single shot
+duration: 138f (about 4.6s)
+energy: medium (display-then-gather type)
 ---
 
-## 意图
-Spline/C4D Cloner 语汇的 UI 翻译：一张主卡"啪"地复印出 7 个克隆体
-沿 Z 轴向后等距排开（间隔 250px、透明度 100%→28% 递减、越远越只剩轮廓），
-错峰弹出成纵队；停 ~32f 让观众数得清"有很多个"；然后全体 ease-in 加速吸回
-本体合一，合体瞬间本体弹 1.06x 收束。demo 把"一个=很多"落到具体卖点：
-一张 video-shotcraft 渲染卡（launch-film）×8 个镜头，合体时卡底 8 个镜头位同时点亮，标题落「One prompt. / Eight shots.」。与 depth-layer-moves 视差
-（不同内容分层）分工：这是**同一内容**的等距重影阵列，语义是规模
-不是空间。
+## Intent
+A UI translation of the Spline/C4D Cloner vocabulary: one main card "snaps" out 7 clones that line up evenly backward along the Z axis (spacing 250px, opacity dropping 100% to 28%, so the farther ones keep only an outline), popping out in a stagger to form a column. It holds about 32f so the viewer can count "there are many", then all of them accelerate with ease-in back into the original, which bounces 1.06x at the moment of merging to close the move. The demo grounds "one = many" in a concrete selling point: one vmotion render card (launch-film) x 8 shots; at the merge the 8 shot slots at the bottom of the card all light up and the title lands as "One prompt. / Eight shots.". Its division of labor with depth-layer-moves parallax (different content in layers) is that this is an evenly spaced echo array of **the same content**, so the meaning is scale and not space.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 纵深排布 | 真 3D 透视 perspective 1500，消失点放在左上（360,120）；克隆体 translateZ = −250·idx，再叠 dx=−58·idx / dy=−6·idx | **命门**：纯 translateZ 且消失点在正中时克隆体全被本体挡住（不可感）；把消失点挪到画面一角，后退本身就把纵队排向那一角 |
-| 克隆数/间隔 | 7 个 / 250px | 少于 5 读不出"队"，多于 9 尾部糊成一团 |
-| 衰减 | 透明度 100%→28% 线性；填充褪掉只留强调色描边；越远附加 0→1.6px 景深虚化 | 越远越淡、越"只剩轮廓"=纵深证据；克隆体只留顶栏 + 折线 + 镜头号，别重复大读数（叠成一团乱码） |
-| 排开/吸回 | spring 错峰 2.2f/个（damping 15，一次轻过冲）；吸回强 ease-in 10f 全体同步，按纵深速度加拖影模糊 | 排开要错峰（复印感），吸回要同步（收束感）——节奏不对称是设计 |
-| 停留 | 32f，期间相机极缓推近 2% + 纵队轻微视差漂移 | 停太短数不清"有很多个"，完全静止又是死帧 |
-| 合体 | 主卡 sin 单脉冲 1.06x + 一次强调色描边光（14f 衰减）；同帧镜头位全亮、计数器回弹 | 吸回无弹跳读作淡出；弹跳=质量证据 |
-| 计数 | 左下 260px「×N」，每弹出一个克隆滚一格（5f，出场格上移淡出 + 速度竖向虚化） | 计数让"规模"从画面变成数字；滚动格不要 overflow 裁切，会把泛光裁出方框 |
+| Depth layout | True 3D perspective, perspective 1500, vanishing point at top left (360,120); clone translateZ = -250*idx, plus dx=-58*idx / dy=-6*idx | **The crux**: with pure translateZ and the vanishing point dead center, the clones are all hidden behind the original (imperceptible); moving the vanishing point to a corner of the frame makes the recession itself line the column up toward that corner |
+| Clone count / spacing | 7 clones / 250px | Fewer than 5 does not read as a "column"; more than 9 and the tail blurs into a clump |
+| Falloff | Opacity 100% to 28% linear; fill fades out leaving only an accent-colored outline; farther ones get an extra 0 to 1.6px depth-of-field blur | Fainter and more "outline only" with distance is the evidence of depth; clones keep only the top bar + polyline + shot number, and should not repeat the big readout (it piles into gibberish) |
+| Spread / pull back | Spring stagger 2.2f per clone (damping 15, one light overshoot); pull back is a strong ease-in over 10f, all in sync, with trail blur by depth speed | The spread is staggered (copy feel) and the pull back is synchronized (gathering feel); the asymmetric rhythm is by design |
+| Hold | 32f, with the camera pushing in very slowly 2% and the column drifting slightly in parallax | Too short and "many" cannot be counted; fully still is a dead frame |
+| Merge | Main card single sine pulse 1.06x + one accent outline glow (14f decay); on the same frame the shot slots all light and the counter rebounds | A pull back with no bounce reads as a fade-out; the bounce is evidence of mass |
+| Counter | Bottom left 260px "xN", rolling one notch for each clone that pops out (5f, the outgoing notch moves up and fades with vertical speed blur) | The counter turns "scale" from a picture into a number; do not clip the rolling notch with overflow, which clips the glow into a box |
 
-## 已知坑
-- demo 用手搓的 video-shotcraft 渲染卡（lime 暗场）调校——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 克隆体必须从后往前渲染保证遮挡正确；透明度 ≤0.005 条件卸载
-- 同批 3D 渠道另两条（厚板转台淘汰、走廊改改再看）——纯陈列型
-  3D 运镜相性存疑，本卡过墙靠的是"排开-吸回"的叙事动作，
-  实战别退化成静态纵队陈列
-- 声音：排开一串细"啪"错峰，吸回一声上扬 whoosh，合体一声实"咚"
+## Known pitfalls
+- The demo is tuned on a hand-built vmotion render card (lime dark field); the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.
+- Clones must be rendered from back to front to keep occlusion correct; unmount them when opacity is at or below 0.005.
+- The other two items in the same batch of 3D channels (thick slab turntable rejected, corridor revisit later): pure display type 3D camera moves have questionable compatibility. This card gets through on the narrative action of "spread then pull back", so do not degrade it into a static column display in real use.
+- Sound: a string of small staggered "pops" for the spread, one rising whoosh for the pull back, one solid "thump" on the merge.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/cloner-depth-echo/
-（ClonerDepthEcho.tsx）
+(ClonerDepthEcho.tsx)

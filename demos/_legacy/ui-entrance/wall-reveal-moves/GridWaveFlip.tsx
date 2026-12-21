@@ -2,22 +2,22 @@ import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { Card, G } from '../../_fixtures/Fixtures';
 
-// grid-wave-flip〔入场退场〕：3×3 灰背卡片墙沿对角线波前依次 rotateX 翻转 180°，
-// 灰背翻成正面内容卡；波浪约一秒扫完全屏，最后一张落定带轻微过冲。
-// 结构：hold 20f → delay=(row+col)*6f、每张 14f bezier(0.35,0,0.25,1) → 尾张过冲回弹 → 静止收尾。
+// grid-wave-flip [entrance/exit]: a 3x3 wall of gray-backed cards rotates in rotateX 180 degrees one after another along a diagonal wavefront,
+// gray backs flipping into front content cards; the wave sweeps the whole screen in about a second, and the last one lands with a slight overshoot.
+// Structure: hold 20f -> delay=(row+col)*6f, 14f each with bezier(0.35,0,0.25,1) -> last card overshoot and rebound -> still ending.
 
 const COLS = 3;
 const ROWS = 3;
 const CELL_W = 520;
 const CELL_H = 280;
 const GAP = 36;
-const HOLD = 20; // 开头建立
-const STAGGER = 6; // 对角线波前步进
-const FLIP = 14; // 单张翻转时长
+const HOLD = 20; // opening setup
+const STAGGER = 6; // diagonal wavefront step
+const FLIP = 14; // flip duration of a single card
 
 const flipEase = Easing.bezier(0.35, 0, 0.25, 1);
 
-// 单张卡的翻转角度：普通卡 0→180；最后一张（波前最末）过冲到 ~190 再回落 180
+// flip angle of a single card: normal cards 0->180; the last one (end of the wavefront) overshoots to ~190 and then settles back to 180
 const angleAt = (frame: number, row: number, col: number): number => {
   const delay = HOLD + (row + col) * STAGGER;
   const isLast = row === ROWS - 1 && col === COLS - 1;
@@ -28,7 +28,7 @@ const angleAt = (frame: number, row: number, col: number): number => {
       easing: flipEase,
     });
   }
-  // 过冲：14f 冲到 190°，再 8f 弹回 180°
+  // overshoot: surges to 190 deg over 14f, then springs back to 180 deg over 8f
   const main = interpolate(frame, [delay, delay + FLIP], [0, 190], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -55,7 +55,7 @@ export const GridWaveFlip: React.FC = () => {
         alignItems: 'center',
       }}
     >
-      {/* 卡片墙：共享 perspective 1200px 容器，整墙一个消失点 */}
+      {/* card wall: a shared perspective 1200px container, one vanishing point for the whole wall */}
       <div
         style={{
           width: wallW,
@@ -72,13 +72,13 @@ export const GridWaveFlip: React.FC = () => {
           const row = Math.floor(i / COLS);
           const col = i % COLS;
           const angle = angleAt(frame, row, col);
-          // 高光线：翻到 90°（最薄处）时最亮，位置随角度从上缘扫向下缘
+          // highlight line: brightest when flipped to 90 deg (the thinnest point), position sweeps from the top edge to the bottom edge with the angle
           const glow = Math.max(0, 1 - Math.abs(angle - 90) / 45);
           const glowTop = interpolate(angle, [45, 135], [8, 92], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           });
-          // 翻转中抬起阴影，落定后收回
+          // shadow lifts during the flip and retracts after landing
           const lift = Math.sin(Math.min(Math.max(angle, 0), 180) * (Math.PI / 180));
           return (
             <div key={i} style={{ width: CELL_W, height: CELL_H, position: 'relative' }}>
@@ -92,7 +92,7 @@ export const GridWaveFlip: React.FC = () => {
                   borderRadius: 14,
                 }}
               >
-                {/* 灰背面（初始朝外） */}
+                {/* gray back face (facing outward initially) */}
                 <div
                   style={{
                     position: 'absolute',
@@ -108,7 +108,7 @@ export const GridWaveFlip: React.FC = () => {
                     alignItems: 'center',
                   }}
                 >
-                  {/* 背面只留一个哑光圆点标记，强调"灰背" */}
+                  {/* the back face keeps only a matte dot marker, to stress the "gray back" */}
                   <div
                     style={{
                       width: 44,
@@ -119,7 +119,7 @@ export const GridWaveFlip: React.FC = () => {
                     }}
                   />
                 </div>
-                {/* 正面内容卡（预转 180°，翻过来正好朝外） */}
+                {/* front content card (pre-rotated 180 deg, so it faces outward once flipped) */}
                 <div
                   style={{
                     position: 'absolute',
@@ -133,7 +133,7 @@ export const GridWaveFlip: React.FC = () => {
                   <Card w={CELL_W} h={CELL_H} seed={i + 1} style={{ width: '100%', height: '100%' }} />
                 </div>
               </div>
-              {/* 最薄处高光线：不随卡旋转，贴在格位上随角度纵向移动 */}
+              {/* thinnest-point highlight line: does not rotate with the card, sits on the grid slot and moves vertically with the angle */}
               {glow > 0.01 && (
                 <div
                   style={{

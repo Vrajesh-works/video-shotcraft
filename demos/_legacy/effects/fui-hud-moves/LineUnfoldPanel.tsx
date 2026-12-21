@@ -1,8 +1,8 @@
-// line-unfold-panel —— 一线展面（Jarvis/FUI 母题）
-// 暗底。入场两拍：3px 细线从中点向两侧极快抽出（5f）→ 定宽后纵向
-// 撑开成 Card 面板（9f，out 缓动）→ 内容延迟淡入。
-// 静置展示后反向退场：压扁成线（7f）→ 线缩成点 → 熄灭，像老 CRT 关机。
-// f0–12 空场静置；入场 f12–34；持面板至 f78；退场 f78–98；末静止 ≥42f（140f）。
+// line-unfold-panel: a line unfolds into a panel (Jarvis/FUI motif)
+// Dark background. Two entrance beats: a 3px thin line is pulled out from the midpoint to both sides very fast (5f) -> once it is full width it
+// expands vertically into a Card panel (9f, out easing) -> content fades in after a delay.
+// After a still hold, it exits in reverse: squashes into a line (7f) -> the line shrinks to a dot -> switches off, like an old CRT powering down.
+// f0-12 empty stage; entrance f12-34; panel held to f78; exit f78-98; final stillness at least 42f (140f).
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, Card } from '../../_fixtures/Fixtures';
@@ -12,40 +12,40 @@ const PANEL_H = 460;
 const CX = 960;
 const CY = 540;
 
-// —— 入场时间表 ——
-const T0 = 12; // 点亮起点
-const LINE_END = T0 + 5; // 线抽出完成 f17
-const UNFOLD_END = LINE_END + 9; // 面板撑开完成 f26
-const CONTENT_END = UNFOLD_END + 8; // 内容淡入完成 f34
+// -- Entrance timeline --
+const T0 = 12; // start of light-up
+const LINE_END = T0 + 5; // line pull-out done at f17
+const UNFOLD_END = LINE_END + 9; // panel expansion done at f26
+const CONTENT_END = UNFOLD_END + 8; // content fade-in done at f34
 
-// —— 退场时间表 ——
-const OUT0 = 78; // 开始压扁
-const COLLAPSE_END = OUT0 + 7; // 压成线 f85
-const SHRINK_END = COLLAPSE_END + 6; // 线缩成点 f91
-const OFF = SHRINK_END + 4; // 点熄灭 f95
+// -- Exit timeline --
+const OUT0 = 78; // start of squash
+const COLLAPSE_END = OUT0 + 7; // squashed to a line at f85
+const SHRINK_END = COLLAPSE_END + 6; // line shrunk to a dot at f91
+const OFF = SHRINK_END + 4; // dot switched off at f95
 
 const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
 
 export const LineUnfoldPanel: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 入场：scaleX（线抽出）快进快停，入场后保持 1
+  // entrance: scaleX (line pulled out) fast in, fast stop, stays at 1 after entrance
   const inSX = interpolate(frame, [T0, LINE_END], [0.004, 1], {
     easing: Easing.out(Easing.poly(4)),
     ...clamp,
   });
-  // 入场：scaleY（纵向撑开），线阶段压在 3px
+  // entrance: scaleY (vertical expansion), the line stage is held at 3px
   const inSY = interpolate(frame, [LINE_END, UNFOLD_END], [3 / PANEL_H, 1], {
     easing: Easing.out(Easing.cubic),
     ...clamp,
   });
-  // 内容淡入（面板撑开过半才开始）
+  // content fade-in (starts only once the panel is more than half expanded)
   const contentOp = interpolate(frame, [UNFOLD_END - 3, CONTENT_END], [0, 1], {
     easing: Easing.out(Easing.quad),
     ...clamp,
   });
 
-  // 退场：先压 Y 回线，再缩 X 回点
+  // exit: squash Y back to a line first, then shrink X back to a dot
   const outSY = interpolate(frame, [OUT0, COLLAPSE_END], [1, 3 / PANEL_H], {
     easing: Easing.in(Easing.cubic),
     ...clamp,
@@ -54,20 +54,20 @@ export const LineUnfoldPanel: React.FC = () => {
     easing: Easing.in(Easing.poly(4)),
     ...clamp,
   });
-  // 内容在压扁前先撤
+  // content withdraws before the squash
   const contentOutOp = interpolate(frame, [OUT0 - 4, OUT0 + 2], [1, 0], clamp);
 
   const sx = frame < OUT0 ? inSX : outSX;
   const sy = frame < OUT0 ? inSY : outSY;
 
-  // 末点熄灭：opacity 快落。f >= OFF 后整个元素条件卸载 → 真静止
+  // final dot switches off: opacity drops fast. After f >= OFF the whole element is conditionally unmounted -> truly still
   const dotOp = interpolate(frame, [SHRINK_END, OFF], [1, 0], {
     easing: Easing.in(Easing.quad),
     ...clamp,
   });
 
   const alive = frame >= T0 && frame < OFF;
-  // 面板阶段（sy 足够大）显示卡片内容；线/点阶段显示发光条
+  // in the panel stage (sy large enough) show the card content; in the line/dot stage show a glowing bar
   const isPanel = sy > 0.15;
 
   return (
@@ -103,7 +103,7 @@ export const LineUnfoldPanel: React.FC = () => {
           {isPanel ? (
             <>
               <Card w={PANEL_W} h={PANEL_H} seed={3} style={{ border: `2px solid ${G.mid}`, boxShadow: '0 0 40px rgba(255,255,255,0.18)' }} />
-              {/* 内容层单独控 opacity：盖一层暗板模拟"内容未亮" */}
+              {/* content layer controls its own opacity: a dark plate on top simulates "content not lit yet" */}
               <div
                 style={{
                   position: 'absolute',
@@ -115,7 +115,7 @@ export const LineUnfoldPanel: React.FC = () => {
               />
             </>
           ) : (
-            // 线/点阶段：白色发光条填满整个盒（被 scale 压成线）
+            // line/dot stage: a white glowing bar fills the whole box (squashed into a line by scale)
             <div style={{ width: '100%', height: '100%', background: '#ffffff', boxShadow: '0 0 60px rgba(255,255,255,0.9)', borderRadius: 2 }} />
           )}
         </div>

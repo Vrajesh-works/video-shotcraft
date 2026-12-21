@@ -1,30 +1,30 @@
-// word-relay-filmstrip —— 左列证据胶片步进、右侧大词原位接力（名词恒定 + 动词轮换）
+// word-relay-filmstrip: left column evidence filmstrip steps, large word on the right relays in place (constant noun + rotating verb)
 //
-// 第二轮重设计（石墨 · 电影感编辑部）：
-// - look = graphite（近单色暗场 + 金色点缀）。左列 940×530 页面卡黑白强制相间（出版级假页面：
-//   节奏报告 / 分镜脚本 / 渲染流水线 / 成片 PR 评审 / 影像查看器 / 出货表），每个动词停在对应证据上。
-//   主体是 video-shotcraft（句中简称 Shotcraft）：分镜 frames → 渲染 builds → 成片 ships。
-// - 景深：焦点卡（中心在 y=540）全亮全尺寸，邻卡按离焦距离压暗 + 缩到 0.94 + 轻虚化，
-//   胶片步进时邻卡"对焦"进来——证据的主次一眼可见。
-// - 步进制保留：左列平时零位移，只在切词窗口内 18f 不对称 in-out 滚一格，快段叠纵向运动模糊。
-// - 右侧 Didot 140px：第一行名词「Shotcraft」（正体、次级墨）恒定，第二行动词斜体白字原位接力——
-//   旧词先灰化、8f ease-in 从遮罩上沿升出（先出），新词逐字母从遮罩下沿升起（后进，1.2f 错峰）。
-//   词块垂直中心 = 焦点卡中点 y=540（像素级）；一条金色引线从焦点卡右缘指向词块中线，
-//   换词时收回、新证据落定后重新画出；词块下方一行证据注脚随动词同步接力。
+// Second-round redesign (graphite, cinematic editorial desk):
+// - look = graphite (near-monochrome dark field + gold accents). The left-column 940x530 page cards are forced into alternating black and white (publication-grade fake pages:
+//   rhythm report / storyboard script / render pipeline / finished-film PR review / image viewer / shipping sheet), and each verb rests on its corresponding evidence.
+//   The subject is vmotion (abbreviated Vmotion in the sentence): storyboard frames -> render builds -> finished film ships.
+// - Depth of field: the focus card (center at y=540) is fully bright at full size, and neighbor cards are dimmed by defocus distance + scaled to 0.94 + lightly blurred,
+//   so as the filmstrip steps the neighbors "come into focus", and the primary/secondary order of the evidence is visible at a glance.
+// - The stepping system is kept: the left column normally has zero displacement and rolls one notch only inside the word-switch window over 18f with an asymmetric in-out, with vertical motion blur stacked on the fast segment.
+// - Right side Didot 140px: the first-line noun "Vmotion" (roman, secondary ink) stays constant, and the second-line verb in italic white relays in place:
+//   the old word first grays out and rises out of the top edge of the mask over 8f ease-in (exits first), the new word rises letter by letter from the bottom edge of the mask (enters later, 1.2f stagger).
+//   The word block's vertical center = the focus card midpoint y=540 (pixel-level); a gold leader line points from the focus card's right edge to the word block's midline,
+//   retracts on a word switch and is redrawn after the new evidence settles; a line of evidence footnote below the word block relays in sync with the verb.
 //
-// 时间表（30fps，共 180f）：
-//   0–16    预备：胶片静止、Shotcraft 与引线已在，序号 00
-//   16–34   第 1 格：胶片滚到「分镜脚本」，frames 逐字升起（23–45）
-//   34–66   hold（胶片零位移；相机 1→1.02 极缓推）
-//   66–84   第 2 格：frames 灰化升出（66–74）→ builds 升起（73–95），胶片滚到「渲染流水线」
-//   84–114  hold
-//   114–132 第 3 格：ships（121–141），胶片停在「成片 PR 评审」
-//   141–180 hold：尾帧是一张完整的图文对位海报
+// Timeline (30fps, 180f total):
+//   0-16    anticipation: filmstrip still, Vmotion and the leader line already there, index 00
+//   16-34   notch 1: the filmstrip rolls to "Storyboard Script", frames rises character by character (23-45)
+//   34-66   hold (filmstrip zero displacement; camera 1->1.02 very slow push)
+//   66-84   notch 2: frames grays and rises out (66-74) -> builds rises (73-95), the filmstrip rolls to "Render Pipeline"
+//   84-114  hold
+//   114-132 notch 3: ships (121-141), the filmstrip stops at "Finished-Film PR Review"
+//   141-180 hold: the last frame is a complete poster with text and image aligned
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { EASE, FONT, SpeedBlur, mix, ramp, velocity } from '../../_fixtures/Polish';
 import { LOOKS, Stage, alpha } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark, ShotcraftWordmark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark, VmotionWordmark } from '../../_fixtures/Brand';
 
 export const WORD_RELAY_FILMSTRIP_DURATION = 180;
 
@@ -38,12 +38,12 @@ const STEP = CARD_H + GAP;
 const SANS = FONT.sans;
 const SERIF_TXT = '"Iowan Old Style", "Charter", Georgia, serif';
 
-// —— 页面卡集合：黑白相间（奇偶强制交替），内容各异 ——
-// 分镜脚本（亮）——"frames" 的证据：video-shotcraft 的宣传片分镜文档
+// -- Page card set: alternating black and white (parity forced to alternate), different contents --
+// Storyboard script (light): evidence for "frames": the vmotion promo film storyboard document
 const LightArticle: React.FC = () => (
   <div style={{ position: 'absolute', inset: 0, background: '#ffffff', padding: '30px 46px', fontFamily: SANS }}>
     <div style={{ display: 'flex', alignItems: 'center', marginBottom: 28, paddingBottom: 16, borderBottom: '1px solid #eceae5' }}>
-      <ShotcraftWordmark size={19} tone="light" markScale={1.7} gap={9} />
+      <VmotionWordmark size={19} tone="light" markScale={1.7} gap={9} />
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 26, fontSize: 14, color: '#8a8780' }}>
         {['Shots', 'Templates', 'Gallery', 'Docs'].map((t, i) => <span key={t} style={{ color: i === 0 ? '#1d1c1a' : undefined, fontWeight: i === 0 ? 600 : 400 }}>{t}</span>)}
       </div>
@@ -68,7 +68,7 @@ const LightArticle: React.FC = () => (
         ))}
       </div>
     </div>
-    {/* 图 1：每个镜头时长的小柱图 + 图注 */}
+    {/* Figure 1: small bar chart of each shot's duration + caption */}
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 22, marginTop: 20, paddingTop: 14, borderTop: '1px solid #eceae5' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 48 }}>
         {[0.18, 0.24, 0.31, 0.46, 0.58, 0.72, 0.9, 1].map((v, i) => (
@@ -124,7 +124,7 @@ const DarkMri: React.FC = () => (
 const LightTable: React.FC = () => (
   <div style={{ position: 'absolute', inset: 0, background: '#ffffff', padding: '28px 40px', fontFamily: SANS }}>
     <div style={{ display: 'flex', alignItems: 'center', marginBottom: 18 }}>
-      <ShotcraftMark size={30} tone="light" style={{ marginRight: 12 }} />
+      <VmotionMark size={30} tone="light" style={{ marginRight: 12 }} />
       <div style={{ fontSize: 22, fontWeight: 700, color: '#1d1e21', letterSpacing: '-0.01em' }}>Q3 shipments by region</div>
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 18, fontSize: 13.5, color: '#8b9099' }}>
         <span>Export CSV</span><span>Filters (2)</span>
@@ -179,7 +179,7 @@ const DarkStats: React.FC = () => (
   </div>
 );
 
-// 渲染流水线（暗）——"builds" 的证据：宣传片从分镜到成片的构建
+// Render pipeline (dark): evidence for "builds": the build of a promo film from storyboard to finished film
 const DarkBuild: React.FC = () => (
   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #111318 0%, #0c0d11 100%)', padding: '26px 40px', fontFamily: SANS }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
@@ -187,7 +187,7 @@ const DarkBuild: React.FC = () => (
       <div style={{ fontSize: 12.5, fontWeight: 600, color: '#9aa1b4', padding: '3px 9px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.1)' }}>main</div>
       <div style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 700, color: '#e8b84a' }}>● Render #1284 running</div>
     </div>
-    {/* 流水线步骤 */}
+    {/* Pipeline steps */}
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
       {[['Storyboard', 1], ['Shots', 1], ['Sound', 1], ['Render', 1], ['Deliver', 0]].map(([t, ok], i) => (
         <React.Fragment key={t as string}>
@@ -203,16 +203,16 @@ const DarkBuild: React.FC = () => (
       ))}
     </div>
     <div style={{ display: 'flex', gap: 18 }}>
-      {/* 渲染日志 */}
+      {/* Render log */}
       <div style={{ flex: 1.6, background: '#08090c', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 10, padding: '14px 18px', fontFamily: FONT.mono, fontSize: 13, lineHeight: 1.75, color: '#7c8293' }}>
         <div><span style={{ color: '#5f6577' }}>$</span> <span style={{ color: '#d4d8e2' }}>npx remotion render Main launch.mp4</span></div>
         <div><span style={{ color: '#5fc38c' }}>✓</span> Bundled 12 shots in 8.3s</div>
         <div><span style={{ color: '#5fc38c' }}>✓</span> 1,260 frames rendered · 0 dropped</div>
         <div><span style={{ color: '#5fc38c' }}>✓</span> 18 SFX cues locked to the beat</div>
         <div><span style={{ color: '#5fc38c' }}>✓</span> Encoded h264 · 1080p · 30 fps</div>
-        <div><span style={{ color: '#e8b84a' }}>▲</span> <span style={{ color: '#c9cdd8' }}>Exporting JianYing draft…</span></div>
+        <div><span style={{ color: '#e8b84a' }}>▲</span> <span style={{ color: '#c9cdd8' }}>Exporting Project draft…</span></div>
       </div>
-      {/* 汇总 */}
+      {/* Summary */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {[['Duration', '42.0s'], ['Frames', '1,260'], ['Render time', '1m 42s']].map(([k, v]) => (
           <div key={k} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 10, padding: '11px 16px' }}>
@@ -225,7 +225,7 @@ const DarkBuild: React.FC = () => (
   </div>
 );
 
-// 成片 PR 评审（亮）——"ships" 的证据：把宣传片接进落地页的 PR
+// Finished-film PR review (light): evidence for "ships": the PR that wires the promo film into the landing page
 const CODE: { n: number; d?: '+' | '-'; t: [string, string][] }[] = [
   { n: 12, t: [['export function ', '#a626a4'], ['Hero', '#4078f2'], ['(props: ', '#383a42'], ['HeroProps', '#c18401'], [') {', '#383a42']] },
   { n: 13, t: [['  const ', '#a626a4'], ['film', '#383a42'], [' = ', '#0184bc'], ['staticFile', '#4078f2'], ['(', '#383a42'], ["'launch.mp4'", '#50a14f'], [');', '#383a42']] },
@@ -265,7 +265,7 @@ const LightCode: React.FC = () => (
             {r.t.map(([s, c], k) => <span key={k} style={{ color: c, opacity: r.d === '-' ? 0.6 : 1 }}>{s}</span>)}
           </div>
         ))}
-        {/* 评审评论 */}
+        {/* Review comments */}
         <div style={{ margin: '14px 20px 0 62px', display: 'flex', gap: 12, alignItems: 'flex-start', fontFamily: SANS }}>
           <div style={{ width: 30, height: 30, borderRadius: 15, background: '#e6e9f2', color: '#4a5577', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>MR</div>
           <div style={{ border: '1px solid #e6e8ec', borderRadius: 10, padding: '9px 14px', background: '#fafbfc' }}>
@@ -278,9 +278,9 @@ const LightCode: React.FC = () => (
   </div>
 );
 
-// 黑白相间的固定顺序（奇偶交替）
-// 第 k 个词配第 k+1 张卡：frames→分镜脚本、builds→渲染流水线、ships→成片 PR 评审；
-// 第 0 张是开场的节奏报告，第 4、5 张是上下露边的邻卡
+// Fixed order of alternating black and white (parity alternates)
+// Word k pairs with card k+1: frames -> storyboard script, builds -> render pipeline, ships -> finished-film PR review;
+// card 0 is the opening rhythm report, and cards 4 and 5 are neighbor cards peeking in above and below
 const CARDS: React.FC[] = [DarkStats, LightArticle, DarkBuild, LightCode, DarkMri, LightTable];
 
 const WORDS = ['frames', 'builds', 'ships'];
@@ -289,16 +289,16 @@ const SWITCHES = [16, 66, 114];
 const SW_DUR = 18;
 const SERIF = '"Didot", "Bodoni 72", "Playfair Display", Georgia, serif';
 const FS = 140;
-const LINE = Math.round(FS * 1.1); // 154：每行行盒
-const WX = 1196; // 词块左缘
-const BLOCK_TOP = 540 - LINE; // 两行词块中心 = 540
+const LINE = Math.round(FS * 1.1); // 154: line box of each line
+const WX = 1196; // left edge of the word block
+const BLOCK_TOP = 540 - LINE; // center of the two-line word block = 540
 const CARD_L = 100;
 const FOCUS_TOP = 540 - CARD_H / 2; // 275
 
-// 胶片步进：平时静止，只在切词窗口内滚一格（不对称 in-out：起步稍快、落点很软）
+// Filmstrip stepping: still normally, rolls one notch only inside the word-switch window (asymmetric in-out: slightly fast start, very soft landing)
 const stepAt = (frame: number) => SWITCHES.reduce((acc, s) => acc + ramp(frame, s, SW_DUR, EASE.swift), 0);
 
-// 动词：逐字母从遮罩下沿升起；出场整词升出上沿
+// Verb: rises letter by letter from the bottom edge of the mask; on exit the whole word rises out of the top edge
 const Verb: React.FC<{ word: string; frame: number; inAt: number; outAt: number | null }> = ({ word, frame, inAt, outAt }) => {
   const grey = outAt !== null ? ramp(frame, outAt - 10, 10, EASE.smooth) : 0;
   const pOut = outAt !== null ? ramp(frame, outAt, 8, EASE.exit) : 0;
@@ -311,7 +311,7 @@ const Verb: React.FC<{ word: string; frame: number; inAt: number; outAt: number 
     }}>
       {Array.from(word + '.').map((ch, i) => {
         const k = ramp(frame, inAt + i * 1.2, 16, EASE.snappy);
-        const dot = i === word.length; // 句点（金）最后一个升起
+        const dot = i === word.length; // the period (gold) rises last
         return (
           <span key={i} style={{ display: 'inline-block', color: dot && grey < 0.5 ? L.accent2 : undefined, transform: `translateY(${((1 - k) * LINE * 0.95).toFixed(2)}px)` }}>{ch}</span>
         );
@@ -327,7 +327,7 @@ export const WordRelayFilmstrip: React.FC = () => {
   const vy = -velocity((f) => stepAt(f) * STEP, frame);
   const cam = mix(1, 1.02, ramp(frame, 0, WORD_RELAY_FILMSTRIP_DURATION, EASE.swift));
 
-  // 卡片：焦点卡顶 y=275；离焦距离 → 压暗 / 缩小 / 虚化
+  // Cards: the focus card top y=275; defocus distance -> dim / shrink / blur
   const total = CARDS.length * STEP;
   const cards: React.ReactNode[] = [];
   for (let rep = -1; rep < 2; rep++) {
@@ -354,10 +354,10 @@ export const WordRelayFilmstrip: React.FC = () => {
     });
   }
 
-  // 当前词序号
-  const IN_AT = SWITCHES.map((s) => s + 7); // 新词在切点后 7f 起升（旧词先出）
+  // Current word index
+  const IN_AT = SWITCHES.map((s) => s + 7); // the new word starts rising 7f after the switch point (the old word exits first)
   const idx = IN_AT.filter((s) => frame >= s).length; // 0..3
-  // 引线：切词起 6f 收回，新证据落定（切点 +10f）后 16f 重画
+  // Leader line: retracts 6f from the switch, redrawn 16f after the new evidence settles (switch point +10f)
   const lastS = [...SWITCHES].reverse().find((s) => frame >= s);
   const lineP = lastS === undefined
     ? ramp(frame, 0, 16, EASE.snappy)
@@ -371,15 +371,15 @@ export const WordRelayFilmstrip: React.FC = () => {
       <div style={{ position: 'absolute', inset: 0, transformOrigin: '960px 540px', transform: `scale(${cam.toFixed(4)})` }}>
         <SpeedBlur vx={0} vy={vy} amount={0.22} max={10}>{cards}</SpeedBlur>
 
-        {/* 引线：焦点卡右缘 → 词块中线（y=540） */}
+        {/* Leader line: focus card right edge -> word block midline (y=540) */}
         <div style={{ position: 'absolute', left: LX0, top: 539, width: (LX1 - LX0) * lineP, height: 2, background: `linear-gradient(90deg, ${L.accent2}, ${alpha(L.accent2, 0.35)})` }} />
         <div style={{ position: 'absolute', left: LX0 - 7, top: 533, width: 14, height: 14, borderRadius: 7, background: L.accent2, opacity: Math.min(1, lineP * 2), boxShadow: `0 0 16px ${alpha(L.accent2, 0.6)}` }} />
 
-        {/* 序号 */}
+        {/* Index */}
         <div style={{ position: 'absolute', left: WX + 6, top: BLOCK_TOP - 58, fontFamily: FONT.mono, fontSize: 28, color: L.ink3, letterSpacing: '0.04em' }}>
           <span style={{ color: L.accent2 }}>{String(idx).padStart(2, '0')}</span> / 03
         </div>
-        {/* 词块：Shotcraft 恒定 + 动词接力；两行行盒各 154，整块中心 = 540 */}
+        {/* Word block: Vmotion constant + verb relay; each of the two line boxes is 154, the center of the whole block = 540 */}
         <div style={{ position: 'absolute', left: WX, top: BLOCK_TOP, fontFamily: SERIF, fontSize: FS, lineHeight: `${LINE}px`, letterSpacing: '-0.01em' }}>
           <div style={{ height: LINE, color: L.ink2, whiteSpace: 'pre' }}>{BRAND.short}</div>
           <div style={{ position: 'relative', height: LINE, width: 760, overflow: 'hidden', fontStyle: 'italic', padding: '0 0.2em 0 0', margin: '0 -0.2em 0 0' }}>
@@ -388,7 +388,7 @@ export const WordRelayFilmstrip: React.FC = () => {
             ))}
           </div>
         </div>
-        {/* 证据注脚：随动词接力 */}
+        {/* Evidence footnote: relays with the verb */}
         {NOTES.map((n, i) => {
           const pIn = ramp(frame, IN_AT[i] + 6, 14, EASE.snappy);
           const pOut = i + 1 < SWITCHES.length ? ramp(frame, SWITCHES[i + 1], 7, EASE.exit) : 0;

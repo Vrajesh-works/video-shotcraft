@@ -1,52 +1,37 @@
 ---
 name: crash-zoom-punch
-一句话: 全景一拍急推到目标特写（6f），落位二选一——过冲回弹（弹性）或撞停震屏（重量）
-适用: 功能段"点名"镜头——把观众视线一拍按到目标卡/模块上；强调级用撞停
-时长: 约 0.5s 动作 + 前后 hold（动作 6–11f，前 hold ≥30f 建立全景、后 hold ≥45f 读特写）
-能量: 高（瞬时冲击，非持续高能）
-标签: effects
+summary: one fast push from the wide shot into a close-up of the target (6f), with a choice of two landings: overshoot and settle (elastic) or hard stop with screen shake (weight)
+Use for: the "name it" shot in a feature section, pressing the viewer's eyes onto a target card/module in one beat; use the hard stop for emphasis
+duration: about 0.5s of action plus holds before and after (action 6-11f, front hold >=30f to establish the wide shot, back hold >=45f to read the close-up)
+energy: high (an instant impact, not sustained high energy)
+tags: effects
 ---
 
-## 意图
-慢推近（spotlight-hero-card）是"请看"，急推是"看这个！"——一拍之内
-从全景砸到特写，视线没有选择余地。落位质感分两款：回弹是弹性
-（"看这个"），撞停震屏是重量（"就是它"），按强调级选。
+## Intent
+A slow push-in (spotlight-hero-card) says "please look"; a fast push says "look at THIS!": within one beat it slams from the wide shot to the close-up and the viewer's eyes have no choice. The landing comes in two textures: the bounce is elastic ("look at this"), the hard stop with shake is weight ("that's the one"). Pick by emphasis level.
 
-## 动效核心
-- zoom 6f ease-in 急加速（如 1→2.6），cx/cy 同步 ease-in 收敛到目标中心
-- 回弹款：zoom 过冲后 5f 回收 3–6%（2.6→2.45）
-- 撞停款：到位帧起机位高频抖 + 指数衰减（amp 14px、τ≈1.8f、6f 收干），
-  不回弹
-- 运动模糊**只包急推段**（撞停震屏段保持清晰抖动）：demo 用自写时间采样
-  （快门 ≈200°，子帧逐层 opacity 1/(i+1) 等权叠加，子帧数按本帧位移自适应、
-  上限 40），采样按"回波间距 ≤ 字高"配（轮 A 判例）；`<CameraMotionBlur>`
-  亦可，但其半透明叠层在近静止帧会让底色发灰偏黄。CrashZoomReal 的页面小字只有 ~14px，
-  回波间距压到 ≤6px（上限 44 层），高速帧再按间距给每层补 ≤4px 微模糊，把离散回波抹成连续拖影
-- 急推前 6–8f 预备回拉 ~3–4%（先退后冲），全景 hold 段给 ~2–3% 的极缓 creep
-- 回弹款 demo（CrashZoomReal）的舞台化：暖黑 ember 舞台上的浏览器窗口（后仰 11°、橙色背光 +
-  地面反光），急推前四只橙色角标从外扩 150px 收拢锁定目标卡（先在全景里点名），急推同曲线把后仰
-  拉正；到位帧一记暖色曝光闪（指数衰减 ~8f），周边压暗 86% + 目标卡轮廓光；回弹收干后相机平滑
-  左移 320px 把卡让到左侧，右栏落一组大号读数（232px 数字 + 说明），尾帧是完整海报
-- 撞停款 demo（CrashImpactReal）的舞台化：lime 暗场"战术 HUD"——真实页面裁成一块正视监视屏、舞台铺淡网格；
-  荧光取景框在全景里扫描跳格（card1 → card5 → card4，各 8f snappy）、28f 收紧锁定并亮出 LOCK 标签后才急推
-  （0.76→2.35，子帧间距 ≤8px、上限 36）；到位帧是"冲击帧"——卡外 1f 荧光 → 1f 余辉 → 近黑（全片唯一一处整画面冲击），
-  两道荧光冲击波环从卡缘外扩；卡不浮起不发光（砸实）。震屏收干后一道扫描线扫过卡面一次，左右两栏 HUD 读数
-  （TARGET / OWNER / STATE 与 250px 等宽「P0」）错峰落位，126f 尾段 hold 42f
+## Motion core
+- zoom ramps up in 6f with ease-in (for example 1 -> 2.6), with cx/cy converging on the target center with ease-in in sync
+- Bounce version: after zoom overshoots, it settles back 3-6% over 5f (2.6 -> 2.45)
+- Hard-stop version: from the landing frame the camera shakes at high frequency with exponential decay (amp 14px, tau about 1.8f, fully dry in 6f), no bounce
+- Motion blur **covers only the fast push** (the hard-stop shake segment stays sharp while shaking): the demo uses a hand-written time sampling (shutter about 200 degrees, sub-frames stacked at equal weight with per-layer opacity 1/(i+1), the sub-frame count adapted to this frame's displacement, capped at 40), and sampling is set so the "echo spacing is at most one character height" (round A precedent); `<CameraMotionBlur>` also works, but its semi-transparent overlays make the base color go gray-yellow on near-static frames. The small text on the CrashZoomReal page is only about 14px, so echo spacing is pressed to at most 6px (cap 44 layers), and on high-speed frames each layer also gets at most 4px of micro-blur according to spacing, smearing the discrete echoes into a continuous trail
+- 6-8f before the fast push, a wind-up pull-back of about 3-4% (back off first, then charge), and the wide-shot hold gets a very slow creep of about 2-3%
+- Staging of the bounce demo (CrashZoomReal): a browser window on a warm black ember stage (tilted back 11 degrees, orange backlight + floor reflection); before the push, four orange corner marks close in from 150px outside to lock on the target card (naming it inside the wide shot first), and the push, on the same curve, straightens the tilt; the landing frame gets a warm exposure flash (exponential decay about 8f), the surroundings dim 86% and the target card gets a rim light; once the bounce settles the camera glides left 320px to make room for the card on the left, a group of large readouts (232px numerals + captions) lands in the right column, and the last frame is a complete poster
+- Staging of the hard-stop demo (CrashImpactReal): a lime dark field "tactical HUD", with the real page cropped to a head-on monitor screen and a faint grid across the stage; a fluorescent viewfinder scans and jumps across the wide shot (card1 -> card5 -> card4, 8f snappy each), tightens and locks over 28f and shows a LOCK label before the fast push (0.76 -> 2.35, sub-frame spacing at most 8px, cap 36); the landing frame is the "impact frame": outside the card 1f of fluorescent -> 1f of afterglow -> near black (the only whole-frame impact in the video), and two fluorescent shockwave rings expand from the card edge; the card does not float or glow (it is slammed solid). After the shake settles a scanline sweeps the card face once, the two HUD readout columns left and right (TARGET / OWNER / STATE and a 250px monospaced "P0") land staggered, and the 126f tail holds 42f
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 急推时长 | 6f（4–8f） | >10f 读作普通推近，冲击感消失 |
-| 目标 zoom | 2.4–2.8 | 终点构图以目标卡占画面 60–75% 为准 |
-| 回弹幅度 | zoom 的 3–6% | 过大读作弹簧玩具 |
-| 震屏包络 | 14px·e^(−t/1.8) | 幅度须过肉眼阈值（可感性判例），>20px 读作故障 |
+| Push duration | 6f (4-8f) | Over 10f reads as an ordinary push-in and the impact is gone |
+| Target zoom | 2.4-2.8 | The end composition is set by the target card taking 60-75% of the frame |
+| Bounce amplitude | 3-6% of zoom | Too large reads as a spring toy |
+| Shake envelope | 14px·e^(-t/1.8) | The amplitude must clear the threshold of the eye (perceptibility precedent); over 20px reads as a glitch |
 
-## 已知坑
-- 终点必须是高清纹理槽位（card4-hires 级）——急推后全程特写它，
-  低倍截图糊字（Q2）；终点先按 Q2 的高分辨率栅格化技法处理
-- 两款别混用：回弹后再震屏读作穿帮；一支片急推 ≤2 次（P4 手法去重精神）
-- 参数经占位素材调校转正，非实战定稿，首次实战后回验
+## Known pitfalls
+- The end point must be a high-resolution texture slot (card4-hires class): after the push the whole shot is a close-up of it, and a low-resolution screenshot makes the text blurry (Q2); first process the end point with Q2's high-resolution rasterization technique
+- Do not mix the two versions: a shake after a bounce reads as a mistake; at most 2 fast pushes per video (in the spirit of P4 technique de-duplication)
+- Parameters were tuned on placeholder material and promoted, not final from real use; re-verify after the first real use
 
-## 参考实现
+## Reference implementation
 demos/camera/crash-zoom-punch/
-（CrashImpactReal.tsx / CrashZoomReal.tsx）
+(CrashImpactReal.tsx / CrashZoomReal.tsx)

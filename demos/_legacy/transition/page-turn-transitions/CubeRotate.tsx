@@ -1,26 +1,26 @@
-// 立方体空间翻转（cube-rotate）——cube transition 转场自实现。
-// FakeDashboard A / B 各缩放 0.82 居中，当立方体相邻两面：perspective 1400px，
-// 面宽 W=1920*0.82，两面各 rotateY(面角) translateZ(W/2)，场景整体先
-// translateZ(-W/2) 再 rotateY(θ)（把正面拉回 z=0，保证 hold 时精确 0.82 尺度）。
-// 旧面 A 转出画面 brightness 1→0.55 压暗，新面 B 从 +90° 侧转入 0.55→1 亮起；
-// 接缝两侧各一条竖向渐变阴影，随角度 sin(pπ) 加深再消失；转动中段叠 blur(1.5px)，
-// 落定摘掉（filter 条件挂载，保证收尾逐帧完全相同）。
-// 关键帧：0–30 静止展示 A → 30–68 θ 0→-90°（inOut cubic）翻转 → 68–140 B 真静止 72f。
+// Cube spatial flip (cube-rotate): a self-implemented cube transition.
+// FakeDashboard A / B are each scaled 0.82 and centered, as two adjacent faces of a cube: perspective 1400px,
+// face width W=1920*0.82, each face is rotateY(face angle) translateZ(W/2), and the scene as a whole first does
+// translateZ(-W/2) then rotateY(theta) (pulling the front face back to z=0 so the hold has exactly 0.82 scale).
+// The old face A rotates out of view with brightness 1->0.55 darkening, and the new face B rotates in from the +90 deg side lighting up 0.55->1;
+// on each side of the seam a vertical gradient shadow deepens with the angle sin(p*pi) then disappears; mid-rotation blur(1.5px) is stacked on,
+// and removed on landing (filter is conditionally mounted, guaranteeing identical frames in the ending).
+// Keyframes: 0-30 still showing A -> 30-68 theta 0->-90 deg (inOut cubic) flip -> 68-140 B truly still for 72f.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, FakeDashboard, TitleBlock } from '../../_fixtures/Fixtures';
 
 const S = 0.82;
-const W = 1920 * S; // 面宽 = 立方体棱长
+const W = 1920 * S; // face width = cube edge length
 const H = 1080 * S;
 
-// 单个立方体面：W×H 视口内放缩放 0.82 的整幅 dashboard
+// a single cube face: a full dashboard scaled 0.82 inside a WxH viewport
 const Face: React.FC<{
   variant: 'A' | 'B';
-  rot: number; // 面自身的 rotateY（A=0，B=90）
+  rot: number; // the face's own rotateY (A=0, B=90)
   brightness: number;
-  seam: number; // 接缝阴影不透明度 0–1
-  seamSide: 'right' | 'left'; // 阴影贴在哪条竖边（即共享棱一侧）
+  seam: number; // seam shadow opacity 0-1
+  seamSide: 'right' | 'left'; // which vertical edge the shadow hugs (the side of the shared edge)
 }> = ({ variant, rot, brightness, seam, seamSide }) => (
   <div
     style={{
@@ -58,22 +58,22 @@ const Face: React.FC<{
 
 export const CubeRotate: React.FC = () => {
   const frame = useCurrentFrame();
-  // 翻转进度：30–68f，inOut cubic；两端 clamp 保证 hold 段逐帧恒定
+  // flip progress: 30-68f, inOut cubic; both ends clamped so the hold sections are constant frame by frame
   const p = interpolate(frame, [30, 68], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.inOut(Easing.cubic),
   });
   const theta = -90 * p;
-  const brightA = 1 - 0.45 * p; // 旧面转出压暗 1→0.55
-  const brightB = 0.55 + 0.45 * p; // 新面转入亮起 0.55→1
-  const mid = Math.sin(p * Math.PI); // 0→1→0，45° 时最深
+  const brightA = 1 - 0.45 * p; // old face rotates out and darkens 1->0.55
+  const brightB = 0.55 + 0.45 * p; // new face rotates in and lights up 0.55->1
+  const mid = Math.sin(p * Math.PI); // 0->1->0, deepest at 45 deg
   const seam = mid * 0.9;
   const blur = mid * 1.5;
 
   return (
     <div style={{ width: 1920, height: 1080, background: G.bg, position: 'relative', overflow: 'hidden' }}>
-      {/* blur 外包一层：>0.02 才挂 filter，落定后收尾帧完全相同 */}
+      {/* wrap blur in an outer layer: the filter is mounted only when >0.02, so the ending frames are identical after landing */}
       <div
         style={{
           position: 'absolute',
@@ -99,9 +99,9 @@ export const CubeRotate: React.FC = () => {
               transform: `translateZ(${-W / 2}px) rotateY(${theta}deg)`,
             }}
           >
-            {/* 面 A：正面出发，绕左而去；接缝棱在其右边 */}
+            {/* face A: leaves from the front, goes around to the left; the seam edge is on its right */}
             <Face variant="A" rot={0} brightness={brightA} seam={seam} seamSide="right" />
-            {/* 面 B：从 +90° 侧面转进来；接缝棱在其左边 */}
+            {/* face B: rotates in from the +90 deg side; the seam edge is on its left */}
             <Face variant="B" rot={90} brightness={brightB} seam={seam} seamSide="left" />
           </div>
         </div>

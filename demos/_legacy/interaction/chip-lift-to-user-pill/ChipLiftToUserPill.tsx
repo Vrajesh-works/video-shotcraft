@@ -1,37 +1,37 @@
-// chip-lift-to-user-pill — Chip Lift 选中 chip 长成人名药丸（motion-lab 定稿转原生 Remotion）
-// 网格里的目标 chip 先 3 帧硬切反色成黑底白字，其余 chip 按到它的距离交错淡出并缩到 0.9；
-// 黑 chip 保持左缘不动向右生长成药丸，内部逐字打出人名并点亮绿点，再拉一条 1px 连接线
-// 接到圆形徽标，最后走逐词加深字幕。
-// 设计坐标 480×270（DesignStage 等比放大），440×240 定尺画布居中排版。
+// chip-lift-to-user-pill: Chip Lift, a selected chip grows into a user-name pill (motion-lab final, ported to native Remotion)
+// The target chip in the grid first hard-cuts in 3 frames to inverted colors (white text on black), while the other chips fade out in a stagger by distance to it and shrink to 0.9;
+// the black chip keeps its left edge fixed and grows rightward into a pill, types out a name letter by letter and lights up a green dot, then draws a 1px connector line
+// to a circular badge, and finally plays a word-by-word darkening caption.
+// Design coordinates 480x270 (DesignStage scales proportionally), laid out centered on a fixed 440x240 canvas.
 import React from 'react';
 import { DesignStage, E, lerp, seg, useT } from '../../_fixtures/Motion';
 
 export const CHIP_LIFT_TO_USER_PILL_DURATION = 150; // 5000ms @30fps
 
-// ---- 本卡共享量（浅灰瑞士极简系配色 / 字体；BG/DIM/h2r 取自 motion-lab/fx/b09.js 同批定义） ----
+// -- Values shared by this card (light-gray Swiss-minimal palette / fonts; BG/DIM/h2r come from the same batch in motion-lab/fx/b09.js) --
 const SANS = '-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
-const BG = '#F1F1F3'; // 页面浅灰
-const INK = '#0B0B0C'; // 纯黑
-const TXT = '#111111'; // 正文黑
-const DIM = '#C9C9CE'; // 浅灰占位字
-const LINE = '#E6E6EA'; // 描边
+const BG = '#F1F1F3'; // page light gray
+const INK = '#0B0B0C'; // pure black
+const TXT = '#111111'; // body text black
+const DIM = '#C9C9CE'; // light gray placeholder text
+const LINE = '#E6E6EA'; // outline
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const h2r = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-// 颜色插值：mix(p,'#C9C9CE','#111')
+// color interpolation: mix(p,'#C9C9CE','#111')
 const mix = (p: number, a: string, b: string) => {
   const A = h2r(a), B = h2r(b), q = clamp01(p);
   return `rgb(${Math.round(A[0] + (B[0] - A[0]) * q)},${Math.round(A[1] + (B[1] - A[1]) * q)},${Math.round(A[2] + (B[2] - A[2]) * q)})`;
 };
 
-// ---- 网格参数（与 effect.js 完全一致） ----
+// -- Grid parameters (identical to effect.js) --
 const COLS = 4, ROWS = 3, CW = 40, CH = 24, GX = 10, GY = 9, GX0 = 8, GY0 = 70;
-const TC = 1, TR = 1; // 目标 chip 的列/行
+const TC = 1, TR = 1; // column/row of the target chip
 const LABELS = ['JD', 'MK', 'CD', 'RL', 'AV', 'TP', 'KN', 'BW', 'CE', 'HR', 'LM', 'DQ'];
-// 目标 chip 左上角坐标（左缘锚定，生长时不动）
+// top-left coordinates of the target chip (left edge anchored, does not move while growing)
 const TX = GX0 + TC * (CW + GX); // 58
 const TY = GY0 + TR * (CH + GY); // 103
-// 其余 chip：位置 + 到目标的曼哈顿距离（交错淡出用）
+// other chips: position + Manhattan distance to the target (used for the staggered fade-out)
 const OTHERS = Array.from({ length: ROWS * COLS }, (_, i) => {
   const r = Math.floor(i / COLS), c = i % COLS;
   return {
@@ -43,31 +43,31 @@ const OTHERS = Array.from({ length: ROWS * COLS }, (_, i) => {
   };
 }).filter((o) => !o.isT);
 
-const PW0 = CW, PW1 = 190; // 药丸生长的起止宽度
-const NAME_CHARS = 'Casey Doe'.split(''); // 药丸内逐字打出的人名
+const PW0 = CW, PW1 = 190; // start and end widths of the pill growth
+const NAME_CHARS = 'Casey Doe'.split(''); // name typed letter by letter inside the pill
 
-// 结尾字幕（逐词加深语法，只用到 show + inn 两态）
+// closing caption (word-by-word darkening grammar, only the show + inn states are used)
 const CAP_WORDS = 'Starting with Casey'.split(' ');
 const CAP_ST = 0.78 / CAP_WORDS.length;
 const CAP_WIN = CAP_ST * 1.5;
 
-// 徽标尺寸（白底圆 + 四角星）
+// badge size (white circle + four-point star)
 const BADGE_SIZE = 26;
 const BADGE_SVG = Number((BADGE_SIZE * 0.52).toFixed(1)); // 13.5
 
 export const ChipLiftToUserPill: React.FC = () => {
   const t = useT();
 
-  // A 反色硬切（3 帧感）：进度台阶化到 0 / 0.5 / 1 → 硬切质感
+  // A: inverted-color hard cut (3-frame feel): progress is stepped to 0 / 0.5 / 1 -> hard-cut texture
   const a = seg(t, 0.04, 0.085, E.linear);
   const aq = a < 0.34 ? 0 : a < 0.67 ? 0.5 : 1;
 
-  // C 药丸从左缘生长 + 逐字 + 绿点
+  // C: pill grows from the left edge + letter by letter + green dot
   const g = seg(t, 0.26, 0.44, E.outCubic);
   const w = lerp(g, PW0, PW1);
   const dq = seg(g, 0.85, 1, E.outBack);
 
-  // D 连接线 → 徽标 → 字幕
+  // D: connector line -> badge -> caption
   const cw = seg(t, 0.47, 0.57, E.outQuad);
   const bp = seg(t, 0.56, 0.63, E.outCubic);
   const capShow = seg(t, 0.6, 0.66);
@@ -75,7 +75,7 @@ export const ChipLiftToUserPill: React.FC = () => {
 
   return (
     <DesignStage bg={BG}>
-      {/* 页面 + 440×240 定尺画布（居中） */}
+      {/* page + fixed 440x240 canvas (centered) */}
       <div
         style={{
           position: 'absolute',
@@ -87,7 +87,7 @@ export const ChipLiftToUserPill: React.FC = () => {
         }}
       >
         <div style={{ position: 'absolute', left: '50%', top: '50%', width: 440, height: 240, margin: '-120px 0 0 -220px' }}>
-          {/* B 其余 chip：按到目标的曼哈顿距离交错淡出 + scale .9 */}
+          {/* B: other chips: staggered fade-out by Manhattan distance to the target + scale .9 */}
           {OTHERS.map((o, i) => {
             const d0 = 0.10 + o.dist * 0.022;
             const p = seg(t, d0, d0 + 0.075, E.outQuad);
@@ -133,7 +133,7 @@ export const ChipLiftToUserPill: React.FC = () => {
             );
           })}
 
-          {/* 目标 chip（最上层）：反色硬切 → 左缘锚定向右生长成药丸 */}
+          {/* target chip (top layer): inverted-color hard cut -> left edge anchored, grows rightward into a pill */}
           <div
             style={{
               position: 'absolute',
@@ -151,7 +151,7 @@ export const ChipLiftToUserPill: React.FC = () => {
               boxShadow: '0 1px 3px rgba(0,0,0,.04)',
             }}
           >
-            {/* 原缩写标签：反色后随生长淡出 */}
+            {/* original abbreviation label: fades out with the growth after inversion */}
             <div
               style={{
                 position: 'absolute',
@@ -170,7 +170,7 @@ export const ChipLiftToUserPill: React.FC = () => {
             >
               CD
             </div>
-            {/* 人名逐字打出（stagger 跑在生长进度 g 上） */}
+            {/* name typed letter by letter (stagger runs on the growth progress g) */}
             <div
               style={{
                 position: 'absolute',
@@ -202,7 +202,7 @@ export const ChipLiftToUserPill: React.FC = () => {
                 );
               })}
             </div>
-            {/* 在线绿点：outBack 弹出，钉在药丸右缘内侧 */}
+            {/* online green dot: pops out with outBack, pinned inside the pill's right edge */}
             <div
               style={{
                 position: 'absolute',
@@ -219,7 +219,7 @@ export const ChipLiftToUserPill: React.FC = () => {
             />
           </div>
 
-          {/* 1px 连接线：从药丸右缘拉到徽标 */}
+          {/* 1px connector line: stretched from the pill's right edge to the badge */}
           <div
             style={{
               position: 'absolute',
@@ -231,7 +231,7 @@ export const ChipLiftToUserPill: React.FC = () => {
             }}
           />
 
-          {/* AI 徽标（白底圆 + 四角星） */}
+          {/* AI badge (white circle + four-point star) */}
           <div
             style={{
               position: 'absolute',
@@ -256,7 +256,7 @@ export const ChipLiftToUserPill: React.FC = () => {
             </svg>
           </div>
 
-          {/* 结尾字幕：逐词加深（浅灰占位 → 黑），整行透明度随 show 淡入 */}
+          {/* closing caption: word-by-word darkening (light gray placeholder -> black), the whole line fades in with show */}
           <div
             style={{
               position: 'absolute',

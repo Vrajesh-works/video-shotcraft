@@ -1,38 +1,38 @@
 ---
 name: grain-dissolve
-一句话: 整行字爆裂成沸腾颗粒噪点并浮现斜纹选区框，噪点云急速凝聚成更大号发光短字标，位移衰减归零定格
-适用: 收尾"XX. Now Live"式上线宣告；长句信息压缩成品牌短标的能量聚合拍
-时长: 约 2.0s（60f@30fps；砂化 0.26–0.56s · 凝聚 1.2–1.42s · 凝固回落收尾）
-能量: 中高（短促、一次性的能量脉冲，天然的 outro 卡点）
+summary: A whole line of text bursts into boiling grain noise and a hatched selection box surfaces, then the noise cloud rapidly condenses into a larger, glowing short wordmark, the displacement decaying to zero and freezing.
+use_when: A closing "XX. Now Live" style launch announcement; an energy-gathering beat that compresses a long sentence into a short brand mark
+duration: about 2.0s (60f@30fps; graining 0.26-0.56s · condensing 1.2-1.42s · solidify, settle and close)
+energy: Medium-high (a short, one-shot energy pulse, a natural outro sync point)
 ---
 
-## 意图
-把"一句话浓缩成一个词"拍成物理事件：句子先失稳沸腾成颗粒（信息解体），选区框暗示"正在选中提取"，然后所有颗粒能量向中心坍缩成更大更亮的短字标——观众读到的是"这一切归结为它"。
+## Intent
+Shoot "a sentence condensed into one word" as a physical event: the sentence first destabilizes and boils into grain (information breaking apart), the selection box hints at "being selected and extracted", and then all the grain energy collapses toward the center into a larger, brighter short wordmark. What viewers read is "all of this boils down to it".
 
-## 动效核心
-- 滤镜链是唯一引擎：`feTurbulence`（fractalNoise，baseFrequency 0.9→1.3）+ `feDisplacementMap`（scale 0→52）+ `feGaussianBlur`（0→1.1px），三者由同一条 `burst` 曲线（t=0.13–0.28，outCubic）驱动
-- 噪点"沸腾"靠 `seed = floor(t*46)` 逐帧换种子——每帧一幅新噪声图，颗粒永不静止
-- t=0.60–0.71 交叉淡化：整行字（26px）淡出、短字标（44px 粗体）淡入，两者共用同一滤镜——切换发生在最沸腾时，观众看不到换字
-- t=0.68–0.90 `lock` 曲线把 displacement scale 和 blur 拉回 0，颗粒"凝固"成清晰字形
-- 白辉光三段式：砂化期 0.3 弱光 → 凝聚冲高 0.7 → t=0.88 后回落 0.45，滤镜链内"紧光 + 宽光"两层冷白 bloom（feGaussianBlur → feColorMatrix → feMerge，半径约 4–33px）同步呼吸；SVG 按原生 1920×1080 栅格化，颗粒才细
-- 斜纹选区框（45° 线阵 + 四角像素棋盘手柄）随 burst 浮现、t=0.55–0.64 撤掉——在凝聚前退场，不抢主体
+## Motion core
+- The filter chain is the only engine: `feTurbulence` (fractalNoise, baseFrequency 0.9->1.3) + `feDisplacementMap` (scale 0->52) + `feGaussianBlur` (0->1.1px), all three driven by the same `burst` curve (t=0.13-0.28, outCubic)
+- The noise "boils" by changing the seed every frame with `seed = floor(t*46)`: a new noise map every frame, so the grain is never still
+- t=0.60-0.71 cross-fade: the whole line of text (26px) fades out and the short wordmark (44px bold) fades in, both sharing the same filter, so the swap happens at the peak of boiling and viewers do not see the text change
+- t=0.68-0.90 the `lock` curve pulls the displacement scale and blur back to 0, and the grain "solidifies" into a clear letterform
+- White glow in three stages: graining period 0.3 faint glow -> condensing surge 0.7 -> falling back to 0.45 after t=0.88, with two layers of cold-white bloom "tight glow + wide glow" inside the filter chain (feGaussianBlur -> feColorMatrix -> feMerge, radius about 4-33px) breathing in sync; the SVG is rasterized at native 1920x1080 so the grain is fine
+- The hatched selection box (45-degree line array + four corner pixel-checkerboard handles) surfaces with the burst and is removed at t=0.55-0.64, exiting before the condensing so it does not steal from the subject
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| displacement scale | 峰值 52 | <30 只是"轻微毛边"；>80 颗粒散到认不出轮廓，"隐约可辨"是砂化质感的底线 |
-| baseFrequency | 0.9 → +0.4 | 越高颗粒越细；低于 0.5 变成大块扭曲不是"砂" |
-| seed 换帧率 | floor(t*46)，2s 内 46 次 | 降低会看出噪声图重复；保持 ≥20 次/秒的换图率 |
-| 砂化窗口 | 0.13–0.28（outCubic） | 前 0.13 的干净字停留是"失稳前的常态"，砍掉则没有对比 |
-| 凝聚交叉 | 0.60–0.71（inOutCubic） | 必须落在最沸腾段内完成换字；提前会穿帮看到两行字叠影 |
-| 辉光包络 | burst·0.3 + cond·0.7 − settle·0.45 | 凝聚冲高是卡点位，压 BGM 重音；回落别到 0，留柔光"余温" |
+| displacement scale | peak 52 | <30 is only "slightly ragged edges"; >80 and the grain scatters until the outline is unrecognizable; "faintly legible" is the floor of the grain texture |
+| baseFrequency | 0.9 -> +0.4 | The higher, the finer the grain; below 0.5 it becomes large-block distortion, not "sand" |
+| seed change rate | floor(t*46), 46 times within 2s | Lowering it makes noise-map repetition visible; keep the map change rate at >=20 times per second |
+| Graining window | 0.13-0.28 (outCubic) | The clean text dwelling for the first 0.13 is the "normal state before destabilizing"; cut it and there is no contrast |
+| Condensing cross-fade | 0.60-0.71 (inOutCubic) | The text swap must complete inside the peak boiling segment; earlier gives the game away with a double-image of two lines of text |
+| Glow envelope | burst·0.3 + cond·0.7 - settle·0.45 | The condensing surge is the sync point, pressing on a BGM accent; do not let the falloff reach 0, keep a soft-glow "residual warmth" |
 
-## 已知坑
-- demo 的文案是 `{ video-shotcraft. Now Live }` → 凝聚成 `video-shotcraft` 字标（全小写）；换项目短标时两行 `<text>` 都要改：整行句式 `{ XX. Now Live }` 与短标 XX 必须指同一对象，否则叙事断裂
-- 短标变长（>6 字符）需同步缩字号或加宽选区框 bw，否则凝聚后超出框位视觉重心偏移——demo 的 15 字符品牌名把整行字从 33px 缩到 26px、短标从 54px 缩到 44px，游离砂粒的落点范围同步放宽到字标字面
-- `feDisplacementMap` 在 Safari 上性能较差，这张卡是 2s 短拍可接受；拉长时长需实测帧率
-- 选区框撤场（0.55–0.64）必须早于凝聚完成（0.71）——框留到凝固后会读作"还没选完"，语义反了
+## Known pitfalls
+- The demo copy is `{ vmotion. Now Live }` -> condensing into the `vmotion` wordmark (all lowercase); when moving to another project's short mark, both `<text>` lines must be changed: the whole-line phrase `{ XX. Now Live }` and the short mark XX must refer to the same subject, otherwise the narrative breaks
+- A longer short mark (>6 characters) needs the font size reduced or the selection box bw widened in sync, otherwise after condensing it overflows the box and the visual center of mass shifts. The demo's 15-character brand name shrinks the whole line from 33px to 26px and the short mark from 54px to 44px, and the landing range of the stray grains is widened in sync to the wordmark's letter faces
+- `feDisplacementMap` performs poorly on Safari; this card is a 2s short beat so it is acceptable; if you lengthen the duration, measure the frame rate
+- The selection box must exit (0.55-0.64) before condensing completes (0.71): leaving the box until after solidifying reads as "not finished selecting", the semantics reversed
 
-## 参考实现
+## Reference implementation
 demos/outro/grain-dissolve/
-（GrainDissolve.tsx）
+(GrainDissolve.tsx)

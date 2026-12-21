@@ -1,34 +1,34 @@
-// contact-shadow-lift｜接触阴影离面抬升
+// contact-shadow-lift: contact shadow lifts off the surface
 //
-// 第二轮重设计（瓷白桌面 · 2.5D 斜俯拍 · 逐张点名）：
-// - look = porcelain（冷白 + 钴蓝）。三张 440×580 竖版 video-shotcraft 镜头配方卡平躺在一张斜俯拍（rotateX ≈ 30°）的
-//   瓷白桌面上：Whip pan 8f / Crash zoom 12f / Logo sting 24f（选定卡的图标位是 video-shotcraft 标志）。手法本身做成真的物理：
-//   卡沿桌面法线 translateZ 抬起，阴影是另一层「躺在桌面 z=0 上」的实体——接触核（小而实、几乎贴边）
-//   随抬升变大、变虚、变淡并向背光方向（右下）偏移；环境影（大而软）同步扩散。卡本体不带 box-shadow，
-//   影子留在桌上，所以"纸片离桌"的距离是被阴影证明的，不是被缩放暗示的。
-// - 节奏「扫—扫—选」：前两张是轻快的点名（抬 10f out-cubic → 悬停 14f → 落回 8f in-cubic + 2f 微压卡壳），
-//   第三张是选定：抬得更慢更高（14f，弹簧落座、一次轻微过冲），停在空中不落回，钴蓝描边 + 对勾弹出，
-//   成为结尾海报的唯一主角。一次只有一张离桌（P4），其余两张同步轻微压暗让位。
-// - 相机：整段极缓的斜俯角回正（30°→26°）+ 跟随被点名的卡横移 ±40px（平滑，无速度突变）。
+// Second-round redesign (porcelain desktop, 2.5D oblique top-down shot, picking cards one by one):
+// - look = porcelain (cool white + cobalt blue). Three 440x580 portrait vmotion shot recipe cards lie flat on a porcelain-white desktop shot from an oblique top-down angle (rotateX ~ 30deg):
+//   Whip pan 8f / Crash zoom 12f / Logo sting 24f (the selected card's icon slot is the vmotion logo). The move itself is made real physics:
+//   a card lifts along the desktop normal with translateZ, and the shadow is a separate solid "lying on the desktop at z=0": the contact core (small and sharp, almost hugging the edge)
+//   grows, blurs and fades as the lift increases and shifts away from the light (lower right); the ambient shadow (large and soft) spreads in sync. The card body has no box-shadow,
+//   the shadow stays on the desk, so the distance of the "sheet leaving the desk" is proven by the shadow, not implied by scaling.
+// - Rhythm "sweep, sweep, pick": the first two are light roll-calls (lift 10f out-cubic -> hover 14f -> drop back 8f in-cubic + 2f slight press for a catch), 
+//   the third is the pick: lifted slower and higher (14f, spring settle, one slight overshoot), staying in the air without dropping back, cobalt outline + checkmark pop,
+//   becoming the sole hero of the closing poster. Only one card leaves the desk at a time (P4), and the other two dim slightly in sync to make way.
+// - Camera: the whole shot has a very slow oblique-angle level-out (30deg->26deg) + follows the called-out card with a +/-40px sideways shift (smooth, no velocity jumps).
 //
-// 时间表（30fps，共 150f）：
-//   0–16    预备：桌面、三卡已在位，标题逐词升起
-//   16–50   点名 1：抬 16–26、悬停、落回 40–48、卡壳 48–50
-//   50–84   点名 2：同上
-//   86–100  选定 3：抬升 14f（spring damping 16，~3% 过冲），100f 起悬停呼吸
-//   96–118  余波：钴蓝描边、对勾弹出（对勾描线）、节拍格同步染成钴蓝
-//   118–150 hold：选定卡停在空中，极缓推镜
+// Timeline (30fps, 150f total):
+//   0-16    anticipation: desktop and three cards already in place, title rises word by word
+//   16-50   roll-call 1: lift 16-26, hover, drop back 40-48, catch 48-50
+//   50-84   roll-call 2: same
+//   86-100  pick 3: lift 14f (spring damping 16, ~3% overshoot), hover breathing from 100f
+//   96-118  aftermath: cobalt outline, checkmark pop (checkmark stroke draws), beat cells tint cobalt in sync
+//   118-150 hold: the picked card stays in the air, very slow camera push
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, ramp } from '../../_fixtures/Polish';
 import { LOOKS, Stage, TextReveal, alpha, springAt, type } from '../../_fixtures/Look';
-import { ShotcraftMark } from '../../_fixtures/Brand';
+import { VmotionMark } from '../../_fixtures/Brand';
 
 export const CONTACT_SHADOW_LIFT_DURATION = 150;
 
 const L = LOOKS.porcelain;
 
-// ───────────── 版式（桌面坐标系，px） ─────────────
+// ───────────── Layout (desktop coordinate system, px) ─────────────
 const CARD_W = 420;
 const CARD_H = 600;
 const GAP = 60;
@@ -36,29 +36,29 @@ const DESK_W = 3 * CARD_W + 2 * GAP; // 1448
 const DESK_H = CARD_H;
 const RADIUS = 30;
 
-// ───────────── 抬升 ─────────────
-const LIFT_Z = 96; // 沿桌面法线的抬升（屏幕上约 40–50px 的可见位移，远大于 28px 判例下限）
+// ───────────── Lift ─────────────
+const LIFT_Z = 96; // lift along the desktop normal (about 40-50px of visible displacement on screen, far above the 28px precedent lower bound)
 const LIFT_S = 1.05;
-const SCANS = [16, 50]; // 前两张点名起点
-const PICK = 86; // 第三张选定起点
+const SCANS = [16, 50]; // start points of the first two roll-calls
+const PICK = 86; // start point of the third pick
 
 const outCubic = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const inCubic = (t: number) => Math.pow(Math.min(1, Math.max(0, t)), 3);
 
-// 点名（会落回）：返回 lift 0→1→0 与缩放（含落地卡壳）
+// Roll-call (drops back): returns lift 0->1->0 and scale (including the landing catch)
 const scanMotion = (t: number) => {
   if (t < 0 || t >= 34) return { lift: 0, s: 1 };
   const up = outCubic(t / 10);
   const down = inCubic((t - 24) / 8);
   const lift = up - down;
   let s = 1 + (LIFT_S - 1) * lift;
-  if (t >= 32) s = 0.99 + 0.01 * outCubic((t - 32) / 2); // 2f 微压卡壳后回到 1
+  if (t >= 32) s = 0.99 + 0.01 * outCubic((t - 32) / 2); // returns to 1 after the 2f slight press catch
   else if (t >= 31) s = 0.99;
   const hover = t >= 10 && t < 24 ? Math.sin(((t - 10) / 14) * Math.PI) : 0;
   return { lift: lift + 0.05 * hover, s };
 };
 
-// 选定（不落回）：弹簧抬起 + 悬停呼吸
+// Pick (does not drop back): spring lift + hover breathing
 const pickMotion = (f: number) => {
   if (f < PICK) return { lift: 0, s: 1 };
   const k = springAt(f, PICK, { damping: 16, stiffness: 120 });
@@ -69,8 +69,8 @@ const pickMotion = (f: number) => {
 
 const motionOf = (i: number, f: number) => (i < 2 ? scanMotion(f - SCANS[i]) : pickMotion(f));
 
-// ───────────── 内容 ─────────────
-// 镜头配方卡：tag = 镜头名、hours = 时长（帧）、days = 落在哪几拍（沿用原字段名）
+// ───────────── Content ─────────────
+// Shot recipe card: tag = shot name, hours = duration (frames), days = which beats it falls on (original field names kept)
 type Focus = { tag: string; hours: string; note: string; days: number[]; glyph: 'whip' | 'zoom' | 'sting' };
 const CARDS: Focus[] = [
   { tag: 'Whip pan', hours: '8f', note: 'A blurred hand-off between two scenes.', days: [0, 1, 0, 1, 0, 0, 0], glyph: 'whip' },
@@ -78,10 +78,10 @@ const CARDS: Focus[] = [
   { tag: 'Logo sting', hours: '24f', note: 'Lands the mark on the final downbeat.', days: [1, 1, 1, 1, 1, 0, 0], glyph: 'sting' },
 ];
 
-// whip = 横摇速度线、zoom = 推镜取景角标；sting（片尾 logo 一击）直接用 video-shotcraft 标志（标志不随选中态换色）
+// whip = horizontal-pan speed lines, zoom = push-in viewfinder corner mark; sting (end logo hit) directly uses the vmotion logo (the logo does not change color with the selected state)
 const Glyph: React.FC<{ kind: Focus['glyph']; color: string }> = ({ kind, color }) =>
   kind === 'sting' ? (
-    <ShotcraftMark size={46} tone="light" />
+    <VmotionMark size={46} tone="light" />
   ) : (
     <svg width={40} height={40} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
       {kind === 'whip' && <path d="M3 8h11M6 12h14M3 16h11M16 8.5l4 3.5-4 3.5" />}
@@ -89,7 +89,7 @@ const Glyph: React.FC<{ kind: Focus['glyph']; color: string }> = ({ kind, color 
     </svg>
   );
 
-const DAYS = ['1', '2', '3', '4', '5', '6', '7']; // 节拍号（沿用原变量名）
+const DAYS = ['1', '2', '3', '4', '5', '6', '7']; // beat numbers (original variable name kept)
 
 const CardFace: React.FC<{ d: Focus; sel: number; check: number }> = ({ d, sel, check }) => {
   const tint = (a: number) => alpha(sel > 0.5 ? L.accent : L.ink, a);
@@ -102,7 +102,7 @@ const CardFace: React.FC<{ d: Focus; sel: number; check: number }> = ({ d, sel, 
         }}>
           <Glyph kind={d.glyph} color={sel > 0.5 ? L.accent : L.ink2} />
         </div>
-        {/* 选定对勾 */}
+        {/* Selected checkmark */}
         <div style={{
           width: 58, height: 58, borderRadius: 29, background: L.accent, display: 'flex', alignItems: 'center', justifyContent: 'center',
           transform: `scale(${check.toFixed(4)})`, opacity: Math.min(1, check * 2), boxShadow: `0 8px 20px -6px ${alpha(L.accent, 0.7)}`,
@@ -130,13 +130,13 @@ const CardFace: React.FC<{ d: Focus; sel: number; check: number }> = ({ d, sel, 
   );
 };
 
-// ───────────── 主体 ─────────────
+// ───────────── Main body ─────────────
 export const ContactShadowLift: React.FC = () => {
   const frame = useCurrentFrame();
   const motions = [0, 1, 2].map((i) => motionOf(i, frame));
   const lifts = motions.map((m) => Math.max(0, Math.min(1, m.lift)));
 
-  // 相机：斜俯角缓慢回正 + 跟随被点名的卡横移；选定后极缓推近
+  // Camera: oblique angle slowly levels out + follows the called-out card with a sideways shift; very slow push-in after the pick
   const tilt = 24 - 4 * ramp(frame, 0, 150, EASE.smooth);
   const follow = lifts.reduce((acc, l, i) => acc + l * (1 - i) * 40, 0);
   const push = 1 + 0.025 * ramp(frame, PICK, 64, EASE.smooth);
@@ -148,7 +148,7 @@ export const ContactShadowLift: React.FC = () => {
     <AbsoluteFill style={{ background: L.bg[1], overflow: 'hidden' }}>
       <Stage look={L} keyLight={{ x: 0.3, y: 0.05 }} fill={null} grain={0.045} vignette={0.2} />
 
-      {/* 标题（屏幕空间，不进 3D） */}
+      {/* Title (screen space, not in 3D) */}
       <div style={{ position: 'absolute', top: 92, left: 0, right: 0, textAlign: 'center' }}>
         <div style={{ ...type(24, 600, { mono: true }), letterSpacing: '0.16em', color: L.ink3, opacity: ramp(frame, 0, 14, EASE.out) }}>
           SHOT RECIPES · LAUNCH FILM
@@ -158,7 +158,7 @@ export const ContactShadowLift: React.FC = () => {
         </div>
       </div>
 
-      {/* 桌面：斜俯拍 3D 平面 */}
+      {/* Desktop: oblique top-down 3D plane */}
       <div style={{ position: 'absolute', inset: 0, perspective: 2600, perspectiveOrigin: '50% 34%' }}>
         <div style={{
           position: 'absolute', left: (1920 - DESK_W) / 2, top: 350, width: DESK_W, height: DESK_H,
@@ -166,7 +166,7 @@ export const ContactShadowLift: React.FC = () => {
           transform: `translateX(${follow.toFixed(2)}px) scale(${push.toFixed(5)}) rotateX(${tilt.toFixed(3)}deg)`,
           transformOrigin: '50% 60%',
         }}>
-          {/* 桌面点阵：让"桌面"这个平面在斜俯拍下有实在的透视（远疏近密），四周渐隐 */}
+          {/* Desktop dot grid: gives the "desktop" plane real perspective under the oblique shot (sparse far, dense near), fading at the edges */}
           <div style={{
             position: 'absolute', left: -700, top: -520, width: DESK_W + 1400, height: DESK_H + 1000,
             backgroundImage: `radial-gradient(circle, ${alpha(L.ink, 0.13)} 1.6px, transparent 2.2px)`, backgroundSize: '44px 44px',
@@ -180,21 +180,21 @@ export const ContactShadowLift: React.FC = () => {
             const others = Math.max(0, ...lifts.filter((_, k) => k !== i));
             return (
               <React.Fragment key={i}>
-                {/* 环境影：桌面上的大而软的影，随抬升扩散、偏向背光侧（右下） */}
+                {/* Ambient shadow: a large soft shadow on the desktop, spreads with the lift and leans toward the unlit side (lower right) */}
                 <div style={{
                   position: 'absolute', left: x, top: 0, width: CARD_W, height: CARD_H, borderRadius: RADIUS,
                   background: alpha(L.shadow, 0.09 + 0.13 * l),
                   filter: `blur(${(14 + 40 * l).toFixed(1)}px)`,
                   transform: `translate3d(${(10 + 40 * l).toFixed(1)}px, ${(16 + 60 * l).toFixed(1)}px, 0.5px) scale(${(1.0 + 0.06 * l).toFixed(4)})`,
                 }} />
-                {/* 接触核：贴边小而实，抬起后变大、变虚、变淡 */}
+                {/* Contact core: small and sharp at the edge, becomes larger, blurrier and fainter once lifted */}
                 <div style={{
                   position: 'absolute', left: x, top: 0, width: CARD_W, height: CARD_H, borderRadius: RADIUS,
                   background: alpha(L.shadow, 0.32 - 0.18 * l),
                   filter: `blur(${(3 + 22 * l).toFixed(1)}px)`,
                   transform: `translate3d(${(2 + 18 * l).toFixed(1)}px, ${(4 + 36 * l).toFixed(1)}px, 1px) scale(${(0.99 + 0.05 * l).toFixed(4)})`,
                 }} />
-                {/* 卡本体：沿法线抬起，不带 box-shadow（影子留在桌上） */}
+                {/* Card body: lifts along the normal, no box-shadow (the shadow stays on the desk) */}
                 <div style={{
                   position: 'absolute', left: x, top: 0, width: CARD_W, height: CARD_H, borderRadius: RADIUS, overflow: 'hidden',
                   transform: `translate3d(0, 0, ${(2 + LIFT_Z * lift).toFixed(2)}px) scale(${s.toFixed(4)})`,
@@ -203,7 +203,7 @@ export const ContactShadowLift: React.FC = () => {
                   boxShadow: `inset 0 1px 0 #ffffff${i === 2 ? `, inset 0 0 0 ${(3 * sel).toFixed(2)}px ${L.accent}` : ''}`,
                 }}>
                   <CardFace d={d} sel={i === 2 ? sel : 0} check={i === 2 ? check : 0} />
-                  {/* 让位压暗：别的卡离桌时本卡轻微沉下去 */}
+                  {/* Make way dimming: when another card is off the desk this card sinks slightly */}
                   <div style={{ position: 'absolute', inset: 0, background: alpha('#dfe5ef', 1), opacity: others * 0.22, mixBlendMode: 'multiply' }} />
                 </div>
               </React.Fragment>

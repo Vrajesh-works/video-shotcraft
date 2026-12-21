@@ -1,57 +1,58 @@
 ---
 name: word-relay-filmstrip
-一句话: 左列黑白相间等高页面卡步进滚动（焦点卡全亮、邻卡离焦压暗）、右侧衬线大词原位接力（名词恒定+动词轮换）——切词瞬间才滚动一格，词块垂直中心与当前页面卡中点精确对齐
-适用: "一个主体 × 多种能力"的枚举段（Shotcraft frames/builds/ships…）；作品集/案例流展示；产品多场景巡礼
-时长: 每词期 ~1.5–2s × 3–4 词；demo 180f（6s）
-能量: 中低（编辑部气质，节奏靠切词的"咔哒"感）
-标签: ui-entrance
+summary: The left column's equal-height page cards in alternating black and white scroll in steps (the focus card fully lit, neighbor cards defocused and dimmed), and the right-side serif big word relays in place (a constant noun + a rotating verb). It scrolls one notch only at the instant the word switches, with the word block's vertical center precisely aligned to the current page card's midpoint
+use_when: An enumeration section of "one subject x many capabilities" (Vmotion frames/builds/ships...); portfolio / case-stream showcases; a multi-scenario tour of a product
+duration: each word period ~1.5-2s x 3-4 words; demo 180f (6s)
+energy: medium-low (editorial temperament, with the rhythm coming from the "click" of word switches)
+tags: ui-entrance
 ---
 
-## 意图
-左边是证据（页面截图胶片），右边是论点（大词）：动词换一次，
-胶片就步进一格给出新证据——文字与画面互为注脚。命门是**步进制**：
-左列平时完全静止，只在切词瞬间滚动一格（滚动=换证据的机械动作），
-持续滚动会让左列沦为背景装饰、切词失去"咔哒"感。第二命门是
-**对齐**：大词块垂直中心必须与当前页面卡中点精确对齐（像素级），
-歪了整个版式的"编辑部严谨感"就塌了。
+## Intent
+The left is evidence (a filmstrip of page screenshots) and the right is the argument (the big word): each time the verb changes,
+the filmstrip steps one notch to give new evidence, with text and picture footnoting each other. The crux is the **stepping system**:
+the left column is completely still most of the time and scrolls one notch only at the instant of a word switch (scrolling = the mechanical action of changing evidence);
+continuous scrolling would reduce the left column to background decoration and the word switch would lose its "click". The second crux is
+**alignment**: the big word block's vertical center must be precisely aligned to the current page card's midpoint (pixel level),
+and if it is off the whole layout's "editorial rigor" collapses.
 
-## 动效核心
-- 舞台：graphite 近单色暗场 + 金色点缀；左列：等高页面卡（940×530，间距 105）纵向排列，
-  黑白（深浅）强制相间以显滚动步进；切词窗口内 18f 不对称 in-out（EASE.swift）滚动恰好一卡高，
-  其余时间零位移，快段叠纵向运动模糊
-- 景深：按离焦点距离 `dist = |卡顶 - 275| / 635`，邻卡压暗 `0.68·dist`、缩到 0.94、虚化 ≤3px——
-  步进时新证据"对焦"进来
-- 右侧：衬线体（Didot 类，140px）两行——主体名词「Shotcraft」正体次级墨恒定，动词斜体白字原位接力：
-  旧词 10f 灰化 → 切点起 8f ease-in 从遮罩上沿升出（先出），新词切点 +7f 起逐字母从遮罩下沿升起
-  （1.2f 错峰，金色句点最后到，后进），先出后进不许叠影（判例：v2 叠影"resebuilds"被抓）
-- 金色引线：从焦点卡右缘指向词块中线 y=540，切词起 6f 收回、切点 +10f 后 16f 重画；
-  词块上方 mono 序号 01/03、下方 32px 证据注脚随动词同步接力
-- 对齐：词块两行各一个 154px 行盒，`top = 540 - 154`，总高中心 = 当前卡顶 + 卡高/2 = y540@1080p
-  （精确到个位像素）
-- 滚动与切词同步：滚动起点=旧词开始灰化，滚动终点=新词落稳
+## Motion core
+- Stage: a graphite near-monochrome dark field + gold accents; left column: equal-height page cards (940x530, spacing 105) arranged vertically,
+  alternating black and white (dark and light) by force to show the scroll stepping; within the word switch window an 18f asymmetric in-out (EASE.swift) scrolls exactly one card height,
+  with zero displacement the rest of the time, and vertical motion blur layered on the fast segment
+- Depth of field: by distance from the focal point `dist = |card top - 275| / 635`, neighbor cards are dimmed `0.68*dist`, scaled to 0.94 and blurred <=3px:
+  when stepping the new evidence "comes into focus"
+- Right side: a serif face (Didot class, 140px) in two lines: the subject noun "Vmotion" in upright secondary ink constant, the verb in italic white relaying in place:
+  the old word grays out for 10f -> from the switch point an 8f ease-in rises out from the mask's top edge (leaving first), the new word from the switch point +7f rises letter by letter from the mask's bottom edge
+  (1.2f stagger, the gold period arriving last, entering after): leave first, enter after, with no ghosting allowed (ruling: in v2 the ghosting "resebuilds" was caught)
+- Gold leader line: from the focus card's right edge pointing at the word block's center line y=540, retracting for 6f from the word switch and redrawn over 16f after switch point +10f;
+  the mono index 01/03 above the word block and the 32px evidence footnote below relay in sync with the verb
+- Alignment: the word block's two lines each have a 154px row box, `top = 540 - 154`, with the total height center = current card top + card height/2 = y540@1080p
+  (exact to the single pixel)
+- Scrolling is synced to the word switch: scroll start = the old word starts graying out, scroll end = the new word settles
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 页面卡 | 等高（530px@1080p）、黑白相间、约半屏宽 | 不等高/同色系读不出步进；卡太窄失去"证据"分量 |
-| 词期 | ~45–60f/词 | <40f 读不完词+胶片看不清；词期不必均匀 |
-| 滚动窗口 | ~16–18f 不对称 in-out，恰一卡高 | 持续滚动=命门违例；滚过头/不足读作机械故障 |
-| 词接力 | 旧词灰化后 8f 升出 → 切点 +7f 新词逐字母升起（16f/字母，1.2f 错峰） | 同帧交叉必叠影；间隙 >10f 读作断片 |
-| 垂直对齐 | 词块中心=当前卡中点（像素级） | 用户单点意见"文字高度和中间的页面中点要对齐"；差 >8px 可感 |
-| 字体 | 衬线 Didot 类、动词斜体白字 / 名词正体次级墨 | 无衬线会丢"编辑部"气质；动词要比名词亮，它才是换的那一个 |
-| 邻卡离焦 | 压暗 0.68·dist、缩 6%、虚化 ≤3px | 不压暗则邻卡和焦点卡抢戏；虚化 >5px 读不出是页面 |
+| Page cards | Equal height (530px@1080p), alternating black and white, about half the screen wide | Unequal heights / the same color family cannot read the stepping; cards that are too narrow lose the weight of "evidence" |
+| Word period | ~45-60f per word | <40f the word cannot be read and the filmstrip cannot be seen clearly; word periods need not be even |
+| Scroll window | ~16-18f asymmetric in-out, exactly one card height | Continuous scrolling = a crux violation; overshooting / undershooting reads as a mechanical fault |
+| Word relay | After the old word grays out, 8f rise out -> switch point +7f the new word rises letter by letter (16f per letter, 1.2f stagger) | Crossing on the same frame inevitably ghosts; a gap >10f reads as a dropout |
+| Vertical alignment | Word block center = current card midpoint (pixel level) | A single-point user opinion: "the text height should align with the midpoint of the page in the middle"; a difference >8px is perceptible |
+| Font | Serif Didot class, the verb in italic white / the noun in upright secondary ink | A sans-serif loses the "editorial" temperament; the verb must be brighter than the noun, since it is the one that changes |
+| Neighbor card defocus | Dim 0.68*dist, scale 6%, blur <=3px | Without dimming the neighbor cards fight the focus card; a blur >5px cannot be read as a page |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 text-column-converge 分工：那张是左右对峙合拢的揭晓戏；
-  本卡是纵向证据流+原位接力，无合拢无揭晓
-- 与 pill-slot-cycle 分工：那张是胶囊槽位轮换 UI 元素；
-  本卡是版式级的图文对位系统
-- 实战素材：页面卡应使用真实截图（demo 为手搓假页面——分镜脚本 / 渲染流水线 / 成片 PR 评审，每个动词停在
-  与之对应的证据卡上，残余差距已知）；截图亮度要人工分档保证相间可读
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- Division of labor with text-column-converge: that one is a reveal drama of a left-right standoff closing together;
+  this card is a vertical evidence stream + in-place relay, with no closing and no reveal
+- Division of labor with pill-slot-cycle: that one is a capsule slot cycling UI element;
+  this card is a layout-level picture-text alignment system
+- Production assets: the page cards should use real screenshots (the demo uses hand-made fake pages: storyboard script / render pipeline / finished-cut PR review, each verb stopping on
+  its corresponding evidence card, with the remaining gap known); the screenshot brightness must be manually sorted into tiers to ensure the alternation is readable
 
-## 参考实现
+## Reference implementation
 demos/typography/word-relay-filmstrip/
-（WordRelayFilmstrip.tsx）
-原片出处：perplexity-promo.mp4 ≈76–90s
+(WordRelayFilmstrip.tsx)
+Original source: perplexity-promo.mp4 ~76-90s

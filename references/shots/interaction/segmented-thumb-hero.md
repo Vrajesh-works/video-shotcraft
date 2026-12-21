@@ -1,57 +1,57 @@
 ---
 name: segmented-thumb-hero
-一句话: 分段控件 thumb 位移当主角特写——超大胶囊 segmented control 弹簧浮入，描边箭头光标画外滑入按下，白 thumb 8f ease-out 滑到另一段，到位瞬间新图标 spring 弹出、旧图标收起
-适用: "模式切换/二选一"功能的宣告镜头（demo 的 video-shotcraft Prompt→Film、Chat→Agent 式）；一个 UI 微交互撑一整镜的特写拍法
-时长: ~3.5s（demo 110f：浮入 18f + 光标 24f + 点击 + 滑动 8f + 图标弹出 + hold）
-能量: 中（微交互特写，精致不轰）
+summary: The segmented-control thumb displacement as the star close-up. An oversized pill segmented control floats in on a spring, an outlined arrow cursor slides in from off-screen and presses, the white thumb slides to the other segment in 8f ease-out, and the instant it arrives a new icon pops out on a spring while the old icon retracts.
+use_when: Announcement shots for "mode switch / pick one of two" features (the demo's vmotion Prompt->Film, Chat->Agent style); a close-up treatment where one UI micro-interaction carries a whole shot
+duration: ~3.5s (demo 110f: float-in 18f + cursor 24f + click + slide 8f + icon pop + hold)
+energy: Medium (micro-interaction close-up, refined rather than loud)
 ---
 
-## 意图
-产品切到新模式，通常拍法是整个界面换掉。本卡反着来：把 segmented
-control 放大到 1080px 宽拍特写，**thumb 那 8 帧位移本身就是叙事**——
-"我们从 A 走到了 B"。没有任何页面上下文，控件即舞台。因果链完整：
-光标滑入（有人来了）→ 按下+涟漪（做了决定）→ thumb 滑动（世界响应）
-→ 新图标弹出（新身份确立）。四拍缺一不可，缺了光标就是 UI 自己在动，
-缺了图标弹出就是切换没有奖励。
+## Intent
+When a product switches to a new mode, the usual treatment swaps out the whole interface. This card does the opposite: it blows the segmented
+control up to 1080px wide for a close-up, and **the 8 frames of thumb displacement are themselves the narrative**:
+"we went from A to B". There is no page context at all, the control is the stage. The causal chain is complete:
+the cursor slides in (someone has arrived) -> press + ripple (a decision is made) -> the thumb slides (the world responds)
+-> the new icon pops out (the new identity is established). All four beats are indispensable: without the cursor the UI is moving by itself,
+and without the icon pop the switch has no reward.
 
-## 动效核心
-- 控件特写尺寸 1080×220，从下 200px 弹簧浮入
-  （spring damping 14 / stiffness 120），大阴影随落位收小（24→12px）
-- 光标是超大描边箭头（130px，白底墨描边）：24f Easing.out(cubic)
-  从右下画外滑到目标段上；按下 scale 1→0.86→1（3f 下 4f 回）
-- **thumb 严格 8f** Easing.out(cubic)（demo 52→60f）——还原原片手感；
-  这 8f 是全镜的心跳，前后各拍都在为它服务
-- 到位瞬间双动作同帧起：新图标 spring(damping 10, stiffness 220)
-  过冲弹出；旧图标 6f Easing.in 塌缩且 width 同步归零让文字自然回流
-- 点击涟漪：3px 强调色细环 12f 从点击点（光标尖端）扩散淡出（Easing.out(quad)）
-  ——涟漪确认"按下"发生过，无涟漪点击读作光标路过
+## Motion core
+- Control close-up size 1080x220, floating in from 200px below on a spring
+  (spring damping 14 / stiffness 120), with the large shadow shrinking as it settles (24->12px)
+- The cursor is an oversized outlined arrow (130px, white fill with ink outline): 24f Easing.out(cubic)
+  sliding from off-screen at the lower right onto the target segment; press scale 1->0.86->1 (3f down, 4f back)
+- **Thumb exactly 8f** Easing.out(cubic) (demo 52->60f), reproducing the source clip's feel;
+  these 8f are the heartbeat of the whole shot, and every beat before and after serves them
+- On arrival two actions start on the same frame: the new icon pops out with spring(damping 10, stiffness 220)
+  overshoot; the old icon collapses with a 6f Easing.in and its width goes to zero in sync so the text reflows naturally
+- Click ripple: a 3px accent-color thin ring spreads from the click point (the cursor tip) over 12f and fades out (Easing.out(quad)),
+  and the ripple confirms that "the press happened"; a click without a ripple reads as the cursor just passing by
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 控件尺寸 | 1080×220，thumb 内缩 16px | 缩到 <600px 宽就不是特写了，thumb 位移读不出重量 |
-| thumb 时长 | 8f Easing.out(cubic) | >14f 读作慢动作演示视频；<5f 读作瞬移，"滑"没了 |
-| 光标滑入 | 24f 从画外，ease-out | linear 或 <14f 读作光标被扔进来；起点必须画外 |
-| 按下 | scale 0.86 + 涟漪 12f | 无按下直接滑 thumb，因果链断，读作自动播放 |
-| 图标弹出 | spring damping 10/stiffness 220 | damping <8 弹三下抢 thumb 的戏；旧图标不收起文字会挤出控件 |
-| 收尾 hold | 新态静置 ≥30f | 切换完立刻切镜，"新模式"没被看清 |
+| Control size | 1080x220, thumb inset 16px | Shrunk below 600px wide it is no longer a close-up, and the thumb displacement carries no weight |
+| Thumb duration | 8f Easing.out(cubic) | >14f reads as a slow-motion demo video; <5f reads as a teleport and the "slide" is gone |
+| Cursor slide-in | 24f from off-screen, ease-out | Linear or <14f reads as the cursor being thrown in; the starting point must be off-screen |
+| Press | scale 0.86 + ripple 12f | Sliding the thumb with no press breaks the causal chain and reads as autoplay |
+| Icon pop | spring damping 10/stiffness 220 | damping <8 bounces three times and steals the thumb's scene; if the old icon does not retract the text is squeezed out of the control |
+| Closing hold | new state at rest >=30f | Cutting away right after the switch means the "new mode" is not seen clearly |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 cursor-flyover 分工：那张是光标在完整页面里
-  点击推近（有上下文），本卡是控件脱离页面拍无背景特写——同片可共存，
-  但同一次点击别既拍页面版又拍特写版
-- 图标塌缩用 width 归零而不是只 scale——只 scale 会留空位，文字不回流，
-  控件内出现"幽灵缝"（demo 里 width 与 scale 同步驱动）
-- 二段以上（3+ 段）控件慎用：thumb 跨多段滑行 8f 太快读不出停靠，
-  拉长又破手感——本卡吃"二选一"最顺
-- 涟漪圆环要 zIndex 压在 thumb 之上、圆心锁点击点——跟着 thumb 走
-  就成了 thumb 的拖尾，语义变错
-- 实战替换素材：段标签/图标换成真功能名即可，但"新段图标带表情"
-  （demo 笑脸场记板）是奖励感的一半，纯线框图标会淡不少
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Division of labor with cursor-flyover: that card is a cursor clicking and pushing in
+  inside a full page (with context), this card shoots the control detached from the page as a background-free close-up. They can coexist in the same piece,
+  but for one click do not shoot both the page version and the close-up version
+- Collapse the icon by taking width to zero, not just scale: scale alone leaves an empty slot, the text does not reflow,
+  and a "ghost gap" appears inside the control (in the demo width and scale are driven in sync)
+- Use controls with three or more segments with caution: a thumb gliding across several segments in 8f is too fast to read the stop,
+  and stretching it breaks the feel. This card is smoothest with "pick one of two"
+- The ripple ring must sit above the thumb in zIndex, with its center locked to the click point: if it follows the thumb
+  it becomes the thumb's trail and the meaning goes wrong
+- When swapping in real assets: just replace the segment labels/icons with real feature names, but "the new segment's icon has an expression"
+  (the demo's smiling clapperboard) is half of the sense of reward, and plain wireframe icons are noticeably flatter
 
-## 参考实现
+## Reference implementation
 demos/interaction/segmented-thumb-hero/
-（SegmentedThumbHero.tsx）
-原片出处：perplexity-promo 2.3–5s
+(SegmentedThumbHero.tsx)
+Source clip: perplexity-promo 2.3-5s

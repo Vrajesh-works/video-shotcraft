@@ -1,55 +1,39 @@
 ---
 name: neon-frame-forerun
-一句话: 强透视直角霓虹框自左缘两头奔画先行成型，页面在框内由暗转亮，同时框内组件/文字从 3D 上空带同形软影错峰贴落、随页面点亮同步完成贴合，背景霓虹群（demo 为同形框纵深回声隧道）终段熄灭让位
-适用: 暗场品牌片里给 UI 面板做"登场仪式"（框先到、内容后落）；功能区首次亮相；霓虹/赛博调性的段落开场
-时长: 框奔画 ~0.7s + 点亮&贴落 ~2.7s + 背景熄灭收束 ~1s；全段 4–4.7s（demo 140f）
-能量: 中高（三层动作叠进，但都服务同一次登场）
-标签: effects
+summary: A strongly perspective right-angled neon frame is drawn first from both ends starting at the left edge. The page inside the frame turns from dark to lit, while components and text inside drop from above in 3D with same-shaped soft shadows, staggered, finishing their landing in sync with the page lighting up. The background neon cluster (in the demo, a depth-echo tunnel of same-shaped frames) goes out in the final stretch to make way.
+use_when: Giving a UI panel an "entrance ceremony" in a dark-field brand film (frame arrives first, content lands after); a feature area's first appearance; openings of neon / cyber toned segments
+duration: Frame draw about 0.7s + lighting & landing about 2.7s + background extinguish wrap-up about 1s; whole segment 4-4.7s (demo 140f)
+energy: medium-high (three layers of action stacked in, all serving the same entrance)
+tags: effects
 ---
 
-## 意图
-先立框后填肉：霓虹线框像跑道灯一样两头奔画圈出位置，宣告
-"这里要出现东西"；页面在框内由暗转亮的同时，组件从空中带影
-贴落——观众看见界面被"安放"进框里。三层动作（框奔画/页面点亮/
-组件贴落）必须**同步咬合**：贴落进程与点亮进程同步推进、稍滞后
-收尾，框光最终并入面板辉光。背景霓虹管群终段熄灭，把亮度让给
-主角完成收束。
+## Intent
+Set the frame first, then fill the flesh: the neon wireframe is drawn from both ends like runway lights to mark out a position, announcing "something will appear here". While the page inside the frame turns from dark to lit, components drop from the air with shadows, and the viewer sees the interface being "placed" into the frame. The three layers of action (frame drawing / page lighting / component landing) must **mesh in sync**: landing progress advances in step with lighting progress and finishes slightly later, and the frame light finally merges into the panel glow. The background neon tube cluster goes out in the final stretch, handing the brightness to the protagonist to close the move.
 
-## 动效核心
-- 霓虹框：强透视直角框，自左缘中点两颗白热亮头上下分头奔画（20f，swift 起步快、
-  在右缘中点制动相撞并闪一下）；灯管用四层描边叠辉光（宽软晕 / 中晕 / 色芯 / 白热芯），
-  不用模糊滤镜，便宜且锐；成型后芯线退成发丝、框光并入面板 rim 辉光
-- 页面点亮：框合拢后页面才从黑里浮出（16–30f），再由暗转亮（24–84f smooth），
-  同时一层冷紫暗罩自左缘向右退去，读作"霓虹把页面点亮"
-- 组件贴落：**真 3D 悬空**——面板与组件都在 preserve-3d 里，组件 translateZ 120–170px，
-  面板上落同形剪影软影（越高越大越虚越淡、偏向右下）；亮度用叶子节点 brightness，
-  不在 3D 父级上加 filter/opacity（会把 3D 压平）。每件 24f 加速下落 + 软着陆，
-  落点 54→104f 按"侧栏自上而下 → 主区自上而下"错峰（先密后疏），比点亮晚 ~20f 收尾
-- 背景：同一个框在纵深里的 5 层回声（translateZ 递退、逐层放大）组成霓虹隧道，
-  框合拢后由近到远逐层"打火"（荧光管启辉的确定性闪烁）；终段中段先熄、两端后熄（94–118f）
-- 机位：rotateY −30° → −12°（0–96f EASE.out 长减速），hold 段再极缓转 1.5°
+## Motion core
+- Neon frame: a strongly perspective right-angled frame, with two white-hot bright heads starting at the midpoint of the left edge and drawing up and down separately (20f, swift start, braking and colliding at the midpoint of the right edge with a flash). The tubes use four stroked layers plus glow (wide soft halo / medium halo / color core / white-hot core), with no blur filter, cheap and sharp. After formation the core line recedes to a hairline and the frame light merges into the panel rim glow.
+- Page lighting: only after the frame closes does the page emerge from black (16-30f), then go from dark to lit (24-84f smooth), while a layer of cool purple dark cover recedes from the left edge to the right, reading as "the neon lights up the page".
+- Component landing: **true 3D hovering**. The panel and components are all inside preserve-3d, components at translateZ 120-170px, with same-shaped silhouette soft shadows cast on the panel (higher means larger, blurrier, fainter, leaning lower right). Brightness uses brightness on leaf nodes, and no filter/opacity on the 3D parent (it flattens 3D). Each piece takes 24f to accelerate down plus a soft landing, with landing points over 54 to 104f staggered "sidebar top to bottom, then main area top to bottom" (dense first, sparse after), finishing about 20f after the lighting.
+- Background: the same frame as 5 echo layers in depth (translateZ receding, enlarging layer by layer) forms a neon tunnel. After the frame closes the layers "ignite" from near to far (a deterministic fluorescent tube starter flicker); in the final stretch the middle goes out first and the two ends later (94-118f).
+- Camera: rotateY -30 degrees to -12 degrees (0-96f EASE.out long deceleration), then a very slow 1.5 degree turn during the hold.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 框奔画 | 20f 两头对奔（swift） | 单头描画读作画图；>30f 观众等不及内容 |
-| 悬浮高度 | translateZ 120–170px、影随高度收敛 | 判例：高度过小+启动过早=影子不可感（v3 第 1 轮返工加大 1.7x 并延后） |
-| 贴落窗口 | 每件 24f；落点 54→104f，比点亮晚 ~20f 收尾 | 贴落先于点亮完＝黑屋子里落家具；滞后太多读作两段戏 |
-| 错峰 | 错开起点、下落重叠并行（EASE.out 分布，先密后疏） | 串行等待被裁（掉落节奏通用判例） |
-| 背景熄灭 | 中亮尾熄，每层 6f 闪烁熄灭、层间隔 7f | 不熄灭主角不突出；同帧全熄读作断电 |
-| 贴落粒度 | 卡/行级（品牌、4 项导航、问候、3 张数字卡、4 行任务） | 粒度越细越贵；元素越少每件越大越好读 |
+| Frame draw | 20f drawn from both ends toward each other (swift) | A single-head draw reads as a drawing app; above 30f viewers cannot wait for the content |
+| Hover height | translateZ 120-170px, shadow converging with height | Precedent: too small a height + too early a start means the shadow is not perceivable (v3 round 1 rework enlarged it 1.7x and delayed it) |
+| Landing window | 24f per piece; landing points 54 to 104f, finishing about 20f after the lighting | Landing before lighting is done is furniture dropping in a dark room; too late reads as two separate scenes |
+| Stagger | Staggered starts, overlapping parallel falls (EASE.out distribution, dense then sparse) | Serial waiting was rejected (general precedent on drop rhythm) |
+| Background extinguish | Middle goes out last-lit first, tail out, 6f flicker out per layer, 7f between layers | Without extinguishing the protagonist does not stand out; all out on the same frame reads as a power cut |
+| Landing granularity | Card / row level (brand, 4 nav items, greeting, 3 number cards, 4 task rows) | The finer the granularity, the more expensive; with fewer elements each piece is larger and more readable |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 悬空贴落=clickup 语言核心签名（已验证的口味信号），本卡
-  与 graze-face-tour 共用 FloatWrap 模式——影子不可感等于没做
-- 与 brand-frame-snap 分工：那张是品牌框咔哒定位的
-  节拍戏；本卡是框先行+内容贴落的登场仪式，框只是序幕
-- 衍生方向备忘：视角旋转变体（镜头左→右弧线旋转+同时贴落）
-  曾被裁"改改再看"（要求所有组件同时贴落），已收敛进 neon-frame-orbit-drop 卡
+## Known pitfalls
+- The demo passed tuning on grayscale / placeholder material; the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.
+- Hovering landing is the core signature of the clickup language (a verified taste signal). This card shares the FloatWrap pattern with graze-face-tour: a shadow that cannot be perceived is the same as not doing it.
+- Division of labor with brand-frame-snap: that card is a beat piece where the brand frame clicks into position; this card is an entrance ceremony of frame first + content landing, and the frame is just the prologue.
+- Note on derived direction: the viewpoint rotation variant (camera arc from left to right + simultaneous landing) was once ruled "revise and look again" (requiring all components to land at the same time), and has been folded into the neon-frame-orbit-drop card.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/neon-frame-forerun/
-（NeonFrameForerun.tsx）
-原片出处：clickup-30.mp4
+(NeonFrameForerun.tsx)
+Original film source: clickup-30.mp4

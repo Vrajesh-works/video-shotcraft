@@ -1,14 +1,14 @@
-// 单卡快速渲染自检：只打包指定的 demo（不拉起整个工作台索引），渲成 mp4 + 联系表。
+// Quick single-card render self-check: bundles only the given demos (without starting the whole workbench index) and renders an mp4 plus a contact sheet.
 //
-//   node scripts/check-demo.mjs <demos 下的相对路径.tsx> [...更多] [--out <目录>]
+//   node scripts/check-demo.mjs <path under demos/ .tsx> [...more] [--out <dir>]
 //        [--frames 12,40,88] [--sheet 8] [--scale 1] [--concurrency 3] [--no-video]
 //
-// 例：node scripts/check-demo.mjs camera/crash-zoom-punch/CrashZoomReal.tsx --frames 10,20
-// 产物（默认 ../shot-polish/after/）：
-//   <Stem>.mp4           整段渲染（1920×1080 h264）
-//   <Stem>.sheet.jpg     均匀取 --sheet 帧（默认 8）拼的联系表（4 列，按时间顺序，帧号见终端输出）
-//   <Stem>.f<N>.jpg      --frames 指定帧的全尺寸单帧
-// 时长：demo 导出的 *_DURATION / *_DUR 优先，否则取 demo-index.ts 里 gen-index 的推断值。
+// Example: node scripts/check-demo.mjs camera/crash-zoom-punch/CrashZoomReal.tsx --frames 10,20
+// Output (default ../shot-polish/after/):
+//   <Stem>.mp4           full render (1920x1080 h264)
+//   <Stem>.sheet.jpg     contact sheet of --sheet frames taken evenly (default 8; 4 columns in time order, frame numbers are printed in the terminal)
+//   <Stem>.f<N>.jpg      full-size single frames for the frames given in --frames
+// Duration: the demo exported *_DURATION / *_DUR wins, otherwise the value gen-index inferred in demo-index.ts is used.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -82,7 +82,7 @@ try {
   serveUrl = await bundle({
     entryPoint: path.join(dir, "index.tsx"),
     publicDir: path.join(ROOT, "public"),
-    // 每次入口路径都不同，webpack 持久缓存永远命中不了，只会在 node_modules/.cache 里堆积（实测 19GB）
+    // Every run has a different entry path, so the webpack persistent cache can never hit and only piles up in node_modules/.cache (measured at 19GB)
     enableCaching: false,
     webpackOverride: (c) => ({
       ...c,
@@ -95,7 +95,7 @@ try {
   });
   const chromiumOptions = { gl: "angle" };
   for (const d of demos) {
-    // 清掉这个 stem 上一轮迭代留下的单帧图，免得新旧帧混看
+    // Clear the single-frame images left by the previous iteration of this stem, so old and new frames are not mixed up
     for (const f of readdirSync(out)) if (f.startsWith(`${d.stem}.f`) && f.endsWith(".jpg")) rmSync(path.join(out, f));
     const composition = await selectComposition({ serveUrl, id: d.stem, chromiumOptions });
     const n = composition.durationInFrames;
@@ -127,7 +127,7 @@ try {
         muted: true,
         timeoutInMilliseconds: 120000,
       });
-      // 联系表：均匀取 sheetN 帧，4 列
+      // contact sheet: take sheetN frames evenly, 4 columns
       const picks = Array.from({ length: sheetN }, (_, k) => Math.round(((k + 0.5) * n) / sheetN));
       const sel = picks.map((p) => `eq(n\\,${p})`).join("+");
       execFileSync("ffmpeg", [
@@ -140,6 +140,6 @@ try {
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });
-  // 打包产物落在系统临时目录，每次 ~20MB，不清会把磁盘吃满
+  // The bundle goes to the system temp dir at about 20MB per run; without cleanup it fills the disk
   if (serveUrl) rmSync(serveUrl, { recursive: true, force: true });
 }

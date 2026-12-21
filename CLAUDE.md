@@ -21,9 +21,8 @@ for approval.
   `studio/public/episode|avatar/` are gitignored; keep it that way.
 - **Never commit a `voice.wav`/`voice.mp3` yourself.** Pushing one starts a
   render. Only the user uploads voiceovers.
-- **Keep upstream video-shotcraft intact.** `SKILL.md`, `references/`,
-  `demos/`, `template/`, `workbench/`, `gallery/` and `assets/` (except the
-  Vmotion additions `assets/avatar/` and `assets/manim/`) stay as upstream.
+- **English only.** Every file in this repo is written in English. Do not add
+  other languages, translation tables or language switchers.
 - Work on a branch and open a pull request unless the user asks for a direct
   push to the default branch.
 
@@ -34,7 +33,7 @@ for approval.
 | Ideas, hooks, full scripts, Shorts scripts, titles, descriptions, tags, thumbnail briefs | `claude-youtube` (read its `VMOTION.md` first) |
 | Turn a script into an episode, change scenes, re-render | `vmotion-episode` |
 | Visual style questions, a new look, locking a style | `lemo-opuscar` + `/STYLE.md` |
-| A specific motion move, beat sync, SFX, Ink Press promo | `video-shotcraft` (root `SKILL.md`, `references/shots/`) |
+| A specific motion move, beat sync, SFX, Ink Press promo | `shot-library` (root `SKILL.md`, `references/shots/`) |
 | Math, algorithms, graphs, morphing shapes | Manim scene in the episode (`headless-media-tools`) |
 | Audio cleanup, lip sync, ducking, loudness, debugging a CI step | `headless-media-tools` |
 

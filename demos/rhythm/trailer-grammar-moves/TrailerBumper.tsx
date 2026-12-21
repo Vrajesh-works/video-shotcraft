@@ -1,36 +1,36 @@
-// trailer-bumper｜前置速剪预告
-// 结构即全部：三连 9f 速剪（A 整页 / B 整页 / A 中列 Top pages 卡 2.2x 怼脸特写）→ 6f 纯黑喘息
-// → 正式开场大标题淡入+微升 16f 定格。每个速剪镜头内部带 1→1.04 轻推近。
-// 收尾真静止：标题字距 30f 收拢完（63f）后所有动画结束，静止 77f（>40f）。
-// 质感：三镜构图拉开（全景 / 换页全景 / 特写），特写放大走 CSS zoom 按目标尺寸栅格化（Q2）；
-// 三镜统一镜头暗角 + 颗粒，像同一台摄影机拍的；黑场是真正的纯黑空帧（静默一拍）；
-// 开场字卡是成品级标题：柔光底 + 眉题 + 主标题（video-shotcraft 全小写字标）+ 副题（品牌 tagline），主标题在淡入微升的同时字距从
-// 0.05em 缓收到 −0.012em（预告片标题的"呼吸"），副题晚 6f 跟进，63f 后整帧冻结。
+// trailer-bumper | opening rapid-cut teaser
+// The structure is everything: a 9f triple rapid cut (A full page / B full page / A middle column "Top pages" card 2.2x in-your-face close-up) -> 6f pure black breather
+// -> the formal opening title fades in with a slight rise over 16f and freezes. Each rapid-cut shot carries a 1->1.04 gentle push-in inside it.
+// True stillness at the end: once the title letter spacing finishes tightening in 30f (63f), all animation ends and it holds still for 77f (>40f).
+// Texture: the three shots have distinct compositions (wide / page-change wide / close-up), the close-up zoom uses CSS zoom to rasterize at the target size (Q2);
+// all three shots share one lens vignette + grain, as if shot by the same camera; the black is a truly pure black empty frame (one beat of silence);
+// the opening title card is a finished-grade title: soft glow base + eyebrow + main title (vmotion all-lowercase wordmark) + subtitle (brand tagline), and while the main title fades in and rises slightly its letter spacing eases from
+// 0.05em to -0.012em (the "breathing" of a trailer title), the subtitle follows 6f later, and after 63f the whole frame is frozen.
 import React from 'react';
 import { AbsoluteFill, Freeze, useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, FakeDashboard } from '../../_fixtures/Fixtures';
 import { Backdrop, EASE, FONT, Grain, Vignette, mix, ramp, tracking } from '../../_fixtures/Polish';
 import { BRAND, PITCH } from '../../_fixtures/Brand';
 
-export const TRAILER_BUMPER_DURATION = 140; // 速剪 27f + 黑场 6f + 标题入场 30f + 静止 77f
+export const TRAILER_BUMPER_DURATION = 140; // rapid cuts 27f + black 6f + title entrance 30f + stillness 77f
 
-// 时间轴（帧）
-const CUT_1 = 0; // 镜头1：variant A 整页
-const CUT_2 = 9; // 镜头2：variant B 整页
-const CUT_3 = 18; // 镜头3：variant A 中列卡片 2.2x 怼脸特写
-const BLACK = 27; // 纯黑静默
-const TITLE = 33; // 正式开场
-const TITLE_IN = 16; // 标题淡入+微升时长
-const SETTLED = TITLE + 30; // 字距收拢完成 = 全片最后一个动画帧
+// timeline (frames)
+const CUT_1 = 0; // shot 1: variant A full page
+const CUT_2 = 9; // shot 2: variant B full page
+const CUT_3 = 18; // shot 3: variant A middle column card, 2.2x in-your-face close-up
+const BLACK = 27; // pure black silence
+const TITLE = 33; // formal opening
+const TITLE_IN = 16; // title fade-in + slight rise duration
+const SETTLED = TITLE + 30; // letter spacing done tightening = the last animated frame of the whole piece
 
-// 速剪镜头内部轻推近：镜头内 local 0→9f，scale 1→1.04（匀速：9f 内的恒速蠕动，跨切点读作同一口气）
+// gentle push-in inside each rapid-cut shot: local 0->9f within the shot, scale 1->1.04 (constant speed: a steady creep over 9f, reading as one breath across cut points)
 const push = (frame: number, start: number) =>
   interpolate(frame, [start, start + 9], [1, 1.04], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-// 镜头 3 对焦点：中列上卡 Top pages（/changelog 等行）中心 → 推到屏幕中心
+// shot 3 focus point: center of the top card "Top pages" in the middle column (/changelog rows etc.) -> pushed to screen center
 const FOCUS_X = 1071;
 const FOCUS_Y = 335;
 const CLOSE = 2.2;
@@ -46,10 +46,10 @@ const Shot: React.FC<{ children: React.ReactNode; s: number }> = ({ children, s 
 export const TrailerBumper: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // —— 段落 1–3：三连速剪 ——
+  // -- segments 1-3: triple rapid cut --
   if (frame < BLACK) {
     if (frame < CUT_2) {
-      // 镜头1：A 整页 + 轻推近
+      // shot 1: A full page + gentle push-in
       return (
         <Shot s={push(frame, CUT_1)}>
           <FakeDashboard variant="A" />
@@ -57,20 +57,20 @@ export const TrailerBumper: React.FC = () => {
       );
     }
     if (frame < CUT_3) {
-      // 镜头2：B 整页 + 轻推近
+      // shot 2: B full page + gentle push-in
       return (
         <Shot s={push(frame, CUT_2)}>
           <FakeDashboard variant="B" />
         </Shot>
       );
     }
-    // 镜头3：A 中列卡片 2.2x 怼脸特写（CSS zoom 布局级放大），叠加同样的轻推近
+    // shot 3: A middle column card 2.2x in-your-face close-up (CSS zoom layout-level enlargement), with the same gentle push-in
     return (
       <Shot s={push(frame, CUT_3)}>
         <div
           style={{
             position: 'absolute',
-            // zoom 连自身 left/top 一起放大：left = 960/s − cx ⇒ 对焦点落屏幕中心
+            // zoom enlarges its own left/top too: left = 960/s - cx => the focus point lands at screen center
             left: 960 / CLOSE - FOCUS_X,
             top: 540 / CLOSE - FOCUS_Y,
             width: 1920,
@@ -84,12 +84,12 @@ export const TrailerBumper: React.FC = () => {
     );
   }
 
-  // —— 段落 4：纯黑静默 6f，必须纯黑无物 ——
+  // -- segment 4: pure black silence 6f, must be pure black with nothing in it --
   if (frame < TITLE) {
     return <AbsoluteFill style={{ background: '#000000' }} />;
   }
 
-  // —— 段落 5：正式开场——标题字卡淡入+微升 16f，字距 30f 缓收后定格 ——
+  // -- segment 5: formal opening: the title card fades in + rises slightly over 16f, letter spacing eases in over 30f, then freezes --
   const opacity = interpolate(frame, [TITLE, TITLE + TITLE_IN], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -103,7 +103,7 @@ export const TrailerBumper: React.FC = () => {
   const track = mix(0.05, -0.012, ramp(frame, TITLE, SETTLED - TITLE, EASE.out));
   const eyebrow = ramp(frame, TITLE + 2, 16, EASE.out);
   const sub = ramp(frame, TITLE + 6, 18, EASE.out);
-  // 开场底从黑场里"亮起"：背景 12f 由黑淡到柔光底（黑场之后不硬跳到大白）
+  // the opening base "lights up" out of the black: background fades from black to the soft glow base over 12f (no hard jump to bright white after the black)
   const lightUp = ramp(frame, TITLE, 12, EASE.out);
 
   return (

@@ -1,31 +1,31 @@
-// type-and-filter —— 真实 UI 上打字搜索、网格自己收敛成一张卡、点击穿透进详情页
-// 功能演示的"操作叙事"段：让观众"跟着做一遍"。节奏必须像人手，不能像脚本。
-// 参考实现从 template SceneFlyIn 118–190 段剥离（self-contained）：
-// 相机移到搜索框，逐字符打字（3f/字符，光标常亮→闪烁），打完留一口气（11f），
-// 25 张非目标卡按阅读序错峰淡出+下沉，目标卡滑到首行槽位（途中浮起+阴影变宽），
-// 双圈强调色 ripple 点击确认 + 3px 描边 + 辉光，相机 16f 推进 zoom 2.2 交棒。
-// 网格卡用真实纹理裁片（复用 projects-empty.png 里已有的卡），nano-lab 目标卡
-// 过滤后滑到首行槽位。缺的 float-* 小块用纯色占位，不影响动效读感。
-// 质感升级：相机跟着动作走——打字段贴近搜索框（zoom 2.0，输入字有效字高 ≈30px，读得清），
-// 打完的那口气里拉开到满幅全景（zoom 1.0，页面铺满画框，不再露出页面外的空白带与页眉断边），
-// 再推进点击点；搜索框打字时有强调色聚焦环；补一只 macOS 指针在全景里滑到目标卡再点击
-// （"点了哪里"看得见，屏幕尺寸恒定、推进前淡出）；退场卡加轻微缩小与虚化，目标卡快速
-// 滑位带纵向速度拖影；选中描边与卡片同心圆角、辉光收敛。
+// type-and-filter: type to search on a real UI, the grid converges by itself into a single card, click and punch through into the detail page
+// The "operation narrative" segment of a feature demo: it lets the viewer "do it along with you". The rhythm must feel like a human hand, not a script.
+// The reference implementation is stripped (self-contained) from the template SceneFlyIn 118-190 segment:
+// the camera moves to the search box, types character by character (3f per character, the cursor steady → blinking), pauses for a breath after typing (11f),
+// 25 non-target cards fade out + sink staggered in reading order, the target card slides to the first-row slot (floating up along the way + the shadow widening),
+// a double-ring accent-colored ripple click confirmation + a 3px outline + glow, and the camera pushes in over 16f to zoom 2.2 and hands off.
+// The grid cards use real texture crops (reusing the cards already in projects-empty.png), and the nano-lab target card
+// slides to the first-row slot after filtering. The missing float-* small blocks use solid-color placeholders, without hurting the readability of the motion.
+// Quality upgrade: the camera follows the action: the typing segment hugs the search box (zoom 2.0, the typed text's effective glyph height ≈30px, easy to read),
+// in the breath after typing it pulls out to a full-bleed wide shot (zoom 1.0, the page fills the frame, no longer exposing the blank band outside the page or the broken header edge),
+// then pushes in on the click point; the search box gets an accent focus ring while typing; a macOS pointer is added that slides across the wide shot to the target card and clicks
+// (so "where was clicked" is visible, constant on-screen size, fading out before the push-in); exiting cards get a slight shrink and blur, the target card's fast
+// slide carries a vertical speed trail; the selected outline has concentric rounded corners with the card and the glow converges.
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 import { PageCam2D, CamKey2D } from '../../_fixtures/PageCam2D';
 import { SpeedBlur, velocity } from '../../_fixtures/Polish';
 import layout from '../../_textures/live-layout.json';
 
-export const TYPE_AND_FILTER_DURATION = 73; // 118–190f 落在 shot 内 offset 0
+export const TYPE_AND_FILTER_DURATION = 73; // the 118-190f segment lands at offset 0 inside the shot
 
 const PAGE_H = layout.projects.pageH;
 const cards = layout.projects.cards;
 const PAPER = '#f9f6f1';
 const FIELD = '#fefcf9';
 const AMBER = 'oklch(58% 0.13 65)';
-const AMBER_RGB = '176,116,40'; // AMBER 的近似 sRGB，用于半透明辉光
+const AMBER_RGB = '176,116,40'; // approximate sRGB of AMBER, for the semi-transparent glow
 const QUERY = 'nano-lab';
-const TYPE_START = 10; // 118 - 118 = 0 偏移基准：scene-local 从 118 起
+const TYPE_START = 10; // 118 - 118 = 0 offset baseline: scene-local starts from 118
 const FILTER_START = 42; // 160 - 118
 const CLICK = 58; // 176 - 118
 
@@ -45,7 +45,7 @@ cards.forEach((_, i) => {
   if (i !== nanoIdx) leaveRank.set(i, leaveRank.size);
 });
 
-// camera: 打字段贴近搜索框 → 打完的呼吸位拉开到满幅全景（过滤/滑位全程可见）→ 推进点击卡
+// camera: the typing segment hugs the search box → in the post-typing breath pulls out to a full-bleed wide shot (filtering / sliding visible throughout) → pushes in on the click card
 const CAM_KEYS: CamKey2D[] = [
   { frame: 0, cx: 820, cy: 270, zoom: 2.0 },
   { frame: 34, cx: 820, cy: 270, zoom: 2.0 },
@@ -53,7 +53,7 @@ const CAM_KEYS: CamKey2D[] = [
   { frame: 56, cx: 960, cy: 540, zoom: 1.0 },
   { frame: 72, cx: CLICK_C.x, cy: CLICK_C.y, zoom: 2.2 },
 ];
-// 与 PageCam2D 同一缓动/插值，求当前 zoom（指针做反向缩放，保持屏幕尺寸恒定）
+// Same easing / interpolation as PageCam2D, solving the current zoom (the pointer is inversely scaled to keep its on-screen size constant)
 const CAM_EASE = Easing.bezier(0.33, 0, 0.15, 1);
 const camZoom = (f: number) => {
   for (let i = 0; i < CAM_KEYS.length - 1; i++) {
@@ -67,11 +67,11 @@ const camZoom = (f: number) => {
   return f < CAM_KEYS[0].frame ? CAM_KEYS[0].zoom : CAM_KEYS[CAM_KEYS.length - 1].zoom;
 };
 
-// 指针路径（页面坐标）：全景落定时停在搜索框右下，46–57f 带弧线滑到点击点
+// Pointer path (page coordinates): when the wide shot settles it rests at the lower right of the search box, sliding along an arc to the click point over 46-57f
 const PTR_FROM = { x: 1210, y: 214 };
 const ptrAt = (f: number) => {
   const t = interpolate(f, [46, 57], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.2, 1) });
-  const arc = Math.sin(t * Math.PI) * 60; // 向下鼓一点的弧，不走死直线
+  const arc = Math.sin(t * Math.PI) * 60; // an arc bulging slightly downward, not a dead-straight line
   return {
     x: PTR_FROM.x + (CLICK_C.x - PTR_FROM.x) * t,
     y: PTR_FROM.y + (CLICK_C.y - PTR_FROM.y) * t + arc,
@@ -89,18 +89,18 @@ export const TypeAndFilter: React.FC = () => {
     frame >= TYPE_START - 2 &&
     frame <= 67 &&
     (frame <= TYPE_START + 24 || Math.floor((frame - (TYPE_START + 24)) / 8) % 2 === 0);
-  // 搜索框聚焦环：打字前 4f 亮起，点击后退去
+  // search box focus ring: lights up 4f before typing, fades after the click
   const focus = interpolate(frame, [TYPE_START - 6, TYPE_START - 2, CLICK, CLICK + 6], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
   });
 
-  // 指针：全景落定前淡入，点击后在推进中淡出（交棒帧画面干净）
+  // pointer: fades in before the wide shot settles, fades out during the push-in after the click (the handoff frame is clean)
   const ptr = ptrAt(frame);
   const ptrO = interpolate(frame, [42, 47, 62, 67], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const ptrPress = interpolate(frame, [CLICK - 1, CLICK + 1, CLICK + 5], [1, 0.86, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const ptrScale = (1 / camZoom(frame)) * ptrPress;
 
-  // 目标卡滑位
+  // target card slide
   const slideAt = (f: number) =>
     interpolate(f, [FILTER_START, FILTER_START + 10], [0, 1], {
       extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.35, 0, 0.2, 1),
@@ -135,7 +135,7 @@ export const TypeAndFilter: React.FC = () => {
           );
         })}
 
-        {/* ---- nano-lab: slides up to the first-row slot on filter, floating（快段纵向拖影）---- */}
+        {/* ---- nano-lab: slides up to the first-row slot on filter, floating (vertical trail in fast segments) ---- */}
         {(() => {
           const slideDy = (NANO_TO.y - nano.y) * slideT;
           const slideDx = (NANO_TO.x - nano.x) * slideT;
@@ -149,7 +149,7 @@ export const TypeAndFilter: React.FC = () => {
                   position: 'absolute', left: nano.x, top: nano.y, width: nano.w, height: nano.h,
                   transform: `translate3d(${slideDx}px, ${slideDy}px, ${slideZ}px) scale(${slideScale})`,
                   transformOrigin: 'center center',
-                  // 两层影：近地实影 + 随浮起变宽变淡的环境影
+                  // two layers of shadow: a near-ground solid shadow + an ambient shadow that widens and fades with the float
                   boxShadow: `0 ${1 + 2 * float}px ${2 + 4 * float}px rgba(60,45,30,${0.07 + 0.03 * float}), 0 ${4 + 18 * float}px ${12 + 30 * float}px -${4 + 6 * float}px rgba(60,45,30,${0.09 + 0.12 * float})`,
                   borderRadius: 16, overflow: 'hidden',
                 }}
@@ -168,7 +168,7 @@ export const TypeAndFilter: React.FC = () => {
             background: FIELD, opacity: 1, pointerEvents: 'none',
           }}
         />
-        {/* 聚焦环：1px 强调色描边 + 3px 浅色外环（与输入框同圆角，跟着输入状态亮/灭） */}
+        {/* focus ring: 1px accent outline + 3px light outer ring (same rounded corners as the input, lighting / going out with the input state) */}
         <div
           style={{
             position: 'absolute', left: SEARCH.x - 1, top: SEARCH.y - 1, width: SEARCH.w + 2, height: SEARCH.h + 2,
@@ -213,7 +213,7 @@ export const TypeAndFilter: React.FC = () => {
           );
         })}
 
-        {/* ---- selected-card amber outline, lit from the click（与卡片同心圆角 16+6）---- */}
+        {/* ---- selected-card amber outline, lit from the click (concentric rounded corners with the card, 16+6) ---- */}
         {frame >= CLICK + 2 ? (
           <div
             style={{
@@ -228,7 +228,7 @@ export const TypeAndFilter: React.FC = () => {
           />
         ) : null}
 
-        {/* ---- macOS 指针（页面坐标定位、按相机 zoom 反向缩放 → 屏幕上恒定 ~44px）---- */}
+        {/* ---- macOS pointer (positioned in page coordinates, inversely scaled by camera zoom → constant ~44px on screen) ---- */}
         {ptrO > 0.001 ? (
           <svg
             width={28}

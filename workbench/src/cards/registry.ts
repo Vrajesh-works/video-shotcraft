@@ -11,13 +11,13 @@ import { PROJECT_CARDS } from "./projectCards";
 import { LEGACY_CARDS } from "./legacyCards";
 import { buildCardRegistry } from "./buildRegistry";
 
-/** 注册表（同 id 先到先得）：
- *  - 工作台原生卡：通用文字 / Ink Press 字卡 / 解说条 / 闪白转场（全部 schema 参数化）
- *  - 媒体卡：音频 / 视频 / 图片（成片工程 public/ 与仓库音效库都走它们）
- *  - 背景卡
- *  - 成片单元卡：已链接成片工程 workbench.ts 清单里的镜头 / 转场 / 字幕 / 叠加层
- *  - 动效库：demos/ 150 个 demo 组件（gen-index 静态索引）
- *  - 旧工程兼容卡：只进入 CARDS，不进入素材库 / Studio 使用的 CARD_LIST */
+/** Registry (first id wins):
+ *  - Native workbench cards: generic text / Ink Press title card / caption strip / flash transition (all schema-parameterised)
+ *  - Media cards: audio / video / image (project public/ and the repo SFX library both use them)
+ *  - Background cards
+ *  - Film unit cards: shots / transitions / captions / overlays from the linked project workbench.ts manifest
+ *  - Motion library: every demo component under demos/ (static index from gen-index)
+ *  - Legacy compatibility cards: only in CARDS, not in CARD_LIST used by the library and Studio */
 const ALL: CardDef[] = [
   textBasicCard,
   titleCardCard,

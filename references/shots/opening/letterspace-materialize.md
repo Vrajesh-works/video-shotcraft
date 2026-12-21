@@ -1,57 +1,57 @@
 ---
 name: letterspace-materialize
-一句话: 大字距字标全字符并行连续描画结晶——所有字母同帧起笔、笔画像手写一样连续生长、同帧齐收成词；氛围底景上的品牌字标显影
-适用: 片尾/片头品牌字标登场（大字距细骨架字标；demo 为 video-shotcraft 全小写）；章节题字；needs 静谧/高级感的收束帧
-时长: 静置 ~15f + 描画 ~50f + 终态静置 ≥30f；全段 3–4s
-能量: 低（静谧仪式感，一次呼吸完成）
-标签: typography、outro
+summary: A wide-letterspaced wordmark crystallizes with all characters drawn in parallel and continuously. Every letter starts its stroke on the same frame, strokes grow continuously like handwriting, and all finish into the word on the same frame; a brand wordmark developing over an ambient background.
+use_when: Brand wordmark entrances at the end/start of a piece (a wide-letterspaced thin skeleton wordmark; the demo is the all-lowercase vmotion); chapter title cards; closing frames that need a quiet, premium feel
+duration: rest ~15f + draw ~50f + final rest >=30f; the whole passage 3-4s
+energy: Low (quiet ceremony, completed in a single breath)
+tags: typography, outro
 ---
 
-## 意图
-字标不是淡入也不是打字机，而是"结晶"：全部字母的笔画同时
-开始连续生长，像一只看不见的手同时写所有字母，同一瞬间齐收
-成词。两个命门：**连续**（笔画必须是连续画出的过程，不许遮罩
-分段——先半截再另半截会被读穿；任何中间帧都该像"写到一半"）；
-**同步**（所有字母同帧起笔、同帧完成——逐字错峰是打字机语义，
-这里是整词一体的仪式感）。
+## Intent
+The wordmark is neither a fade-in nor a typewriter, but a "crystallization": the strokes of all letters
+start growing continuously at the same moment, like an invisible hand writing all the letters at once, and finish into the
+word at the same instant. Two lifelines: **continuity** (strokes must be a continuously drawn process, and mask
+segmenting is not allowed, since doing one half and then the other half gets read through; any intermediate frame should look "half written");
+**synchrony** (all letters start on the same frame and complete on the same frame, because per-letter staggering is typewriter semantics,
+and here it is the ceremonial feel of the whole word as one).
 
-## 动效核心
-- 每个字符用骨架笔画 SVG path（单线条字形），pathLength 归一 +
-  strokeDashoffset 从 1→0 连续描画
-- 全字符共享同一进度 p：同帧起笔、pathLength 归一保证不同笔画
-  长度的字母同帧齐收（不做 per-char delay/jitter）
-- 字形比例：方正略宽（字面宽高比 ≈1.07，实测判例：竖长字形被
-  裁"太竖长"）；细笔画+大字距（letterSpacing ≈0.6em）。demo 字标是
-  video-shotcraft（品牌规范要求全小写）：几何小写单线体，字碗为正圆，
-  64 高视框里基线 59 / x 高 22 / 升部 5，整体 ×1.3 放大、笔画反向缩放保持 5.5px
-- 描画曲线：整体 ease-in-out，中段略快首尾略缓（起笔收笔的手感）
-- 底景：氛围渐变/实拍空镜（暮色山景类），字标是画面唯一动作
+## Motion core
+- Each character uses a skeleton stroke SVG path (single-line glyph), pathLength normalized +
+  strokeDashoffset from 1->0 for continuous drawing
+- All characters share the same progress p: starting on the same frame, and pathLength normalization guarantees letters of different stroke
+  lengths finish together on the same frame (no per-char delay/jitter)
+- Glyph proportions: square and slightly wide (glyph aspect ratio ~1.07, measured precedent: tall narrow glyphs were
+  ruled "too tall and narrow"); thin strokes + wide letterspacing (letterSpacing ~0.6em). The demo wordmark is
+  vmotion (brand guidelines require all lowercase): geometric lowercase single-line type, bowls are perfect circles,
+  in a 64-high viewbox baseline 59 / x-height 22 / ascender 5, the whole scaled up x1.3 with strokes inversely scaled to keep 5.5px
+- Draw curve: overall ease-in-out, slightly faster in the middle and slightly slower at both ends (the feel of putting the pen down and lifting it)
+- Background: an ambient gradient / real-footage empty shot (a dusk mountain scene or similar), and the wordmark is the only action in the frame
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 描画时长 | ~50f（f16 起 f68 收 @30fps） | <30f 读不出"画"的过程；>80f 拖 |
-| 同步性 | 全字符同帧起收、零错峰 | 判例：逐字错峰版被裁"所有字母是在同一个时间完成书写" |
-| 连续性 | pathLength 连续生长、无分段跳变 | 判例：遮罩分段版被裁"应该是连续的笔画画出来" |
-| 字形 | 骨架单线、字面宽高比 ~1.07、笔画细 | 竖长（比 <0.8）被裁；粗笔画丢结晶感 |
-| 字距 | ~0.6em | 大字距是本卡身份；<0.3em 改用普通描画卡 |
-| 终态静置 | ≥30f | 结晶完成后必须让观众读一次整词 |
+| Draw duration | ~50f (starts f16, ends f68 @30fps) | <30f and the process of "drawing" cannot be read; >80f drags |
+| Synchrony | all characters start and end on the same frame, zero stagger | Precedent: the per-letter staggered version was ruled "all letters should finish being written at the same time" |
+| Continuity | pathLength grows continuously, no segment jumps | Precedent: the mask-segmented version was ruled "it should be continuous strokes being drawn" |
+| Glyph | skeleton single line, glyph aspect ratio ~1.07, thin strokes | Tall and narrow (ratio <0.8) was ruled out; thick strokes lose the crystallization feel |
+| Letterspacing | ~0.6em | Wide letterspacing is this card's identity; <0.3em, use an ordinary draw card instead |
+| Final rest | >=30f | After crystallization completes, viewers must be given time to read the whole word once |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 draw-svg-trace 分工：那张是通用描画（图标/插画/单元素）；
-  本卡命门是**全字符同步**的整词结晶仪式，且限品牌字标语境
-- 与 type-assembly-moves 分工：那张是字块组装（位移拼合）；
-  本卡笔画从无到有生长，字符不位移
-- 骨架字形需手绘 path（现成字体轮廓是双线勾边，描画观感不同）；
-  demo 的 13 个小写字形（v i d e o - s h t c r a f）每个带自己的宽度 w，
-  实战优先复用 demo 里的字形库；多子笔画字母（i 的点、t/f 的横）按
-  描画顺序排在路径末尾，pathLength 归一后仍同帧齐收
-- 原片（superhuman-promo）底景是实拍暮色山景+水面倒影；demo 为
-  渐变近似，实战建议用实拍/AI 生成空镜
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Division of labor with draw-svg-trace: that card is general-purpose drawing (icons/illustrations/single elements);
+  the lifeline of this card is the whole-word crystallization ceremony with **all characters in sync**, and it is limited to brand wordmark contexts
+- Division of labor with type-assembly-moves: that card is glyph-block assembly (displacement and joining);
+  here strokes grow from nothing, and the characters do not move
+- Skeleton glyphs need hand-drawn paths (stock font outlines are double-line outlines, and the draw look differs);
+  the demo's 13 lowercase glyphs (v i d e o - s h t c r a f) each carry their own width w,
+  and in production prefer reusing the demo's glyph library; letters with multiple sub-strokes (the dot of i, the crossbar of t/f) are placed at the end of the path in
+  drawing order, and after pathLength normalization they still finish together on the same frame
+- The source clip's (superhuman-promo) background is a real dusk mountain scene + water reflection; the demo uses a
+  gradient approximation, and in production real footage or a code-rendered empty plate is recommended
 
-## 参考实现
+## Reference implementation
 demos/opening/letterspace-materialize/
-（LetterspaceMaterialize.tsx）
-原片出处：superhuman-promo.mp4 ≈4.5–6.5s
+(LetterspaceMaterialize.tsx)
+Source clip: superhuman-promo.mp4 ~4.5-6.5s

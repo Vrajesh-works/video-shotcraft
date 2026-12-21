@@ -1,60 +1,60 @@
 ---
 name: hashtag-to-pill-materialize
-一句话: 话题词打字实体化——居中打出 "#word"（红实心光标恒亮），1 帧硬切变成宽大胶囊标签，hold 后缩小左移落到页面标签位，再 1 帧硬切揭示成品页；"两次硬切一次滑动"的节奏骨架
-适用: 标签/分类/关键词功能的演示段（笔记 app 打 tag、话题聚合）；"输入 → 变成 UI 实体 → 归位到成品"的三段式叙事
-时长: 120f（4s）——打字 ~40f + 硬切胶囊 hold ~18f + 缩移 ~14f + 硬切揭示后静置 ~1.2s（原片 18–21.5s）
-能量: 中（干脆利落，靠硬切给劲，不靠弹跳）
-标签: typography
+summary: A hashtag materializes as an object. "#word" is typed in the center (solid red cursor always on), a 1-frame hard cut turns it into a large pill tag, and after a hold it shrinks and slides left into the page tag position, then a second 1-frame hard cut reveals the finished page. The rhythm skeleton is "two hard cuts, one slide".
+use_when: Demo passages for tag/category/keyword features (typing a tag in a note app, topic aggregation); three-beat narratives of "input -> becomes a UI object -> settles into the finished product"
+duration: 120f (4s): typing ~40f + hard-cut pill hold ~18f + shrink-and-move ~14f + stillness after the hard-cut reveal ~1.2s (source clip 18-21.5s)
+energy: Medium (crisp and clean, punch comes from the hard cuts rather than bounce)
+tags: typography
 ---
 
-## 意图
-文字变实体的常规做法是渐变/morph/展开，原片帧级拆解证明 Bear 反着
-来：**实体化是 1 帧硬切**——上一帧还是文字+光标，下一帧就是完整
-胶囊，无展开无 cross-fade 无回弹。硬切给的是"啪、成了"的确定感，
-任何渐变都会把"实体"软化成"特效"。全段骨架是**两次硬切夹一次
-滑动**：硬切实体化 → 平滑缩移归位 → 硬切揭示成品页。唯一的连续
-运动（缩移）被两记硬切框住，才显得又快又稳。这个节奏骨架是命门，
-三段挪动任何一段的性质（把硬切改渐变、把滑动改硬切）整卡就塌。
+## Intent
+The usual way to turn text into an object is a gradient / morph / expansion. A frame-level breakdown of the source clip proved that Bear does the
+opposite: **materialization is a 1-frame hard cut**. One frame earlier it is still text + cursor, the next frame it is a complete
+pill, with no expansion, no cross-fade, no rebound. The hard cut gives the certainty of "bam, done", and
+any gradient would soften "object" into "effect". The skeleton of the whole passage is **two hard cuts sandwiching one
+slide**: hard-cut materialization -> smooth shrink-and-move into place -> hard-cut reveal of the finished page. The only continuous
+motion (the shrink-and-move) is framed by two hard cuts, which is why it looks both fast and steady. This rhythm skeleton is the lifeline:
+if any of the three moves changes nature (turning a hard cut into a gradient, or a slide into a hard cut) the whole card collapses.
 
-## 动效核心
-- 打字段：几何无衬线（Futura 气质）居中打 "#word"，**红实心光标
-  恒亮不闪**（原片实测，别加 blink）；人手节奏 4–6f/字带确定性抖动
-- **实体化 = 1 帧硬切**：文字+光标整层消失，同帧出现无描边浅灰
-  胶囊 + 图标 + 词（字号不变、原位等大，# 被图标替换）；仅允许
-  3f 1.03→1 微落定防死板
-- 胶囊 hold ~0.6s → 一段 bezier easeInOut 缩小左移（~0.55x、
-  ~14f）落到页面标签位，位置/缩放同曲线同起止，中途不分段
-- 落位后**再 1 帧硬切**揭示成品页：底色/标题/正文/胶囊配色同帧
-  全变，之后真静止收尾
-- 实现要点：胶囊按大字号绘制、整体 transform 缩放，且
-  transformOrigin 必须 0 0 + translate 先行，否则落位中心漂移
+## Motion core
+- Typing segment: a geometric sans-serif (Futura temperament) types "#word" in the center, with a **solid red cursor
+  always on and not blinking** (measured on the source clip, do not add a blink); human-hand rhythm of 4-6f per character with deterministic jitter
+- **Materialization = 1-frame hard cut**: the whole text + cursor layer disappears and on the same frame an unstroked light-gray
+  pill + icon + word appears (same font size, same position and size, the # replaced by the icon); only a
+  3f 1.03->1 micro-settle is allowed to prevent stiffness
+- The pill holds ~0.6s -> then one bezier easeInOut shrinks and moves it left (~0.55x,
+  ~14f) into the page tag position, with position and scale on the same curve with the same start and end, not segmented midway
+- After landing, **another 1-frame hard cut** reveals the finished page: background / title / body / pill colors
+  all change on the same frame, and then it comes to a real standstill
+- Implementation note: draw the pill at the large font size and scale it with one overall transform, and
+  transformOrigin must be 0 0 with translate first, otherwise the landing center drifts
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 打字节奏 | 4–6f/字（原片 ~6 字/秒），mulberry32 抖动 | 均匀间隔读作机打；光标必须恒亮（**原片实测**不闪烁） |
-| 实体化 | **1 帧硬切**（原片帧级实测无任何过渡）+ 3f 1.03→1 微落定 | 加淡入/展开立刻降级成普通 morph；微落定 >4f 读作弹跳 |
-| 胶囊几何 | 740×236@1920（**原片实测** 493×157@720p ×1.5），无描边 | 胶囊要"宽大过头"才有实体感；加描边读作按钮 |
-| hold | ~18f（0.6s，**原片实测**） | <12f 观众没看清胶囊长啥样就飞了 |
-| 缩移 | ~0.55x（**原片实测** 273/493）、14f、bezier(0.5,0,0.25,1) | 缩放与位移必须同曲线；分开调会读作两个动画 |
-| 揭示 | 落位 +3f 再 1 帧硬切全页 | 揭示若做转场，第二记硬切没了，骨架塌一半 |
+| Typing rhythm | 4-6f per character (source clip ~6 characters/second), mulberry32 jitter | Even spacing reads as machine typing; the cursor must stay on (**measured on the source clip**, it does not blink) |
+| Materialization | **1-frame hard cut** (frame-level measurement of the source clip shows no transition at all) + 3f 1.03->1 micro-settle | Adding a fade-in/expansion instantly degrades it into an ordinary morph; a micro-settle >4f reads as a bounce |
+| Pill geometry | 740x236@1920 (**measured on the source clip** 493x157@720p x1.5), no stroke | The pill must be "excessively wide and large" to feel like an object; adding a stroke reads as a button |
+| hold | ~18f (0.6s, **measured on the source clip**) | <12f and viewers fly past before seeing what the pill looks like |
+| Shrink-and-move | ~0.55x (**measured on the source clip** 273/493), 14f, bezier(0.5,0,0.25,1) | Scale and displacement must share the same curve; tuning them separately reads as two animations |
+| Reveal | land +3f then 1-frame hard cut of the whole page | If the reveal is made a transition, the second hard cut is gone and half the skeleton collapses |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 typewriter-moves（打字呈现）、ui-to-brand-morph（渐变变形成形）
-  撞领域：本卡命门是**硬切实体化非渐变变形**——只要你想加过渡，
-  就该去用那两张卡而不是改这张
-- 早期版本曾杜撰"胶囊飞入下方滑入笔记卡"段，原片对照证伪已砍；
-  别复活飞行段
-- transformOrigin 默认 50% 50% 会让缩放落位中心漂移 (1−s)×半宽，
-  必须 origin 0 0 + translate 到目标中心再 scale（demo 内注释）
-- 与原片残余差距：Futura 回退字重、揭示帧正文间距 ~10px 级别偏差；
-  节奏与硬切时点已密帧对齐。demo 内容已换成 video-shotcraft 的世界
-  （原片 "#music" + 音符 → "#shots" + 场记板图标，成品页 "My favorite shots"），
-  话题词与原词等长，胶囊几何不变
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Overlaps in territory with typewriter-moves (typing presentation) and ui-to-brand-morph (gradient morph shaping):
+  the lifeline of this card is **hard-cut materialization, not gradient morphing**. The moment you want to add a transition,
+  go use those two cards instead of altering this one
+- An early version invented a "pill flies in and slides under into the note card" segment; comparison with the source clip disproved it and it was cut.
+  Do not revive the flight segment
+- The default transformOrigin of 50% 50% makes the scaled landing center drift by (1-s) x half-width,
+  so you must use origin 0 0 + translate to the target center and then scale (see the comment in the demo)
+- Remaining gaps from the source clip: Futura fallback font weight, a ~10px-level deviation in the reveal frame's body spacing;
+  the rhythm and hard-cut timing are already aligned frame by frame. The demo content has been moved into the vmotion world
+  (source clip "#music" + music note -> "#shots" + clapperboard icon, finished page "My favorite shots"),
+  the topic word is the same length as the original word, and the pill geometry is unchanged
 
-## 参考实现
+## Reference implementation
 demos/interaction/hashtag-to-pill-materialize/
-（HashtagToPillMaterialize.tsx）
-原片出处：bear-app.mp4 18–21.5s
+(HashtagToPillMaterialize.tsx)
+Source clip: bear-app.mp4 18-21.5s

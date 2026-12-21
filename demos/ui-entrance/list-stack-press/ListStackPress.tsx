@@ -1,45 +1,45 @@
-// list-stack-press —— 列表卡从底部逐张飞上摞起，每张落地压弹整摞、计数器同步跳格
-// "堆叠有重量"：每张新卡落上来，已落定的整摞被压下再弹回——物理反馈里读出
-// "这是实打实攒下来的东西"。参考实现从 template ScenePapers 剥离：
-// 预备拍（计数器先于首卡 4–6f 亮起微缩，把视线引到堆叠区）；5 卡 12f 等距节拍
-// 从底部 600px 升入（交替 ±2° 倾斜收平 + scale 1.06→1）；后一张到场时整摞压下
-// 6px、8f 弹回（stackPress 脉冲——"有重量"的关键一笔）；落地后高亮条滞后 2–4f
-// 长出；收尾一道 glaze 扫光掠过整摞；屏幕空间 DigitRoll 计数器落一张滚一格。
-// 正视机位（堆叠/列表镜头必须正视，Q6），相机跟随堆叠向下。
-// 质感层（改版）：
-// · 相机从 5 段关键帧（每段各自缓入缓出、关键帧处速度归零）改成一条连续曲线逐帧喂给 PageCam2D
-// · 飞行卡按速度加纵向运动模糊；阴影改为随离地高度变化的两层（接触影 + 环境影）
-// · 高亮条按截图实测对准"与项目相关"项目名那一行，multiply 叠在字下（荧光笔），不再盖住正文
-// · glaze 改在最后一张落定后扫过，并裁进每张卡的圆角内（Q4）
-// · 计数器数字显式用系统无衬线 + tabular-nums（原先落到浏览器默认衬线），滚动时带纵向拖影
+// list-stack-press: list cards fly up from the bottom one by one and pile up, each landing presses and bounces the whole stack, and the counter ticks in sync
+// "Stacking has weight": as each new card lands, the already settled stack is pressed down and bounces back, so the physical feedback reads as
+// "this was really accumulated". Reference implementation stripped out of template ScenePapers:
+// anticipation beat (the counter lights up and shrinks slightly 4-6f before the first card, drawing the eye to the stack area); 5 cards at an even 12f beat
+// rise in from 600px below (alternating +/-2deg tilt flattening + scale 1.06->1); when the next card arrives the whole stack is pressed down
+// 6px and bounces back over 8f (stackPress pulse, the key stroke of "having weight"); the highlight bar grows 2-4f after landing;
+// at the end a glaze sweep of light passes over the whole stack; a screen-space DigitRoll counter rolls one notch per card landed.
+// Front-on camera position (stack/list shots must be front-on, Q6), the camera follows the stack downward.
+// Texture layer (revision):
+// - The camera goes from 5 keyframe segments (each with its own ease in/out, velocity zero at keyframes) to one continuous curve fed to PageCam2D frame by frame
+// - Flying cards get vertical motion blur by speed; shadows become two layers that vary with height off the ground (contact shadow + ambient shadow)
+// - The highlight bar is aligned from screenshot measurements to the line of the "project related" project name, laid under the text with multiply (highlighter), and no longer covers the body text
+// - The glaze now sweeps after the last card settles, and is clipped inside each card's rounded corners (Q4)
+// - The counter digits explicitly use system sans-serif + tabular-nums (originally they fell back to the browser default serif), with a vertical drag trail while rolling
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 import { PageCam2D, CamKey2D } from '../../_fixtures/PageCam2D';
 import { FONT, SpeedBlur, bezier, softShadow, velocity } from '../../_fixtures/Polish';
 import layout from '../../_textures/live-layout.json';
 
-export const LIST_STACK_PRESS_DURATION = 88; // 18–88f 落在 shot 内 offset 0
+export const LIST_STACK_PRESS_DURATION = 88; // 18-88f lands inside the shot at offset 0
 
 const cards = layout.papers.cards;
 const PAGE_H = layout.papers.pageH;
 const MONO = FONT.mono;
 const AMBER = 'oklch(52% 0.115 65)';
 const FILES = ['paper1.png', 'paper2.png', 'paper3.png', 'paper4.png', 'paper5.png'];
-// 截图实测：每张卡里"与项目相关"项目名那一行（页面 px，卡内坐标）——高亮条只盖这一行
+// Measured from screenshots: the line of the "project related" project name in each card (page px, in-card coordinates); the highlight bar covers only this line
 const HL_TOP = 156, HL_H = 20, HL_LEFT = 16;
 const HL_W = [187, 244, 247, 240, 191];
 
-const CUES = [6, 18, 30, 42, 54]; // 首卡前留 6f 给计数器预备拍（anticipation）
+const CUES = [6, 18, 30, 42, 54]; // 6f before the first card is left for the counter's anticipation beat
 const DUR = 22;
 const FLY_EASE = Easing.bezier(0.45, 0.05, 0.25, 1.12);
 const TILTS = [2, -2, 2, -2, 2];
 
-// 预备拍：计数器先于首卡亮起 + 微缩 (0.96→1)，把视线引到堆叠区（段落级一次）
+// Anticipation beat: the counter lights up and shrinks slightly (0.96->1) before the first card, drawing the eye to the stack area (once at the section level)
 const ANTICIPATE_START = 0;
 const ANTICIPATE_END = 6;
 
-// 相机：一条连续曲线（页头近景 1.35 → 整摞全景 0.86），纵向跟随堆叠；
-// 竖向位置先走、推拉略晚收，82f 后静止留给扫光与计数落定
+// Camera: one continuous curve (page header close-up 1.35 -> whole-stack wide view 0.86), following the stack downward vertically;
+// the vertical position moves first and the push/pull settles slightly later, still after 82f, leaving room for the sweep and the counter to settle
 const CAM_END = 82;
 const CY_EASE = bezier(0.42, 0, 0.2, 1);
 const Z_EASE = bezier(0.3, 0, 0.18, 1);
@@ -47,16 +47,16 @@ const camAt = (f: number) => {
   const u = Math.min(1, Math.max(0, f / CAM_END));
   return { cx: 960, cy: 270 + (815 - 270) * CY_EASE(u), zoom: 1.35 + (0.86 - 1.35) * Z_EASE(u) };
 };
-// 逐帧关键帧 + 线性插值 = 把连续曲线原样交给 PageCam2D（它的分段缓动会在关键帧处停顿）
+// Per-frame keyframes + linear interpolation = hand the continuous curve to PageCam2D as is (its piecewise easing would pause at the keyframes)
 const CAM_KEYS: CamKey2D[] = Array.from({ length: LIST_STACK_PRESS_DURATION }, (_, f) => ({ frame: f, ...camAt(f) }));
 const LINEAR = (t: number) => t;
 
-// odometer digit column —— 连续里程计，不重挂：`pos` 是数字带上的连续位置
-// （0→5），每张卡落地让 pos 多滚进一格。单格滚动必须短于 12f 落卡间距、
-// 且最后一格在镜头结束前落定——key 重挂从 0 重滚 22f 的写法两条都踩
-// （前一格永远滚不完、尾帧停在 4）。
+// odometer digit column: a continuous odometer, not remounted: `pos` is the continuous position on the digit strip
+// (0->5), and each card landing rolls pos forward one more notch. A single-notch roll must be shorter than the 12f card-landing interval,
+// and the last notch must settle before the shot ends; the approach of remounting by key and rolling from 0 over 22f fails both
+// (the previous notch never finishes rolling, and the last frame stops at 4).
 const DIGITS = '0123456789';
-const ROLL_DUR = 8; // 单格滚动帧数，< 12f 落卡间距
+const ROLL_DUR = 8; // frames per single-notch roll, < the 12f card-landing interval
 const ROLL_EASE = Easing.bezier(0.25, 0.8, 0.25, 1);
 const rollAt = (frame: number) => {
   let pos = 0;
@@ -87,19 +87,19 @@ const DigitRoll: React.FC<{ pos: number; lineH: number; color: string; blur: num
   </span>
 );
 
-// 飞行进度（含过冲）与纵向位移，作为帧的纯函数——速度模糊要在相邻帧求值
+// Flight progress (with overshoot) and vertical displacement, as pure functions of the frame: speed blur needs evaluation at adjacent frames
 const flyT = (i: number, f: number) =>
   interpolate(f, [CUES[i], CUES[i] + DUR], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: FLY_EASE });
 const flyY = (i: number, f: number) => 600 * (1 - flyT(i, f));
 
 export const ListStackPress: React.FC = () => {
   const frame = useCurrentFrame();
-  // 计数器连续位置：每张卡落地（cue+DUR）时向前滚一格，8f 滚定。
-  // 最后一张 f76 落地、f84 滚定，早于 f88 镜头结束。
+  // Counter continuous position: rolls forward one notch as each card lands (cue+DUR), settling in 8f.
+  // The last card lands at f76 and settles at f84, before the shot ends at f88.
   const rollPos = rollAt(frame);
-  const rollV = Math.abs(velocity(rollAt, frame)); // 格/帧
+  const rollV = Math.abs(velocity(rollAt, frame)); // notches/frame
 
-  // 预备拍：计数器 0→6f 从 scale 0.96 微缩回 1 并亮起，视线先引到堆叠区
+  // Anticipation beat: the counter shrinks from scale 0.96 back to 1 over 0->6f and lights up, drawing the eye to the stack area first
   const antT = interpolate(frame, [ANTICIPATE_START, ANTICIPATE_END], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad),
   });
@@ -120,7 +120,7 @@ export const ListStackPress: React.FC = () => {
     return press;
   };
 
-  // glaze：最后一张 f76 落定后从左上扫过整摞（页面坐标），只在卡片圆角内可见
+  // glaze: after the last card settles at f76, sweeps over the whole stack from the upper left (page coordinates), visible only inside the cards' rounded corners
   const glazeX = interpolate(frame, [74, 87], [-500, 2300], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.35, 1),
   });
@@ -151,11 +151,11 @@ export const ListStackPress: React.FC = () => {
           const dy = flyY(i, frame) + (settled ? stackPress(i) : 0);
           const rot = TILTS[i] * (1 - t);
           const scale = 1.06 - 0.06 * t;
-          // 离地高度：飞行段按剩余行程映射 0–56px，落定 3px（被压时更贴地）
+          // Height off the ground: during flight maps the remaining travel to 0-56px, 3px once settled (closer to the ground when pressed)
           const elev = settled ? 3 - stackPress(i) * 0.3 : 3 + 53 * Math.min(1, Math.max(0, 1 - t));
           const vy = settled ? 0 : velocity((f) => flyY(i, f), frame);
 
-          // 高亮条：落地后滞后 3f 长出；最后一张离切点只剩 12f，节拍压缩到 5f 长 + 4f 淡
+          // Highlight bar: grows 3f after landing; the last card has only 12f left before the cut point, so the beat is compressed to a 5f growth + 4f fade
           const lastCard = i === CUES.length - 1;
           const hlStart = cue + DUR + (lastCard ? 2 : 3);
           const hlLen = lastCard ? 5 : 7;
@@ -178,7 +178,7 @@ export const ListStackPress: React.FC = () => {
               <div style={{ position: 'absolute', inset: 0, borderRadius: 12, overflow: 'hidden' }}>
                 <Img src={staticFile(`textures/live/${FILES[i]}`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
                 {hlGrow > 0 && hlFade > 0 ? (
-                  // 荧光笔：multiply 叠在字下，字保持原深度
+                  // Highlighter: multiply laid under the text, the text keeps its original depth
                   <div
                     style={{
                       position: 'absolute', left: HL_LEFT, top: HL_TOP, height: HL_H,
@@ -188,7 +188,7 @@ export const ListStackPress: React.FC = () => {
                     }}
                   />
                 ) : null}
-                {/* glaze：一道斜向柔光，按页面坐标连续扫过整摞，被每张卡圆角裁切 */}
+                {/* glaze: a diagonal soft light sweeping continuously over the whole stack by page coordinates, clipped by each card's rounded corners */}
                 {glazeVis > 0 && (
                   <div
                     style={{
@@ -200,7 +200,7 @@ export const ListStackPress: React.FC = () => {
                   />
                 )}
               </div>
-              {/* 顶部 1px 受光沿 + 发丝线（截图卡自带浅描边，这里只补受光） */}
+              {/* Top 1px lit edge + hairline (the screenshot card has its own light border, only the lit edge is added here) */}
               <div style={{ position: 'absolute', inset: 0, borderRadius: 12, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9)', pointerEvents: 'none' }} />
             </div>
           );
@@ -214,7 +214,7 @@ export const ListStackPress: React.FC = () => {
         })}
       </PageCam2D>
 
-      {/* screen-space counter, top-right — lands one digit per card */}
+      {/* screen-space counter, top-right : lands one digit per card */}
       <div
         style={{
           position: 'absolute', top: 70, right: 96, textAlign: 'right',

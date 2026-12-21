@@ -1,66 +1,67 @@
 ---
 name: pill-chip-slot-cycle-handled
-一句话: 白底句式 "Your `chip` Handled" 里深色胶囊内词竖向滚轮轮换，胶囊宽度按预量文本宽插值平滑伸缩、两侧文字被自然挤开收拢，胶囊上下露出 13% 透明度的灰色幽灵项
-适用: "我们替你搞定 ___" 这类句式卖点；SaaS 功能列举的一句话收口；浅底品牌片主视觉一拍
-时长: 约 5.0s（150f@30fps：静置 → 3 次切换（0.25/0.47/0.69）→ 尾部静置）
-能量: 中（三拍稳定节拍，宽度伸缩是唯一的连续运动）
+summary: In the white-background sentence "Your `chip` Handled" the word inside a dark capsule rotates like a vertical roller, the capsule width stretches and shrinks smoothly by interpolating pre-measured text widths, the text on both sides is naturally pushed apart and closes in, and gray ghost items at 13% opacity show above and below the capsule
+use_when: Sentence-pattern selling points like "we handle ___ for you"; a one-sentence close for a SaaS feature list; the hero beat of a light-base brand video
+duration: about 5.0s (150f@30fps: rest -> 3 switches (0.25/0.47/0.69) -> tail rest)
+energy: medium (three steady beats, and the width stretching is the only continuous motion)
 ---
 
-## 意图
-词槽轮换有两派：让句子躲开变化（宽度固定的滚轮），或者让句子**接受**
-变化（胶囊撑宽、两侧文字被挤开）。这卡是后者，代价是必须把宽度算准，
-回报是句子读起来活的——"Your" 和 "Handled" 被推着走，观众感到胶囊里
-的词有分量。上下露出的灰色幽灵项是第二个记号：它明示"这是个可以滚的
-列表"，让观众预期还有下一个词。
+## Intent
+There are two schools of word-slot cycling: make the sentence avoid the change (a fixed-width roller), or make the sentence **accept**
+the change (the capsule widens and the text on both sides is pushed apart). This card is the latter. The cost is that the width must be calculated precisely,
+and the reward is that the sentence reads as alive: "Your" and "Handled" are pushed along and the viewer feels the word in the capsule
+has weight. The gray ghost items above and below are the second marker: they signal "this is a list that can roll",
+making the viewer expect another word to follow.
 
-## 动效核心
-- 宽度预量：setup 期用隐藏 `<span>` 逐词量 `offsetWidth`，各加 74px 内边距
-  存成 `widths[]`（带 `o.w.length·13` 兜底，防 setup 时未挂载量不到）
-- 位置量 `pos` 由 3 段窗累加：切换点 `[0.25, 0.47, 0.69]`，每窗 0.12
-  （≈18f），缓动 `E.inOutCubic`——**两头都缓**，对应"滚轮起步与停稳"
-- 内列 `colIn` 竖移 `-pos·48`px（行高 48 = 胶囊高）；胶囊宽度取
-  `lerp(frac, widths[ci], widths[ci+1])`，**帧内插值**所以伸缩是连续的，
-  两侧 `flex:none` 的文字被 flex 布局自然挤开
-- 幽灵项在胶囊外（chipWrap 内）上 -38px / 下 58px，取 `near = round(pos)`
-  的前后邻居文本，随滚动微移 `(pos-near)·48·0.5`（**半速视差**，比胶囊内
-  的词慢一半，才像"外圈"）
-- 幽灵项透明度 `0.13 · (0.4 + settle·0.6)`，`settle = 1 - min(1, |pos-near|·3)`
-  ——滚动中途更淡、落定时最清楚
-- 每行内是 emoji + 词的两段结构（emoji 18px、词 700 22px 白字），
-  胶囊 `#1a1c24` 底 + `0 8px 24px rgba(20,22,40,.22)` 投影 + `overflow:hidden`
+## Motion core
+- Width pre-measurement: during setup a hidden `<span>` measures `offsetWidth` word by word, each adding 74px of padding
+  and stored as `widths[]` (with a `o.w.length*13` fallback in case measurement fails because it is not mounted during setup)
+- The position value `pos` accumulates over 3 windows: switch points `[0.25, 0.47, 0.69]`, each window 0.12
+  (about 18f), easing `E.inOutCubic`: **slow at both ends**, matching "the roller starting and settling"
+- The inner column `colIn` moves vertically `-pos*48`px (row height 48 = capsule height); the capsule width takes
+  `lerp(frac, widths[ci], widths[ci+1])`, **interpolated within the frame** so the stretch is continuous,
+  and the `flex:none` text on both sides is naturally pushed apart by the flex layout
+- Ghost items are outside the capsule (inside chipWrap) at -38px above / 58px below, taking the neighbor texts before and after `near = round(pos)`,
+  moving slightly with the scroll `(pos-near)*48*0.5` (**half-speed parallax**, half as slow as the word inside the capsule,
+  which is what feels like an "outer ring")
+- Ghost item opacity `0.13 * (0.4 + settle*0.6)`, `settle = 1 - min(1, |pos-near|*3)`:
+  fainter mid-scroll and clearest when settled
+- Each row has a two-part structure of emoji + word (emoji 18px, word 700 22px white text),
+  capsule `#1a1c24` base + `0 8px 24px rgba(20,22,40,.22)` drop shadow + `overflow:hidden`
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 词表 | 4 词 + emoji（Shots/Camera/Sound/Renders——video-shotcraft 包办的镜头/运镜/音效/渲染），3 次切换 | 词长差决定挤开幅度的观感：demo 最短 5 字母最长 7 字母；差 >2 倍胶囊跳变太猛，句子重心左右甩 |
-| 切换点 | `[0.25, 0.47, 0.69]`，窗 0.12（≈18f） | 段间约 0.10（≈15f）静置读词；起手 0.25 前的静置让观众先认出句式 |
-| 缓动 | `E.inOutCubic` | 两头缓才像滚轮起停；outCubic（只后缓）读作被甩上来，胶囊宽度也会跟着突变 |
-| 胶囊 | 高 48px、圆角 99、`#1a1c24`、宽 = 文本宽 + 74 | +74 是左右内边距 + emoji 位；<50 词贴边，>100 胶囊胖成按钮 |
-| 幽灵项 | 上 -38 / 下 58px，基础透明度 0.13 | 0.13 是"看得见但不抢"的甜点；>0.25 读作三行并列文字，不是幽灵；删了列表暗示就没了 |
-| 幽灵视差 | `(pos-near)·48·0.5`（半速） | 半速是"外圈更远"的立体感来源；同速则三行像一整块滑动，幽灵失去意义 |
-| 句子字号 | 两侧 30px/800、胶囊内 22px/700 | 胶囊内比句子小是正确层级（徽章依附句子）；等大或更大就读作两个标题打架 |
-| 配色 | 底 `#fbfbfd`、句子 `#15171d`、胶囊白字 | 浅底 + 单一深色块是本卡的身份证；深底版会让胶囊消失，需整套重配 |
+| Word list | 4 words + emoji (Shots/Camera/Sound/Renders: the shots / camera moves / sound effects / rendering that vmotion takes care of), 3 switches | The word length difference sets how the push-apart feels: in the demo the shortest is 5 letters and the longest 7; a difference >2x makes the capsule jump too hard and the sentence's center of mass swings side to side |
+| Switch points | `[0.25, 0.47, 0.69]`, window 0.12 (~18f) | About 0.10 (~15f) of rest between segments to read the word; the rest before the first 0.25 lets the viewer recognize the sentence pattern first |
+| Easing | `E.inOutCubic` | Slow at both ends is what feels like a roller starting and stopping; outCubic (slow only at the back) reads as being thrown up and the capsule width also changes abruptly |
+| Capsule | Height 48px, radius 99, `#1a1c24`, width = text width + 74 | +74 is left and right padding + the emoji slot; <50 and the word touches the edge, >100 and the capsule gets fat like a button |
+| Ghost items | -38 above / 58px below, base opacity 0.13 | 0.13 is the sweet spot for "visible but not stealing attention"; >0.25 reads as three lines of text side by side rather than ghosts; delete them and the hint of a list is gone |
+| Ghost parallax | `(pos-near)*48*0.5` (half speed) | Half speed is the source of the "outer ring is farther" depth; at the same speed the three rows slide like one block and the ghosts lose their meaning |
+| Sentence font size | 30px/800 on both sides, 22px/700 inside the capsule | A capsule smaller than the sentence is the correct hierarchy (the badge depends on the sentence); equal or larger reads as two titles fighting |
+| Colors | Base `#fbfbfd`, sentence `#15171d`, capsule white text | A light base + a single dark block is this card's identity card; a dark-base version makes the capsule disappear and needs a whole retuning |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- **宽度靠 setup 期 `offsetWidth` 实测**：字体没加载完时量到的是回退字体
-  的宽度，胶囊会偏窄或偏宽——移植时须确保 webfont 就绪后再量，或改用
-  离屏 canvas `measureText`；`length·13` 那条兜底只保证不崩，不保证准
-- 词长差要控制在 2 倍内：宽度自适应是本卡的卖点也是风险，
-  5→8 字母（如 `Sales`→`Workflow`）这一跳已经是可接受上限，再大句子两侧甩得晃眼
-- 两侧文字必须 `flex:none`：不然 flex 会去压缩它们而不是移动它们，
-  "挤开"变成"字被压扁"
-- 幽灵项文本取 `round(pos)` 的邻居，所以在切换的正中间（pos=x.5）会
-  **跳一次文本**——被 `settle` 压到最淡时发生，肉眼基本不可察；但若把
-  透明度调高到 0.25+，这一跳就会露出来
-- emoji 在不同平台字形宽度不一（尤其 `⚙️` 带变体选择符），会让实测宽度
-  漂移几像素；实战建议换成项目自己的单色图标，别依赖系统 emoji
-- 与 vertical-word-roll-blur-cycle 分工：那卡宽度固定、裸词、带滚筒 blur
-  （词是句子成分），本卡宽度自适应、深色胶囊、带幽灵项（词是徽章）——
-  同片只留一个；声音上三次落定是三个节奏点，配轻质开关/胶囊贴合音，
-  连发交替双样本，配法纪律见 sound-design.md
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- **Widths depend on the setup-time `offsetWidth` measurement**: if fonts have not finished loading, what is measured is the fallback font's
+  width and the capsule comes out too narrow or too wide. When porting, make sure the webfont is ready before measuring, or switch to
+  an offscreen canvas `measureText`; the `length*13` fallback only guarantees not crashing, not accuracy
+- The word length difference must stay within 2x: width adaptation is both this card's selling point and its risk,
+  and the jump from 5 -> 8 letters (such as `Sales` -> `Workflow`) is already the acceptable upper limit; any larger and the sides of the sentence swing glaringly
+- The text on both sides must be `flex:none`: otherwise flex compresses them instead of moving them,
+  and "pushing apart" becomes "the text squashed flat"
+- The ghost item text takes the neighbors of `round(pos)`, so exactly at the midpoint of a switch (pos=x.5) the text
+  **jumps once**: it happens when `settle` has pressed it to its faintest and is basically imperceptible to the naked eye; but if
+  the opacity is raised to 0.25+ that jump shows
+- Emoji glyph widths differ across platforms (especially `⚙️` with a variation selector), which makes the measured width
+  drift by a few pixels; in production it is recommended to swap in the project's own monochrome icons and not depend on system emoji
+- Division of labor with vertical-word-roll-blur-cycle: that card has fixed width, bare words, and roller blur
+  (the word is a sentence component), while this card has adaptive width, a dark capsule and ghost items (the word is a badge):
+  keep only one in a video; for sound, the three settlings are three rhythm points, so pair a light switch / capsule-snap sound,
+  alternating two samples for rapid fire; for the pairing discipline see sound-design.md
 
-## 参考实现
+## Reference implementation
 demos/typography/pill-chip-slot-cycle-handled/
-（PillChipSlotCycleHandled.tsx）
+(PillChipSlotCycleHandled.tsx)

@@ -1,41 +1,41 @@
 ---
 name: basic-3d-scene
-一句话: impress.js 式空间演示：卡片以不同位置/旋转/缩放散布 3D 空间，相机取各步姿态之逆依次飞行对齐，末步拉到 OVERVIEW 总览
-适用: 概念/路线图/三步法的空间化讲述；替代平面 slides 的"每一步都换个空间视角"
-时长: 约 7.5s（225f@30fps；四站，三段飞行 28/32/32f，每站停留 ≥30f）
-能量: 中（每次转场有空间惊喜，停留段安静读卡）
+summary: impress.js-style spatial presentation: cards are scattered through 3D space with different positions, rotations and scales; the camera takes the inverse of each step's pose and flies to align with it in turn, and the last step pulls out to an OVERVIEW
+Use for: spatial storytelling of concepts, roadmaps and three-step methods; replaces flat slides with "every step changes the spatial viewpoint"
+duration: about 7.5s (225f@30fps; four stops, three flights of 28/32/32f, each stop holds at least 30f)
+energy: medium (each transition has a spatial surprise, hold segments are quiet for reading cards)
 ---
 
-## 意图
-把"翻页"变成"在想法的空间里旅行"：每张卡不仅有位置还有姿态（第二站世界左转 38°、第三站整个画框侧躺 90°），相机对齐它时观众的世界也跟着转——空间变化本身成为"进入新章节"的仪式感。
+## Intent
+Turn "flipping pages" into "traveling through the space of ideas": each card has not only a position but a pose (at the second stop the world turns left 38 degrees, at the third the whole frame lies on its side at 90 degrees). When the camera aligns with a card, the viewer's world turns with it, so the spatial change itself becomes the ritual of "entering a new chapter".
 
-## 动效核心
-- 核心配方一行：**camera = stepTransform.inverse()**。每站只写卡片自己的 pose（x/y/z/rx/ry/rz/s），相机变换按 `scale(1/s) rotateZ(-rz) rotateY(-ry) rotateX(-rx) translate3d(-x,-y,-z)` 取逆，顺序严格相反
-- demo 用 graphite 暗场（近单色 + 香槟金点缀），video-shotcraft 的三章节卡 Frame / Craft / Ship（品牌短句拆成三章，卡头右侧挂标志 + 字标）：卡片 1240×700 **原生 1:1 排版**（对位时就是屏幕像素，不经设计坐标放大，字不糊），156px 标题 + 44px 说明 + 被卡边裁切的 560px 细体章节数字
-- 四站姿态各有戏剧点：STEP01 原点正视 → STEP02 (1690,−260,−650) + ry−38° → STEP03 (2590,830,−850) + rz90°（画框侧躺，相机跟着转正它）→ OVERVIEW s=2.7（相机 1/2.7 拉远），总览站位置按"三卡落在右上、左下留给落版"反解
-- 飞行链式插值：三段飞行 36–64 / 96–128 / 158–190（帧），不对称 in-out bezier(0.62,0,0.16,1)；站间飞行途中相机额外拉远 30%（hop，sin 包络）让观众看见空间里的其他卡；飞行段做时间采样运动模糊（快门 0.5f，子帧 1–8 按相机位移自适应）
-- 停留段不死：落位后相机极缓推近 1.5%（下一段起飞时同曲线还原），卡底金色进度线走满当前段；标题在落位前 8f 逐字从线下升起，每张卡只揭示一次
-- 空间参照：70 颗真 3D 浮尘挂在世界坐标里（各有 z），视差全部来自相机；enter/exit 聚焦按"站距"`d = |af − i|` 给 `opacity 0.22–1 + blur 0–7px`，总览段全员回到 0.85
-- OVERVIEW 落版挂在总览站姿态上（放大 2.7 倍排版，相机 1/2.7 看回来 = 屏幕 1:1）：眉题是 video-shotcraft 标志 + 字标，"Craft the shot." 150px 衬线逐词升起，尾段 hold 推近 1.5%
+## Motion core
+- Core recipe in one line: **camera = stepTransform.inverse()**. Each stop only specifies the card's own pose (x/y/z/rx/ry/rz/s); the camera transform is the inverse, `scale(1/s) rotateZ(-rz) rotateY(-ry) rotateX(-rx) translate3d(-x,-y,-z)`, with the order strictly reversed
+- The demo uses a graphite dark field (near monochrome with champagne gold accents) and vmotion's three chapter cards Frame / Craft / Ship (the brand line is split into three chapters, with a mark + wordmark hung at the right of each card header): cards are 1240×700 in **native 1:1 layout** (at alignment they are screen pixels, never scaled up from design coordinates, so text stays sharp), with a 156px title + 44px caption + a 560px thin chapter numeral cropped by the card edge
+- Each of the four stops has its own dramatic beat: STEP01 origin, head-on -> STEP02 (1690,-260,-650) + ry -38 degrees -> STEP03 (2590,830,-850) + rz 90 degrees (the frame lies on its side, the camera turns to set it upright) -> OVERVIEW s=2.7 (camera pulls back at 1/2.7); the overview stop's position is solved backwards from "three cards land top right, bottom left is left open for the end card"
+- Chained flight interpolation: three flights at frames 36-64 / 96-128 / 158-190, asymmetric in-out bezier(0.62,0,0.16,1); mid-flight the camera pulls back an extra 30% (hop, sin envelope) so the viewer sees the other cards in the space; flight segments use time-sampled motion blur (shutter 0.5f, sub-frames 1-8 adapted to camera displacement)
+- Holds are not dead: after landing the camera creeps in 1.5% very slowly (restored on the same curve when the next flight departs), and the gold progress line at the card bottom fills for the current segment; the title rises letter by letter from under the line over the 8f before landing, each card revealing only once
+- Spatial references: 70 real 3D dust motes hang in world coordinates (each with its own z), and all parallax comes from the camera; enter/exit focus uses the "stop distance" `d = |af − i|` to give `opacity 0.22-1 + blur 0-7px`, and during the overview everyone returns to 0.85
+- The OVERVIEW end card hangs on the overview stop's pose (laid out at 2.7x, camera looking back at 1/2.7 = screen 1:1): the eyebrow is the vmotion mark + wordmark, "Craft the shot." rises word by word in 150px serif, and the tail hold pushes in 1.5%
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 站点姿态 | 每站至少一个新变换维度 | 只挪 x/y 是平移幻灯片；rz 站（画框旋转）是记忆点，一支片用一次 |
-| 飞行时长 | 28–32f | 有旋转的段别短于 28f，观众需要时间理解"世界在转" |
-| 停留时长 | ≥30f | 读卡位；卡内文字多时优先加停留而不是减飞行 |
-| hop 拉远 | 30% | 0 = 贴着卡面平移，看不到空间；>50% 每段都像总览 |
-| OVERVIEW 缩放 | s=2.7 | 值越大总览越"高空"；先定总览海报构图，再反解各站世界坐标 |
-| 聚焦衰减 | opacity 0.22 底 + blur 7px 峰 | 底值别低于 0.2——离焦卡要"在场"，纯黑会丢空间感 |
-| perspective | 2600px | 与最大 |z|（850）比值约 3:1；更深的 z 需同步加大 persp 防畸变 |
+| Stop poses | each stop adds at least one new transform dimension | Only moving x/y is just panning slides; an rz stop (frame rotation) is the memorable one, use it once per video |
+| Flight duration | 28-32f | Segments with rotation should not be shorter than 28f; viewers need time to understand "the world is turning" |
+| Hold duration | >=30f | Time to read the card; when a card has a lot of text, add hold before shortening flight |
+| Hop pull-back | 30% | 0 = glides along the card face and the space is invisible; >50% makes every segment look like an overview |
+| OVERVIEW scale | s=2.7 | The larger the value, the more "high altitude" the overview; fix the overview poster composition first, then solve each stop's world coordinates backwards |
+| Focus falloff | opacity floor 0.22 + blur peak 7px | Do not drop the floor below 0.2: out-of-focus cards must still be "present", pure black loses the sense of space |
+| perspective | 2600px | About 3:1 against the max \|z\| (850); deeper z needs a larger persp to prevent distortion |
 
-## 已知坑
-- 逆变换的旋转顺序（Z→Y→X 反着正变换的 X→Y→Z）不能乱——乱序在单轴旋转时看不出来，多轴复合站会歪
-- 卡片 pose 写在卡自身 transform 和相机公式两处消费，加站只改 POSES 表，两处 transform 字符串别动
-- rz90° 站的卡内文字会跟着躺倒，相机转正后才可读——这是设计（转正瞬间"啊看懂了"），但该站文案要短
-- 落版挂在世界里时，最后一段飞行中它是斜的：显影要晚（飞行过半再淡入），逐字揭示等落位前 6f 再开始
-- OVERVIEW 后无返程，作段落收尾用；要循环回 STEP01 就在末尾加一段 fly back（cam 再 lerp 回 POSES[0]）
+## Known pitfalls
+- The rotation order of the inverse transform (Z->Y->X, the reverse of the forward X->Y->Z) must not be shuffled: a wrong order is invisible with single-axis rotation but skews stops with compound multi-axis rotation
+- The card pose is consumed in two places, the card's own transform and the camera formula; to add a stop, only edit the POSES table and leave both transform strings alone
+- Card text at the rz 90 degree stop lies on its side and is only readable once the camera has turned it upright. This is by design (the moment of "ah, I get it" when it turns upright), but that stop's copy must be short
+- When the end card hangs in the world it is slanted during the last flight: fade it in late (after the flight is half done), and start the letter-by-letter reveal only 6f before landing
+- There is no return trip after OVERVIEW, so use it to close a section; to loop back to STEP01, add a fly-back segment at the end (lerp the camera back to POSES[0])
 
-## 参考实现
+## Reference implementation
 demos/camera/basic-3d-scene/
-（Basic3DScene.tsx）
+(Basic3DScene.tsx)

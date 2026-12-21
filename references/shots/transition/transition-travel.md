@@ -1,43 +1,52 @@
 ---
 name: transition-travel
-一句话: 穿越式转场——字腔穿越：巨型章节标题的字形就是一扇窗，镜头钻进字形笔画完成换景
-适用: 前后两镜存在"元素/容器"级空间关系的接缝（技法卡，与 shot-transitions 三式互补选用）
-时长: n/a（技法卡；demo 150f，主推动作段 52f，前后 hold 另计，帧数从相邻镜头预算里划）
-能量: n/a（技法卡，不占能量位）
-标签: camera
+summary: Travel-through transition: letterform cavity travel-through. The glyphs of a giant chapter title are themselves a window, and the camera dives into the glyph strokes to change scene
+use_when: Seams where the shots before and after have an "element / container" level spatial relationship (technique card, chosen as a complement to the three shot-transitions styles)
+duration: n/a (technique card; demo 150f, main push action segment 52f, holds before and after counted separately, frames carved from the adjacent shots' budgets)
+energy: n/a (technique card, takes no energy slot)
+tags: camera
 ---
 
-## 意图
-shot-transitions 三式是"交棒"型——前镜收尾、后镜入场，接缝靠白闪/糊帧/
-窗口盖住换页瞬间。本卡是"穿越"型——后景在前景画面里
-以真实元素存在（字形洞），镜头一条连续空间运动钻进去，
-观众从头到尾跟着同一个物体，没有交棒瞬间。选型口径：后景能在前景里"预先
-在场"→穿越；两景只是先后关系、无空间嵌套→交棒。字腔穿越的语义是
-"标题即是门"（章节字卡与转场二合一）。
+## Intent
+The three shot-transitions styles are the "handoff" type: the previous shot ends and the
+next shot enters, and the seam relies on white flash / blurred frames / a window to cover
+the instant of the page change. This card is the "travel-through" type: the background
+exists in the foreground picture as a real element (a hole in the letterform), the camera
+dives in with one continuous spatial motion, and the viewer follows the same object from
+start to finish with no handoff instant. Selection criterion: if the background can be
+"already present" inside the foreground, use travel-through; if the two scenes are only in
+sequence with no spatial nesting, use handoff. The semantics of the letterform cavity
+travel-through is "the title is the door" (a chapter title card and a transition in one).
 
-## 选型表
+## Selection table
 
-| 式 | 做法 | 适用接缝 |
+| Style | Approach | Seam it suits |
 |----|------|----------|
-| A 字腔穿越 letterform-zoom | 巨型标题字形（SVG mask 挖洞）透出新页，指数推进穿洞，洞撑满瞬间接管、残余笔画甩出画外 | 章节标题→正文；替代 paper-title-card 章节字卡的高能量款 |
+| A letterform-zoom | The giant title's glyphs (SVG mask cutout) reveal the new page, an exponential push goes through the hole, the moment the hole fills the frame it takes over, and the remaining strokes are thrown out of frame | Chapter title -> body; the high-energy version replacing the paper-title-card chapter card |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 穿腔主推 | 盖板 SVG mask（白底+黑字 900 字重）挖洞，transform-origin 对准字形笔画（洞）中心——锚在字腔里推到底撑满的是盖板不是洞（demo：「EDITS」560px 的 I 竖笔中心 973,515，竖笔 107px×30 > 画宽；选词时让 I 竖笔落在画面中线附近，洞才从正中撑开）；scale=30^u，u 52f bezier(0.6,0,0.85,0.5) 慢起陡收，推前 26–34f 后吸 2% 预备 | ZOOM_MAX 按"洞撑满画面"配，笔画越细倍数越大；慢起段留给观众看清"洞里有东西" |
-| A 洞里有东西 | 盖板暗、洞里亮：暖黑盖板 vs 熔金渐变 video-shotcraft 发布页，洞里的卡片也做成亮面（奶白磨砂）；字缘一圈模糊橙色描边只画在盖板区域（光从洞里漏出来）+ 1.5px 暖白切口边 | 洞里有深色块时那几个字母读作"实心字"，穿洞的悬念就没了 |
-| A 洞里只给光不给字 | 字卡 hold 期页面的文字/卡片层完全隐去，洞里只透出暖色渐变 + 柔光形（卡片位一团奶白光、标题位一抹暗赤）；主推中段 64–90f 内容层由 18px 失焦淡入合焦（EASE.out），接管时已清晰 | 洞里能读到页面标题时，两层可读文字互相抢，标题字读作"杂乱"而不是一个干净的镂空 |
-| A 撤场与拖影 | scale∈[14,26] 盖板 opacity 1→0；u>0.35 起期望模糊 0→20px（除以 scale 写进 blur）+ 四层更早 0.8–3.2 帧的半透明盖板残影叠成径向变焦拖尾；接管瞬间页面 brightness +12% 一闪回落 | blur 不除 scale 会被放大成糊墙；只用两层残影会读成硬边半透明色块，四层才连成拖尾 |
-| A 后景视差 | 页面只推 1→1.08（主推期 0.7·u，接管后 quint-out 补完，交接处速度连续）+ 0–100f 向左漂 28px；接管后渲染卡上的镜头计数 0→12、时长条错峰填满、DONE 标签弹出 | 后景不动则洞里是张死图；后景推太多会和盖板同速，纵深消失 |
+| A cavity main push | A cover plate SVG mask (white base + black text at weight 900) cuts the hole, with transform-origin aimed at the center of the glyph stroke (the hole). If the anchor is in the letter cavity, what fills the frame at the end of the push is the cover plate, not the hole (demo: the center of the I vertical stroke in "EDITS" at 560px is 973,515, with the stroke 107px x 30 > frame width; when choosing the word, put the I stroke near the frame's vertical center line so the hole spreads from dead center); scale=30^u, u 52f bezier(0.6,0,0.85,0.5) slow start steep finish, with a 2% pull-back anticipation 26-34f before the push | Set ZOOM_MAX by "the hole fills the frame": the thinner the stroke, the larger the multiplier; the slow-start segment is for the viewer to see clearly that "there is something in the hole" |
+| A something in the hole | Cover plate dark, hole bright: a warm black cover plate vs a molten-gold gradient vmotion release page, and the cards in the hole are also made light-faced (cream frosted); a ring of blurred orange stroke around the letter edge is drawn only over the cover plate area (light leaking out of the hole) + a 1.5px warm white cut edge | If dark blocks are in the hole, those letters read as "solid letters" and the suspense of passing through the hole is gone |
+| A the hole gives light, not text | During the title card hold, the page's text / card layers are fully hidden, and the hole shows only a warm gradient + soft light shapes (a cream light blob at the card position, a dab of dark red at the title position); during mid push 64-90f the content layer fades in from an 18px defocus into focus (EASE.out), already clear when it takes over | When the page title can be read in the hole, the two layers of readable text fight each other, and the title letters read as "clutter" rather than a clean cutout |
+| A exit and trails | For scale in [14,26] the cover plate opacity goes 1 -> 0; from u>0.35 the expected blur goes 0 -> 20px (divided by scale when written into blur) + four layers of semi-transparent cover plate afterimages from 0.8-3.2 frames earlier stack into a radial zoom trail; at the instant of takeover the page flashes brightness +12% and falls back | If blur is not divided by scale it gets enlarged into a wall of blur; with only two afterimage layers it reads as hard-edged semi-transparent color blocks, and four layers are needed to connect into a trail |
+| A background parallax | The page only pushes 1 -> 1.08 (0.7*u during the main push, completed with quint-out after the takeover, with continuous speed at the handoff) + drifts left 28px over 0-100f; after the takeover the shot counter on the render card goes 0 -> 12, the duration bars fill staggered, and a DONE label pops out | If the background does not move, the hole holds a dead picture; if the background pushes too much it moves at the same speed as the cover plate and depth disappears |
 
-## 已知坑
-- 推进锚点要按渲染帧实测（demo 的竖笔坐标是从静帧量出来的），换字体/换词/渲染器字距
-  不同都会漂——渲后看推进方向，洞不居中就微调 origin，别信字宽 em 值手推的数；
-  锚点笔画离画面中线太远（如「FILM」的 I 在 x≈726）时，洞偏在一侧撑开、另一侧盖板久久不退，换词让竖笔居中
-- 后景页面推到 1.08 时四周会被裁掉 4%：版面安全边距要按"推完后"留（demo 左右 200/230、顶 122）
-- 字腔穿越与交棒三式同一接缝不叠加，一缝一式；穿越式已自带高能量，
-  再包白闪/震屏读作穿帮（规矩同 shot-transitions）
+## Known pitfalls
+- The push anchor must be measured from the rendered frame (the demo's stroke coordinates
+  were measured from a still frame); changing the font / the word / the renderer's letter
+  spacing makes it drift. After rendering, check the push direction and if the hole is not
+  centered fine-tune the origin; do not trust numbers worked out by hand from the em width;
+  when the anchor stroke is too far from the frame's center line (e.g. the I of "FILM" at
+  x~726), the hole spreads on one side while the cover plate on the other side takes a long
+  time to retreat, so change the word to center the stroke
+- When the background page is pushed to 1.08, 4% around the edges gets cropped: the safe
+  margins of the layout must be left for "after the push" (demo left and right 200/230, top 122)
+- Letterform travel-through is not stacked with the three handoff styles on the same seam,
+  one style per seam; the travel-through style already brings high energy, and wrapping it
+  in a white flash / screen shake reads as a glitch (same rule as shot-transitions)
 
-## 参考实现
+## Reference implementation
 demos/transition/transition-travel/
-（LetterformZoom.tsx）
+(LetterformZoom.tsx)

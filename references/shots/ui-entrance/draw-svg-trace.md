@@ -1,55 +1,40 @@
 ---
 name: draw-svg-trace
-一句话: 描边生长圈注——一条带笔头的墨线沿元素轮廓跑一圈把它"画"出来，闭合瞬间闪黑交棒、内容淡入；同套路可给标题画下划线
-适用: 单个卡片/图表/标题的被点名入场；元素级手法（整页级蓝图描线归 wall-reveal-moves B 式）
-时长: 132f（预告 10f + 描边 40f + 闪黑交棒 16f + 下划线 18f + hold 40f，约 4.4s）
-能量: 中
-标签: typography
+summary: Stroke-growth outlining. An ink line with a pen tip runs once around an element's outline to "draw" it, flashes black at the closing moment as a handoff, and the content fades in. The same routine can draw an underline under a title.
+use_when: A single card / chart / title being called out as it enters; an element-level technique (page-level blueprint line drawing belongs to wall-reveal-moves variant B)
+duration: 132f (teaser 10f + stroke 40f + black-flash handoff 16f + underline 18f + hold 40f, about 4.4s)
+energy: medium
+tags: typography
 ---
 
-## 意图
-"画出来"是纸墨审美里最顺手的入场隐喻：元素不是飞进来也不是淡进来，
-而是被一支看不见的笔当场描出来。库内 wall-reveal-moves B 式已有整页
-蓝图版（全屏线框逐段画+区域点亮），本卡是它的**元素级特写版**——
-一条线、一个主体、一次闭合，笔头可见、方向可读，适合"接下来讲它"
-的点名时刻。第二用法是标题下划线生长：同一套路 18f 短版，给重点词
-一笔手绘强调，与马克笔审美 token 天然同族。
+## Intent
+"Drawn out" is the handiest entrance metaphor in the paper-and-ink aesthetic: the element neither flies in nor fades in, but is traced on the spot by an invisible pen. The library's wall-reveal-moves variant B already has a full-page blueprint version (full-screen wireframe drawn segment by segment plus region lighting), and this card is its **element-level close-up version**: one line, one subject, one closure, with a visible pen tip and a readable direction, suited to the moment of "next we talk about this" naming. The second use is title underline growth: the same routine in an 18f short version gives a key word a hand-drawn stroke of emphasis, naturally in the same family as the marker aesthetic token.
 
-## 动效核心
-- **免测周长**：SVG rect/path 设 `pathLength={1}`，strokeDasharray="1"，
-  dashoffset 1→0（40f Easing.inOut(cubic)）——不用 getTotalLength
-- **笔头**：同一路径再叠三段渐细短 dash（0.04/6.4px → 0.024/8px → 0.011/9.6px），dashoffset = 笔头长 − p，
-  天然跑在最前；再加一颗按圆角矩形弧长精确定位的实心笔尖（带落影）；
-  没有笔头就只是"边框在变长"，有笔头才是"有人在画"
-- 预告：开场 0–12f 四角先长出裁切标记（印刷对位线，错峰 2f），底下是一层中心清晰、四周隐去的绘图纸点阵——
-  第 1 帧就有画面，观众先知道"这里要画一个东西"；闭合时裁切标记外弹 22px 并淡出
-- 闭合闪：50–52f 描边冲纯黑 + 6→11px 加粗，52–58f out 回落
-  ——白底上加深加粗，不用发光（判例）
-- 交棒：56–66f 描边层淡出、元素自身发丝边淡入；50f 起卡底上墨、卡片从贴地升起（阴影长出来），
-  内容自上而下 3f 错峰由虚到实 + 上浮，柱图错峰 1.5f 从基线长出——闭合即"画完了"，内容跟着"上色"
-- 第二用法：74–92f 给重点词「100%」画一笔朱红马克笔下划线（略带弧度的手绘路径，笔头跟随），画完常驻
+## Motion core
+- **No perimeter measuring**: set `pathLength={1}` on the SVG rect/path, strokeDasharray="1", dashoffset 1 to 0 (40f Easing.inOut(cubic)). No getTotalLength needed.
+- **Pen tip**: stack three short tapering dashes on the same path (0.04/6.4px, 0.024/8px, 0.011/9.6px), with dashoffset = pen tip length - p, so it naturally runs at the front. Then add a solid nib positioned exactly by the rounded rectangle's arc length (with a drop shadow). Without a pen tip it is just "the border getting longer"; with one it is "someone drawing".
+- Teaser: in 0-12f at the start, crop marks (print registration marks) grow from the four corners (staggered by 2f), over a layer of drafting-paper dot grid that is sharp at the center and fades toward the edges. There is a picture from frame 1, and the viewer first knows "something is about to be drawn here". At closing, the crop marks spring outward 22px and fade.
+- Closing flash: at 50-52f the stroke jumps to pure black and thickens from 6 to 11px, then settles back over 52-58f with an out curve. On a white background it deepens and thickens without glow (precedent).
+- Handoff: over 56-66f the stroke layer fades out and the element's own hairline border fades in. From 50f the card base takes ink and the card lifts off the ground (the shadow grows). Content goes from faint to solid and floats up top to bottom staggered by 3f, and bar charts grow from the baseline staggered by 1.5f. Closing means "drawn", and the content "gets colored" after it.
+- Second use: at 74-92f a vermilion marker underline (a hand-drawn path with a slight curve, the pen tip following) is drawn under the key phrase "100%", and stays after finishing.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 描边速度 | 一整圈 40f（10→50f，inOut cubic 起收有呼吸） | <28f 读不出"在画"，>60f 读作加载中 |
-| 主线 / 笔头 | 主线 6px；笔头三段渐细最粗 9.6px、笔尖 r 7.5 | 笔头≤主线粗细就消失在主线里 |
-| 闭合闪 | 2f 冲黑 + 加粗到 11px，6f 回落 | 没有这一下，"画完"没有句号 |
-| 主体尺寸 | 1120×660、圆角 28（描边 rx 同值） | 主体占画宽 ~58%，描边一圈才有"画了一个大东西"的分量；描边 rx 必须等于卡片圆角 |
-| 下划线版 | 18f out cubic 单向生长，12px 朱红、路径带 ±5px 手绘弧度，画完常驻 | 用在单个重点词；一屏 ≥2 条读作装饰线 |
-| 收尾 | 交棒完成后 hold 40f（92→132f），只留 0.9% 极缓推近 | R1 |
+| Stroke speed | One full loop in 40f (10 to 50f, inOut cubic, so the start and end breathe) | Under 28f it does not read as "being drawn", over 60f it reads as loading |
+| Main line / pen tip | Main line 6px; pen tip three tapering segments, thickest 9.6px, nib r 7.5 | A pen tip no thicker than the main line disappears into it |
+| Closing flash | 2f jump to black + thicken to 11px, 6f settle back | Without this hit, "done drawing" has no period |
+| Subject size | 1120x660, corner radius 28 (stroke rx the same) | A subject about 58% of the frame width gives the stroke loop the weight of "a big thing was drawn"; stroke rx must equal the card's corner radius |
+| Underline version | 18f out cubic one-way growth, 12px vermilion, path with +-5px hand-drawn curve, stays after drawing | Use on a single key word; two or more on one screen read as decorative lines |
+| Ending | Hold 40f after the handoff completes (92 to 132f), with only a very slow 0.9% push-in | R1 |
 
-## 已知坑
-- demo 用手搓的 video-shotcraft 渲染报告卡（paper 纸墨 look，「Cuts on the beat / 100%」+ 逐镜头能量柱 + 标志字标署名）调校——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 wall-reveal-moves B 式（整页蓝图描线）同族互斥：同片二选一，
-  都上读作重复报幕
-- 描边路径必须与元素真实轮廓吻合（圆角 rx 一致）——线画的是 14px
-  圆角、元素是 8px，交棒瞬间错型穿帮
-- 真实素材上内容淡入别抢在闭合前：线还没画完内容先出来，"画"的
-  因果就断了
-- 一次点名画一个主体；同屏多元素排队各画一圈读作加载动画
+## Known pitfalls
+- The demo is tuned on a hand-built vmotion render report card (paper-and-ink look, "Cuts on the beat / 100%" + per-shot energy bars + logo wordmark signature); the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.
+- Same family as wall-reveal-moves variant B (full-page blueprint line drawing) and mutually exclusive: pick one per film; using both reads as announcing the same thing twice.
+- The stroke path must match the element's real outline (same corner rx): if the line draws a 14px corner and the element has 8px, the shape mismatch shows at the moment of handoff.
+- On real material, do not let the content fade in before the closing: if the content appears before the line finishes, the cause and effect of "drawing" breaks.
+- Call out and draw one subject at a time; queuing several elements on one screen to each draw a loop reads as a loading animation.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/draw-svg-trace/
-（DrawSvgTrace.tsx）
+(DrawSvgTrace.tsx)

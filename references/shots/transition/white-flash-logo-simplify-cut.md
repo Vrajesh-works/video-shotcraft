@@ -1,41 +1,41 @@
 ---
 name: white-flash-logo-simplify-cut
-一句话: 液态金属质感的彩色词标静置流光，蓄力后从字心炸出一记白闪过曝，曝光回落时同一位置已是扁平版字标——一次闪白完成质感降维
-适用: 品牌段落收束（华丽演绎→干净定妆）；情绪从炫技切换到正式宣告的转场拍
-时长: 约 4s（120f@30fps；演出 0–34f · 蓄力 34–46f · 冲白 44–54f · 曝光回落 54–76f · 锁定 72–96f · hold 至 120f）
-能量: 中高（一次脉冲式重音，前后都是静场）
+summary: A liquid-metal textured colorful wordmark sits with flowing light, and after charging up a white flash overexposure bursts from the center of the letters; when the exposure falls back, the same position holds a flat version of the wordmark, one flash of white completing a texture downgrade
+use_when: Brand section closing (gorgeous showpiece -> clean finish); a transition beat where the mood switches from showing off to a formal declaration
+duration: about 4s (120f@30fps; performance 0-34f / charge-up 34-46f / white rush 44-54f / exposure falling back 54-76f / lock-in 72-96f / hold until 120f)
+energy: medium-high (one pulse-like accent, still scenes both before and after)
 ---
 
-## 意图
-先给足华丽（虹彩液态金属在字面上流动、一次斜向高光扫过），再用一次白闪把它"净化"成扁平单色字标——观众读到的是"演出结束，这就是它的正式形象"。降维是修辞：从感性质感切到理性识别。两版同字号同位置，读作"同一个字标被净化了"，不是换了张图。
+## Intent
+First give plenty of gorgeousness (iridescent liquid metal flowing across the letters and one diagonal highlight sweeping over), then use one white flash to "purify" it into a flat single-color wordmark. What the viewer reads is "the show is over, this is its formal image". The downgrade is rhetoric: from sensory texture to rational recognition. The two versions share the same font size and position, reading as "the same wordmark was purified", not as a different picture swapped in.
 
-## 动效核心
-- 液态层（demo 词标是 video-shotcraft 字标「video-shotcraft」，字标字体 190px 700 字重、全小写，中心 y=500）：一个 span 叠四层背景并全部 `background-clip:text`——
-  ①虹彩底色 `background-size:300%` 每帧 1.1% 缓流 ②纵向体积（顶亮底暗）③字腰镀铬反光带 ④斜向高光
-  6–34f 扫过一次（Q4：只给主角一次、裁进字形）；字下同色 bloom（blur 38px）+ 地面翻转倒影（0.22、渐隐 mask）；整幅 0–44f 缓推 1→1.035
-- 蓄力 34–46f（EASE.exit 越来越快）：字标 brightness 1→1.7、bloom 加强；一条横向变形眩光从字心拉开（宽软光晕 + 4px 细亮核，核两端渐隐）
-- 冲白 44–50f：径向白团从字心撑满全屏（半径 80→1580px，二次 ease-in，后 3 帧肉眼可见地吞掉字标）；50–54f 纯白 hold（呼吸位），并在 50f 全白时换场
-- 曝光回落 54–76f：白层 1→0（quint-out，先快后慢，像眼睛适应强光）——底下扁平字标早已在位，只做 1.03→1 对焦收束
-- 锁定：琥珀 96px 短线 72–86f 从中间画出、字标上方镜刻标志 74–96f 描出（取景框先揭开、琥珀斜切后划入）、品牌短句「Frame motion. Craft the shot.」逐词升起（78f 起）；96–120f 极缓前推 1→1.01
+## Motion core
+- Liquid layer (the demo wordmark is the vmotion wordmark "vmotion", wordmark font 190px weight 700, all lowercase, center y=500): one span stacks four background layers, all with `background-clip:text`:
+  (1) iridescent base color `background-size:300%` flowing slowly at 1.1% per frame (2) vertical volume (bright top, dark bottom) (3) chrome reflection band at the waist of the letters (4) diagonal highlight
+  sweeping through once over 6-34f (Q4: given to the protagonist only once, clipped into the glyphs); a same-color bloom under the letters (blur 38px) + a flipped ground reflection (0.22, fading mask); the whole frame pushes slowly 1 -> 1.035 over 0-44f
+- Charge-up 34-46f (EASE.exit, getting faster and faster): wordmark brightness 1 -> 1.7, bloom intensified; one horizontally stretched glare opens from the letter center (a wide soft halo + a 4px thin bright core, core ends fading out)
+- White rush 44-50f: a radial white mass spreads from the letter center to fill the whole screen (radius 80 -> 1580px, quadratic ease-in, over the last 3 frames visibly swallowing the wordmark); 50-54f pure white hold (breathing spot), and the scene is swapped at 50f at full white
+- Exposure falling back 54-76f: white layer 1 -> 0 (quint-out, fast then slow, like eyes adapting to strong light). The flat wordmark underneath is already in place, and only does a 1.03 -> 1 focus settle
+- Lock-in: an amber 96px short line draws from the middle over 72-86f, the shot-tick logo above the wordmark draws on over 74-96f (the viewfinder frame first unveils, the amber slash cuts in afterward), the brand phrase "Frame motion. Craft the shot." rises word by word (from 78f); 96-120f a very slow push forward 1 -> 1.01
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 冲白窗口 | 44–50f 径向撑满（t² ease-in）+ 50–54f 纯白 | 冲白必须"快进"；整屏均匀淡入读作剪辑软切，从字心炸出才读作"字在发光过曝" |
-| 蓄力 | 34–46f，brightness ×1.7 + 横向眩光 | 砍掉蓄力则白闪没有预兆、像丢帧；眩光核加 box-shadow 会带一圈暗边（实测） |
-| 曝光回落 | 54–76f，白层 quint-out 退去 | 用扁平字标淡入代替回落，会出现"白底上浮出一个字"的二次动作；回落让字标"一直在那儿" |
-| 扁平入场 | 1.03→1（snappy，52–78f） | >1.06 读作字标弹出；同时做淡入就和回落叠成两次揭示 |
-| 字标尺寸 | 液态 / 扁平同为 190px、同中心（15 字符字标按画宽压的字号；4 字母短词可放到 300px） | 两版位置或字号不同，读作换皮不换人 |
-| 品牌常量 | `PAPER` / `FLAT_INK` / `FLAT_ACCENT`（块顶定义；demo 已收编为 video-shotcraft 的剪辑纸 / 片场墨 / 镜琥珀） | 换成项目品牌色即完成收编；液态层虹彩一般保留（它是"演出"不是品牌）；标志只在扁平段出现、不上液态质感（品牌规范禁渐变/发光） |
+| White rush window | 44-50f radial spread to fill (t^2 ease-in) + 50-54f pure white | The white rush must be "fast in"; a uniform full-screen fade-in reads as a soft edit cut, and only bursting from the letter center reads as "the letters glowing and overexposing" |
+| Charge-up | 34-46f, brightness x1.7 + horizontal glare | Cut the charge-up and the white flash has no foreshadowing and feels like a dropped frame; adding box-shadow to the glare core brings a ring of dark edge (measured) |
+| Exposure falling back | 54-76f, white layer receding with quint-out | Using a flat wordmark fade-in instead of the fall back produces the secondary action of "a word floating up on a white background"; the fall back makes the wordmark "always have been there" |
+| Flat entrance | 1.03 -> 1 (snappy, 52-78f) | >1.06 reads as the wordmark popping out; doing a fade-in at the same time stacks with the fall back into two reveals |
+| Wordmark size | Liquid / flat both 190px and the same center (font size for a 15-character wordmark is fitted to the frame width; a 4-letter short word can go up to 300px) | If the two versions differ in position or size, it reads as a reskin rather than the same subject |
+| Brand constants | `PAPER` / `FLAT_INK` / `FLAT_ACCENT` (defined at the top of the block; the demo has already folded them into vmotion's cutting paper / set ink / shot amber) | Swap in the project's brand colors to complete the folding; the iridescence of the liquid layer is generally kept (it is "the show", not the brand); the logo appears only in the flat segment and does not get the liquid texture (brand guidelines forbid gradients / glow) |
 
-## 已知坑
-- 换场发生在 50f 全白帧（暗场与纸面二选一渲染），白层不能在 50f 前退——否则两场同时可见
-- `WORD` = `BRAND.name`（15 字符），换词需同步调字号 `FS`；液态层 / bloom / 倒影 / 扁平层四处共用 `wordStyle` 与 `wordText`
-- 字标带 +0.03em 字距时「ft」两道横笔恰好相接，大字号下接缝露出一条抗锯齿亮线——demo 让 f 后字距归零、两笔重叠
-- 冲白配 SFX 是必选项（impact/whoosh-bright 类），无声的白闪读作素材丢帧
-- 高光必须裁进字形（background-clip:text）——做成盖在字上的径向光斑会溢出字形、在黑底上糊成白雾（Q4 光溢出）
-- 后半场底色是亮纸面——若下一镜是暗场需另接转场，或复用本卡结尾直切
+## Known pitfalls
+- The scene swap happens on the full-white frame at 50f (dark field and paper surface are rendered as an either-or), and the white layer must not retreat before 50f, otherwise both scenes are visible at once
+- `WORD` = `BRAND.name` (15 characters); changing the word requires adjusting the font size `FS` in sync; the liquid layer / bloom / reflection / flat layer share `wordStyle` and `wordText` in four places
+- With +0.03em letter spacing on the wordmark, the two crossbars of "ft" just touch, and at large font sizes the joint shows an anti-aliased bright line. The demo zeroes the letter spacing after the f so the two strokes overlap
+- Pairing the white rush with SFX is mandatory (impact / whoosh-bright type); a silent white flash reads as a dropped frame in the footage
+- The highlight must be clipped into the glyphs (background-clip:text): a radial light spot laid over the letters would spill beyond the glyphs and smear into white fog on a black background (Q4 light spill)
+- The second half's background is a bright paper surface. If the next shot is a dark field, a separate transition is needed, or reuse this card's ending with a straight cut
 
-## 参考实现
+## Reference implementation
 demos/transition/white-flash-logo-simplify-cut/
-（WhiteFlashLogoSimplifyCut.tsx）
+(WhiteFlashLogoSimplifyCut.tsx)

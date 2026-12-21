@@ -1,39 +1,32 @@
 ---
 name: depth-layer-moves
-一句话: 分层深度运镜——多层视差滑轨：3 层速度梯度横移出纵深，滑轨落定时主角浮起
-适用: 平面截图要"有厚度"的段落：卡组 / 列表 / 整页的横向巡览
-时长: 4–5.5s 持续（demo 165f）
-能量: 中（质感型）
+summary: layered depth camera move: a multi-layer parallax rail where a 3-layer speed gradient pans sideways to create depth, and the hero rises when the rail settles
+Use for: sections where a flat screenshot needs "thickness": sideways tours of a card deck / list / whole page
+duration: 4-5.5s sustained (demo 165f)
+energy: medium (a texture-type move)
 ---
 
-## 意图
-整页平移是"看页面"，分层深度是"在页面的空间里"。视差滑轨给横移
-加纵深（迪士尼多平面摄影机原理，Linear 片同款质感）。
+## Intent
+Panning a whole page is "looking at a page"; layered depth is "being inside the page's space". A parallax rail adds depth to the sideways move (the Disney multiplane camera principle, the same texture as the Linear video).
 
-## 动效核心
-- **视差滑轨（3 层 + 0x 字层）**：同一条 drive 位移乘各层系数——远景整页（0.35x + 放大一档 + blur 5px +
-  降饱和 0.7 + 上浓下淡的同色空气薄雾，退成环境）、中景真实卡组（0.7x，主阅读层，无 blur，两层软影落在
-  "桌面"上）、近景浮块（1.4x + blur 7px + 深远落影 + 按速度横向拖影，掠过镜头）。demo（MultiplaneReal）用
-  sand 暖米色：近景是 5 枚放大的赤陶 / 墨色标签胶囊（取自卡上的真实标签），画框上再钉一层不动的标题
-  （0x：video-shotcraft 标志 + 字标眉题，"Your page, in depth." 120px）——字不动、世界在动，视差反而更好读
-- 滑轨有终点：drive 总量按"中景落定时 card4 恰在屏心"反算，不对称 in-out（bezier 0.45,0,0.18,1）130f；
-  落定后主角浮起（elevation 6→26、1.035x、晚于位置收敛 ~8f）+ 赤陶描边 + 「In focus」角标，尾帧是海报；
-  近景胶囊的世界坐标按"落定时只剩两枚压在画框下沿"排布
-- 不拆真实页面排版：整页作为一体成层，独立元素用切片另起层——层间关系是"景深"，不是"页面被撕开"
+## Motion core
+- **Parallax rail (3 layers + a 0x type layer)**: the same drive displacement is multiplied by each layer's coefficient: far layer is the whole page (0.35x + one notch larger + blur 5px + desaturated 0.7 + a same-color air haze, dense on top and light on the bottom, receding into environment), mid layer is the real card deck (0.7x, the main reading layer, no blur, two soft shadows falling on the "tabletop"), near layer is floating blocks (1.4x + blur 7px + a deep, distant drop shadow + a horizontal drag trail by speed, sweeping past the lens). The demo (MultiplaneReal) uses sand warm beige: the near layer is 5 enlarged terracotta / ink label capsules (taken from the real labels on the cards), and a stationary title is pinned over the frame (0x: the vmotion mark + wordmark eyebrow, "Your page, in depth." at 120px): the type stays still while the world moves, which makes the parallax easier to read
+- The rail has an end point: the total drive is solved backwards from "card4 sits exactly at screen center when the mid layer settles", with asymmetric in-out (bezier 0.45,0,0.18,1) over 130f; after settling the hero rises (elevation 6 -> 26, 1.035x, about 8f later than the position converges) + a terracotta outline + an "In focus" corner tag, and the last frame is a poster; the near-layer capsule world coordinates are arranged so that "only two remain pressed against the bottom edge of the frame when it settles"
+- Do not take the real page layout apart: the whole page is one layer, and independent elements are sliced out into their own layers: the relationship between layers is "depth of field", not "the page torn open"
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 视差层系数 | 0.35 / 0.7 / 1.4（+ 0x 字层） | 梯度 ≥2 倍层间才可辨；层数 ≤4 防过载 |
-| 层次锚 | 前后景 blur + 背景降饱和 + 空气薄雾 | 没有 blur/饱和锚，读作"贴片乱飞" |
-| 滑轨终点 | drive 反算到主角居中 | 没终点的匀速横移读作屏保；落定后给主角一拍浮起 |
+| Parallax layer coefficients | 0.35 / 0.7 / 1.4 (+ 0x type layer) | A gradient of at least 2x between layers is needed to be distinguishable; at most 4 layers to avoid overload |
+| Layer anchors | front and back blur + background desaturation + air haze | Without the blur/saturation anchors it reads as "stickers flying around" |
+| Rail end point | drive solved backwards to center the hero | A constant-speed pan with no end point reads as a screensaver; give the hero a beat of rising after settling |
 
-## 已知坑
-- 主阅读层必须高清纹理且无 blur——观众在读它
-- 整层全屏实时 `filter: blur()` 每帧变化很贵（实测可差 3 倍以上渲染时长）：模糊挂在层内的小元素上，别挂在铺满画面的层容器上
-- 视差与 PageCam rot 3D 的组合（斜拍视差）未验证，实战先渲 still 确认
-- 参数经占位素材调校转正，非实战定稿，首次实战后回验
+## Known pitfalls
+- The main reading layer must be a high-resolution texture with no blur: the viewer is reading it
+- A full-screen live `filter: blur()` on a whole layer that changes every frame is expensive (measured at over 3x the render time): put the blur on small elements inside the layer, not on a layer container that fills the frame
+- The combination of parallax with PageCam rot 3D (oblique parallax) is unverified; render a still first to confirm in real use
+- Parameters were tuned on placeholder material and promoted, not final from real use; re-verify after the first real use
 
-## 参考实现
+## Reference implementation
 demos/camera/depth-layer-moves/
-（MultiplaneReal.tsx）
+(MultiplaneReal.tsx)

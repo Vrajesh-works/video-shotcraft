@@ -1,62 +1,43 @@
 ---
 name: doc-park-left-pill-deal
-一句话: 文档不淡出而是向左滑出只露约 35% 宽并微缩到 0.92，右侧按旁白节奏慢速发牌三张白底描边药丸（outBack 弹入），每张落定后其下方字幕逐词加深、下一张到来前整句淡出，左侧文档全程极缓慢自动滚动保持"正在被读"
-适用: 旁白驱动的"分析结论逐条给出"段落；文档理解、推荐理由、审阅意见类产品的核心说明镜头
-时长: 约 5.8s（174f@30fps）
-能量: 低（慢发牌节奏，全片无峰值；靠自动滚动维持活性）
+summary: The document does not fade out. It slides left until only about 35% of its width shows and shrinks slightly to 0.92. On the right, three white outlined pills are dealt slowly at the narration's pace (outBack spring-in). After each lands, the caption below it deepens word by word, and the whole line fades out before the next pill arrives. The left document auto-scrolls very slowly throughout to stay "being read".
+use_when: Narration-driven segments where "analysis conclusions are given one by one"; the core explanation shot for document understanding, recommendation reasons and review comment products
+duration: about 5.8s (174f@30fps)
+energy: low (slow deal rhythm, no peak in the whole piece; the auto-scroll keeps it alive)
 ---
 
-## 意图
-结论要一条一条给，观众才记得住。但如果把来源文档淡出，结论就变成了空中楼阁——观众
-不知道这些话从哪来。这张卡的解法是**让来源留在画面里**：文档靠左驻留只露一截，还在
-缓慢滚动（说明它正在被读），右侧的每条结论都是从这份文档里长出来的。发牌节奏刻意慢，
-是为了给旁白留出说完一句的时间。
+## Intent
+Conclusions need to be given one at a time for viewers to remember them. But if the source document fades out, the conclusions become castles in the air, and viewers do not know where the statements came from. This card's answer is to **keep the source on screen**: the document parks at the left showing only a slice, still scrolling slowly (a sign it is being read), and every conclusion on the right grows out of this document. The deal rhythm is deliberately slow to leave the narration time to finish a sentence.
 
-## 动效核心
-- 驻留（park）不是淡出：`seg(t, 0.06, 0.24, E.inOutCubic)` 驱动
-  `translateX(0→-55%) scale(1→0.92)`，`transform-origin: 0% 50%` 让缩放以左边缘为锚，
-  文档缩小时不会离开画框左侧——最终只露约 35% 宽
-- 常驻自动滚动：`translateY(-t * 120)` 连续匀速（≈0.7px/f），内容比容器长 140px 以上。
-  旧写法 `-(t*3 % 1) * 40` 取模，非周期内容每 1/3 片长整页回跳 40px，肉眼可见，已弃用
-- 慢发牌：三张药丸起点写死在 `T0 = [0.26, 0.48, 0.70]`——间隔 0.22（约 38f / 1.27s），
-  这是一句短旁白的长度，不是 UI 常规的 stagger
-- 每张药丸两条曲线并行：`o = seg(t, f, f+0.035, E.outQuad)` 管透明度（快，约 6f），
-  `b = seg(t, f, f+0.062, E.outBack)` 管 `translateY(14→0) scale(0.94→1)`（慢，约 11f
-  且带过冲）——先看见、再落定，比单曲线更有"接住"的手感
-- 字幕四段编排：起点 `cs = f+0.05`（药丸落定后约 3 帧），`show` 用 0.02 的窗快速出现，
-  `inn` 逐词加深摊在 `(ce-cs)*0.7` 上，`ce` 是下一张的起点减 0.03（末张 ce=0.98），
-  `out` 在 `ce-0.05→ce` 淡出——每句字幕在下一张药丸入场前就已清场，画面永远只有一句
-- 药丸终态是静态列表（`top = 54 + k*48`），三张全部落位后一直留在画面上，读作
-  "结论清单已成形"
-- 依据联动：每张药丸落定后，文档里对应的依据句被荧光笔自左向右划出（f+0.06→0.13），
-  一条强调色细线从该句行尾连到药丸左缘（f+0.04→0.11 draw-on），随该句字幕退场淡出
+## Motion core
+- Parking is not a fade-out: `seg(t, 0.06, 0.24, E.inOutCubic)` drives `translateX(0 to -55%) scale(1 to 0.92)`. `transform-origin: 0% 50%` anchors the scaling on the left edge, so the document does not leave the left side of the frame as it shrinks. In the end only about 35% of its width shows.
+- Resident auto-scroll: `translateY(-t * 120)` at continuous constant speed (about 0.7px/f), with content more than 140px longer than the container. The old formula `-(t*3 % 1) * 40` used a modulo, and with non-periodic content the whole page jumped back 40px every 1/3 of the piece, visible to the naked eye, so it was dropped.
+- Slow deal: the three pill start points are hardcoded as `T0 = [0.26, 0.48, 0.70]`. The interval of 0.22 (about 38f / 1.27s) is the length of one short narration sentence, not a conventional UI stagger.
+- Each pill runs two curves in parallel: `o = seg(t, f, f+0.035, E.outQuad)` for opacity (fast, about 6f) and `b = seg(t, f, f+0.062, E.outBack)` for `translateY(14 to 0) scale(0.94 to 1)` (slow, about 11f with overshoot). Seen first, settled after, which feels more like "catching" than a single curve.
+- The caption is choreographed in four segments: the start is `cs = f+0.05` (about 3 frames after the pill settles), `show` appears quickly with a 0.02 window, `inn` deepens word by word spread over `(ce-cs)*0.7`, `ce` is the next pill's start minus 0.03 (for the last one ce=0.98), and `out` fades out over `ce-0.05 to ce`. Each caption is cleared before the next pill enters, so there is always only one line on screen.
+- The pills' end state is a static list (`top = 54 + k*48`); after all three land they stay on screen, reading as "the conclusion list has taken shape".
+- Evidence linkage: after each pill settles, the corresponding supporting sentence in the document is swept by a highlighter from left to right (f+0.06 to 0.13), and a thin accent line connects from the end of that sentence's line to the pill's left edge (f+0.04 to 0.11 draw-on), fading out with that sentence's caption.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 发牌起点 | `T0 = [0.26, 0.48, 0.70]`，间隔 0.22（≈38f） | 间隔就是旁白句长；压到 0.12 以下字幕的"逐词加深"来不及走完，读作字幕闪一下就没了 |
-| 驻留窗 | 0.06→0.24（inOutCubic） | 必须在首张药丸（0.26）之前收住；重叠会出现"文档还在滑、药丸已在发"的浑浊 |
-| 驻留幅度 | `translateX -55%` + `scale 0.92`，露约 35% | 露太少（<25%）文档变成装饰失去"来源"语义；露太多右侧放不下 172px 宽的药丸 |
-| 药丸透明度窗 | 0.035（≈6f，outQuad） | 比位移窗短是有意的——先实后稳；两窗等长会读作普通淡入 |
-| 药丸位移窗 | 0.062（≈11f，outBack），y 14→0、scale 0.94→1 | outBack 的过冲是"发牌落桌"的手感；换 outCubic 会变成平淡的浮上来 |
-| 字幕延迟 | `cs = f + 0.05`（≈9f） | 药丸落定（0.062）之后才起字幕；提前会出现字幕先于结论出现 |
-| 字幕加深行程 | `(ce-cs)*0.7` | 占该句可见时长的 70%，末 30% 是全实态的静置阅读时间；调到 1.0 则字幕刚读完就被淡出 |
-| 自动滚动 | `-t × 120px` 连续匀速 | 5.8s 上约 0.7px/f，是"正在读"的暗示级速度；>3px/f 会抢注意力变成滚动展示 |
+| Deal starts | `T0 = [0.26, 0.48, 0.70]`, interval 0.22 (about 38f) | The interval is the narration sentence length; below 0.12 the caption's "word by word deepening" cannot finish and reads as a caption that flashes and vanishes |
+| Park window | 0.06 to 0.24 (inOutCubic) | Must finish before the first pill (0.26); overlap gives a muddy "document still sliding while pills are already dealt" |
+| Park amount | `translateX -55%` + `scale 0.92`, about 35% showing | Showing too little (under 25%) turns the document into decoration and loses the "source" meaning; too much and there is no room for the 172px wide pills on the right |
+| Pill opacity window | 0.035 (about 6f, outQuad) | Shorter than the move window on purpose: solid first, stable after; equal windows read as an ordinary fade-in |
+| Pill move window | 0.062 (about 11f, outBack), y 14 to 0, scale 0.94 to 1 | The outBack overshoot is the "card dealt onto a table" feel; swapping to outCubic becomes a dull float-up |
+| Caption delay | `cs = f + 0.05` (about 9f) | The caption starts only after the pill settles (0.062); earlier and the caption appears before the conclusion |
+| Caption deepening travel | `(ce-cs)*0.7` | Takes 70% of that sentence's visible time, and the last 30% is fully solid reading time; at 1.0 the caption is faded out right after it is read |
+| Auto-scroll | `-t x 120px` continuous constant speed | About 0.7px/f over 5.8s, a hint-level speed for "being read"; above 3px/f it steals attention and becomes a scrolling showcase |
 
-## 已知坑
-- 自动滚动是连续位移而非取模循环（取模只有在内容本身严格周期时才不回跳）；改时长或
-  行程时要保证文档内容比容器长出至少整段行程，否则末段会滚出空白
-- 末张字幕的 `ce = 0.98` 意味着它在 0.93→0.98 淡出，末帧只剩三张药丸没有字幕。若要
-  末句留到底，把末张的 `ce` 改成 >1 并去掉 out
-- 药丸位置写死为 `left:214px, top:54+k*48`、宽 172px，是 480 宽画布下与驻留后文档
-  （露出约 87px）配套的一组数字。改文档驻留幅度必须同步改 PX，否则两者重叠
-- 三条药丸文案（demo 里是 video-shotcraft 宣传片简报推荐的三张镜头卡 Crash Zoom / Deck Deal / Logo Sting）与三句字幕都是示意，且字幕
-  长度直接影响"逐词加深"读起来快慢——换真实文案后要按新句长重调 `inn` 行程
-- 药丸数写死为 3（`T0` 的长度）。加到 4 条时间就不够：末张起点会超过 0.9，字幕根本
-  走不完；4 条以上应考虑缩短单句而不是硬塞
-- 字幕的 `ce` 依赖 `T0[k+1]`，改任一张的起点都会连带改变前一张字幕的可见时长——这
-  是有意的联动（字幕永远填满到下一张之前），但调参时要意识到不是独立参数
+## Known pitfalls
+- The auto-scroll is a continuous displacement and not a modulo loop (modulo avoids a jump back only if the content itself is strictly periodic). When changing duration or travel, make sure the document content is longer than the container by at least the whole travel, or the last part scrolls out into blank space.
+- The last caption's `ce = 0.98` means it fades out from 0.93 to 0.98, so the last frame shows only the three pills and no caption. To keep the last sentence to the end, change the last `ce` to above 1 and remove the out.
+- The pill positions are hardcoded as `left:214px, top:54+k*48` with width 172px, a set of numbers that matches the parked document (about 87px showing) on a 480-wide canvas. Changing the document's park amount means changing PX too, or the two overlap.
+- The three pill texts (in the demo they are the three shot cards recommended by the vmotion promo brief: Crash Zoom / Deck Deal / Logo Sting) and the three captions are illustrative, and caption length directly affects how fast "word by word deepening" feels. After switching to real copy, retune the `inn` travel for the new sentence lengths.
+- The pill count is hardcoded as 3 (the length of `T0`). Going to 4 runs out of time: the last start passes 0.9 and the caption cannot finish. For 4 or more, shorten each sentence rather than squeeze them in.
+- The caption's `ce` depends on `T0[k+1]`, so changing any one start also changes the visible time of the previous caption. This linkage is intentional (the caption always fills up to just before the next pill), but be aware while tuning that it is not an independent parameter.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/doc-park-left-pill-deal/
-（DocParkLeftPillDeal.tsx）
+(DocParkLeftPillDeal.tsx)

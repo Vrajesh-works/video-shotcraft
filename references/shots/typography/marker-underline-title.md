@@ -1,51 +1,52 @@
 ---
 name: marker-underline-title
-一句话: 大标题落定后，关键词下方马克笔下划线从左到右快速描画——变宽笔形、毛糙边缘、微上斜跟随斜体字势，贴着字底
-适用: 标题里强调单个关键词（new/free/AI…）；手写感/人味的品牌调性；正文标注式强调
-时长: 标题落定 +4~8f 后起笔，划线 8–12f，总 1–1.5s
-能量: 低（一笔点睛，不抢标题的戏）
+summary: After the big title settles, a marker underline under the keyword is quickly drawn left to right: a variable-width nib, rough edges, a slight upward tilt following the italic letter momentum, hugging the bottom of the letters
+use_when: Emphasizing a single keyword in a title (new / free / AI...); hand-drawn / human-touch brand tones; annotation-style emphasis in body text
+duration: the pen starts 4-8f after the title settles, the stroke takes 8-12f, 1-1.5s in total
+energy: low (one stroke to finish the eye, not upstaging the title)
 ---
 
-## 意图
-打印体标题里突然出现一笔手绘马克笔，用材质反差把一个词从
-排版里拎出来——像人拿笔在海报上圈重点。命门有三：**快**
-（8–12f 一笔呵成，慢了读作加载条）、**近**（贴着字底，离远了
-读作分隔线不是强调）、**跟字势**（斜体词的划线必须左低右高
-微上斜——斜向画反是最容易犯且一眼假的错，判例见已知坑）。
+## Intent
+In a printed-type title, a single hand-drawn marker stroke suddenly appears, and the material contrast pulls one word out of the
+typesetting, like a person circling the key point on a poster with a pen. Three crux points: **fast**
+(8-12f in one stroke, slower reads as a loading bar), **close** (hugging the bottom of the letters; farther away
+it reads as a divider line rather than emphasis), and **following the letter momentum** (the underline for an italic word must be low on the left and high on the right,
+slightly tilted up; drawing the slant the wrong way is the easiest mistake and looks fake at a glance, see the ruling in Known pitfalls).
 
-## 动效核心
-- SVG path 描画（strokeDashoffset 或裁剪窗），从左到右 8–12f，
-  ease-out 微收尾（起笔快收笔略缓＝手劲）
-- 笔形：路径变宽（中段最宽）、边缘毛糙（轻微噪声扰动/粗糙笔刷
-  贴图），首尾略细＝起笔收笔
-- 位置：贴字底（bottom 偏移 ≈ -0.1em），中轴微上斜跟随斜体字势
-- 时机：标题完全落定后 +4~8f 起笔——划线是"看完标题后的强调"，
-  与标题同动就抢戏
-- 质感（demo）：笔画过一道确定性干笔滤镜——低频 feTurbulence 位移（1.8px）做毛糙边、
-  沿笔向拉长的高频噪声阈值做细碎飞白；墨色暖调近黑 multiply 进纸面
-- demo 导出 `MARKER_UNDERLINE_TITLE_DURATION = 75`：标题两行错峰 22f 落定 → f32–42 划线 → 静止 33f
+## Motion core
+- SVG path drawing (strokeDashoffset or a clip window), left to right over 8-12f,
+  with a slight ease-out at the end (fast start and slightly slower finish = the force of the hand)
+- Nib shape: the path varies in width (widest in the middle), edges rough (light noise perturbation / a rough brush
+  texture), slightly thinner at the head and tail = pen down and pen up
+- Position: hugging the bottom of the letters (bottom offset ~ -0.1em), the center axis tilted slightly upward following the italic letter momentum
+- Timing: the pen starts 4-8f after the title has fully settled: the underline is "emphasis after reading the title",
+  and moving together with the title upstages it
+- Texture (demo): the stroke passes through a deterministic dry-brush filter: low-frequency feTurbulence displacement (1.8px) for the rough edge, and
+  stroke-direction-stretched high-frequency noise thresholding for fine broken dry-brush streaks; warm near-black ink multiplied into the paper surface
+- The demo exports `MARKER_UNDERLINE_TITLE_DURATION = 75`: the two title lines settle staggered over 22f -> underline at f32-42 -> still for 33f
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 划线时长 | 10f（原片实测节奏；14f 版被裁偏慢） | >14f 读作进度条；<6f 看不见笔迹方向 |
-| 字底距离 | ≈-0.1em（从 -40 收到 -20@1080p 才贴住字势） | 离远读作分隔线；碰到字底降部又乱 |
-| 斜向 | 左低右高微上斜（跟斜体） | **画反（左高右低）一眼假**——返工判例 |
-| 笔宽 | 中段 ~0.12em，首尾 ~0.6x | 等宽读作机器线；差异>2x 读作书法 |
-| 毛糙度 | 边缘轻噪声 | 太糙读作故障；全平滑读作 CSS border |
+| Underline duration | 10f (the rhythm measured from the original video; the 14f version was rejected as slow) | >14f reads as a progress bar; <6f the stroke direction cannot be seen |
+| Distance from the letter bottom | ~-0.1em (pulling from -40 to -20@1080p to hug the letter momentum) | Too far reads as a divider; touching the descenders is messy again |
+| Slant | Low on the left, high on the right, slightly tilted up (following the italic) | **Drawn backward (high on the left, low on the right) looks fake at a glance**: a rework ruling |
+| Stroke width | Middle ~0.12em, head and tail ~0.6x | Equal width reads as a machine line; a difference >2x reads as calligraphy |
+| Roughness | Light noise on the edges | Too rough reads as a glitch; fully smooth reads as a CSS border |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 draw-svg-trace 撞领域（有意单列为两卡）：那张是通用
-  SVG 描画（图标/插画/任意线稿）；本卡专做**文字强调**的马克笔
-  质感（变宽+毛糙+跟字势），做图形描画去用那张
-- 斜向判例：v1 左高右低被比对环节抓出——划线斜向必须跟字势，
-  正体字则水平微抖
-- 残余差距：原片（notion-ai）笔头飞白颗粒感更细碎，实战可加
-  更细的笔刷噪点
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- It overlaps in territory with draw-svg-trace (deliberately kept as two cards): that one is a general
+  SVG draw-on (icons / illustrations / any line art); this card is dedicated to the marker texture of **text emphasis**
+  (variable width + rough + following the letter momentum). For graphic draw-on use that one
+- Slant ruling: v1 with high-left-low-right was caught in the comparison step: the underline slant must follow the letter momentum,
+  and for upright type a slight horizontal wobble
+- Remaining gap: the original video (notion-ai) has finer, more fragmented dry-brush grain at the nib tip; in production
+  finer brush noise dots can be added
 
-## 参考实现
+## Reference implementation
 demos/typography/marker-underline-title/
-（MarkerUnderlineTitle.tsx）
-原片出处：notion-ai.mp4
+(MarkerUnderlineTitle.tsx)
+Original source: notion-ai.mp4

@@ -1,9 +1,9 @@
-// particle-sand-fill —— 粒子落斗成柱
-// 图表卡内 4 根柱，每根柱上方"下雨"：14px 方点错峰坠落（重力加速），触堆积面即停
-// + 15% 回弹一下，逐层堆高——堆积高度闭式预解析（第 k 层顶面 = 基线 - (k+1)×粒径，
-// 无真碰撞）。各柱错峰 6f 启动；堆满后粒子面淡出换实体柱 + 顶部数值标签弹出。
-// 结尾全部粒子条件卸载、只剩实体柱 + 标签，真静止 ≥35f。
-// 帧确定性：sin 散列派生每颗出发帧抖动/起点错高，落地帧由高度差闭式反解。
+// particle-sand-fill: particles fall from a hopper into bars
+// 4 bars inside a chart card, with "rain" above each bar: 14px square dots fall in a stagger (gravity acceleration) and stop on touching the pile surface
+// + a 15% rebound, stacking up layer by layer. The pile height is pre-solved in closed form (top of layer k = baseline - (k+1) x grain size,
+// no real collision). Bars start 6f apart; once full, the particle surface fades out into a solid bar + a value label on top pops in.
+// At the end all particles are conditionally unmounted, leaving only the solid bars + labels, truly still for at least 35f.
+// Frame determinism: a sine hash derives each particle's start-frame jitter / start height offset, and the landing frame is back-solved in closed form from the height difference.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, TitleBlock } from '../../_fixtures/Fixtures';
@@ -13,14 +13,14 @@ const frac = (x: number) => x - Math.floor(x);
 const rnd = (i: number, salt: number) => frac(Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453);
 
 const CARD = { x: 460, y: 300, w: 1000, h: 560 };
-const PLOT_BOTTOM = CARD.y + CARD.h - 70; // 堆积地面（卡内基线）
-const GRAIN = 14; // 方点边长（宁大勿小：4px 在 1080p 卡内不可感，加码到 14）
-const PER_LAYER = 9; // 每层 9 颗 → 柱宽 126px
+const PLOT_BOTTOM = CARD.y + CARD.h - 70; // pile ground (baseline inside the card)
+const GRAIN = 14; // square dot side length (better big than small: 4px is imperceptible inside a 1080p card, boosted to 14)
+const PER_LAYER = 9; // 9 per layer -> bar width 126px
 const BAR_W = GRAIN * PER_LAYER;
-const DROP_FROM = 230; // 距各自落点上方 ~230px 起落
+const DROP_FROM = 230; // starts falling ~230px above its own landing point
 const GRAV = 1.6; // px/f²
-const STAGGER = 6; // 各柱错峰启动
-const RATE = 0.28; // 颗间出发间隔（帧）——最高柱 216 颗需 ~60f 发完，全局 f120 内收束
+const STAGGER = 6; // bars start staggered
+const RATE = 0.28; // start interval between particles (frames): the tallest bar's 216 particles need ~60f to finish emitting, converging within global f120
 
 const BARS = [
   { cx: CARD.x + 175, h: 238, label: '238' },
@@ -41,7 +41,7 @@ export const ParticleSandFill: React.FC = () => {
         <TitleBlock text="PARTICLE SAND FILL" size={72} />
       </div>
 
-      {/* 图表卡 */}
+      {/* chart card */}
       <div style={{
         position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h,
         background: G.card, border: `2px solid ${G.border}`, borderRadius: 14,
@@ -50,14 +50,14 @@ export const ParticleSandFill: React.FC = () => {
         <div style={{ height: 14, width: 260, background: G.bar, borderRadius: 7 }} />
         <div style={{ height: 10, width: 160, background: G.line, borderRadius: 5, marginTop: 10 }} />
       </div>
-      {/* 基线 */}
+      {/* baseline */}
       <div style={{ position: 'absolute', left: CARD.x + 40, top: PLOT_BOTTOM, width: CARD.w - 80, height: 3, background: G.line }} />
 
       {BARS.map((bar, b) => {
         const left = bar.cx - BAR_W / 2;
-        // 末颗落地帧（闭式）：末颗落点在堆顶，坠距仍 ≈DROP_FROM
+        // last particle's landing frame (closed form): the last lands on top of the pile, the fall distance is still ~DROP_FROM
         const lastLand = departOf(b, bar.n - 1) + fallTime(DROP_FROM);
-        const doneAt = lastLand + 7; // 回弹收完 → 开始交接
+        const doneAt = lastLand + 7; // rebound finishes -> handoff begins
         const solidOp = interpolate(frame, [doneAt, doneAt + 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
         const labelScale = interpolate(frame, [doneAt + 6, doneAt + 18], [0, 1], {
           easing: Easing.out(Easing.back(2.2)),
@@ -83,14 +83,14 @@ export const ParticleSandFill: React.FC = () => {
                 {bar.label}
               </div>
             )}
-            {/* 粒子面：交接完成（solidOp=1）即整体条件卸载 → 真静止 */}
+            {/* particle surface: once the handoff completes (solidOp=1) the whole thing is conditionally unmounted -> truly still */}
             {solidOp < 1 && Array.from({ length: bar.n }).map((_, i) => {
               const depart = departOf(b, i);
               const age = frame - depart;
               if (age <= 0) return null;
               const layer = Math.floor(i / PER_LAYER);
               const col = i % PER_LAYER;
-              const targetTop = PLOT_BOTTOM - (layer + 1) * GRAIN; // 闭式堆积面
+              const targetTop = PLOT_BOTTOM - (layer + 1) * GRAIN; // closed-form pile surface
               const startTop = targetTop - DROP_FROM - rnd(i, b * 13 + 3) * 70;
               const dist = targetTop - startTop;
               const tLand = fallTime(dist);

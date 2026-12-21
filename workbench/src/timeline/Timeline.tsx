@@ -3,13 +3,13 @@ import { projectDuration, useStore } from "../store";
 import { Ruler } from "./Ruler";
 import { ClipView } from "./ClipView";
 import { DRAG_MIME, readDragPayload } from "../dnd";
-import { useT, useTx } from "../i18n";
+import { useT } from "../i18n";
 import { isVisualClip } from "../cards/registry";
 import { activeCutTransition, clipCuts, defaultCutTransitionDuration } from "../cutTransitions";
 
 const HEADER_W = 140;
 
-/** 播放头竖线：唯一订阅 playhead 的时间轨组件——播放中每帧只动它 */
+/** Playhead line: the only timeline component that subscribes to the playhead, so only it updates on each frame during playback */
 const PlayheadLine: React.FC = () => {
   const playhead = useStore((s) => s.playhead);
   const ppf = useStore((s) => s.pxPerFrame);
@@ -22,7 +22,6 @@ const PlayheadLine: React.FC = () => {
 
 export const Timeline: React.FC = () => {
   const t = useT();
-  const tx = useTx();
   const project = useStore((s) => s.project);
   const ppf = useStore((s) => s.pxPerFrame);
   const selectedClipId = useStore((s) => s.selectedClipId);
@@ -56,14 +55,14 @@ export const Timeline: React.FC = () => {
     if (w) setZoom((w - HEADER_W - 80) / duration);
   };
 
-  // —— 轨道拖拽排序：按住轨道头上下拖，蓝线标出插入位，松手落位（一步撤销）——
+  // -- Track drag reorder: hold the track header and drag up or down, a blue line marks the insert position, release to drop (one undo step) --
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
-  /** 拖动中：被拖轨道 id + 目标插入位（原数组下标，0..tracks.length） */
+  /** While dragging: the id of the dragged track plus the target insert position (index in the original array, 0..tracks.length) */
   const [trackDrag, setTrackDrag] = useState<{ id: string; to: number } | null>(null);
 
   const onTrackHeadDown = (trackId: string) => (e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest("button")) return; // 👁 / ✕ 照常点击
+    if ((e.target as HTMLElement).closest("button")) return; // the eye / close buttons still click normally
     e.preventDefault();
     const startY = e.clientY;
     const from = useStore.getState().project.tracks.findIndex((t) => t.id === trackId);
@@ -72,11 +71,11 @@ export const Timeline: React.FC = () => {
     let dragging = false;
     const onMove = (ev: PointerEvent) => {
       if (!dragging) {
-        if (Math.abs(ev.clientY - startY) < 4) return; // 抖动阈值：点一下不算拖
+        if (Math.abs(ev.clientY - startY) < 4) return; // jitter threshold: a plain click is not a drag
         dragging = true;
         setTrackDrag({ id: trackId, to });
       }
-      // 插入位 = 中线在指针上方的轨道数
+      // insert position = number of tracks whose midline is above the pointer
       let idx = 0;
       for (const t of useStore.getState().project.tracks) {
         const el = rowRefs.current.get(t.id);
@@ -84,7 +83,7 @@ export const Timeline: React.FC = () => {
         const r = el.getBoundingClientRect();
         if (ev.clientY > r.top + r.height / 2) idx++;
       }
-      // 指针贴近时间轨上下边时自动滚动，轨道多时能拖到看不见的位置
+      // auto-scroll when the pointer nears the top or bottom edge, so with many tracks you can drag to positions out of view
       const sc = scrollerRef.current;
       if (sc) {
         const r = sc.getBoundingClientRect();
@@ -99,13 +98,13 @@ export const Timeline: React.FC = () => {
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       setTrackDrag(null);
-      if (dragging) moveTrack(trackId, to); // 原位落下时 store 内部忽略
+      if (dragging) moveTrack(trackId, to); // the store ignores a drop at the original position
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp, { once: true });
   };
 
-  /** 插入线在 tl-content 内的 top；落回原位时不画 */
+  /** Top of the insert line inside tl-content; not drawn when dropping back at the original position */
   const dropLineTop = (): number | null => {
     if (!trackDrag) return null;
     const tracks = project.tracks;
@@ -194,8 +193,8 @@ export const Timeline: React.FC = () => {
                 <span className="track-grip" aria-hidden>
                   ⋮⋮
                 </span>
-                <span className="track-name" title={tx(track.name)}>
-                  {tx(track.name)}
+                <span className="track-name" title={track.name}>
+                  {track.name}
                 </span>
                 <span className="track-actions">
                   <button
@@ -211,7 +210,7 @@ export const Timeline: React.FC = () => {
                     onClick={() => {
                       if (
                         track.clips.length === 0 ||
-                        window.confirm(t("tl.deleteTrack.confirm", { name: tx(track.name), n: track.clips.length }))
+                        window.confirm(t("tl.deleteTrack.confirm", { name: track.name, n: track.clips.length }))
                       )
                         removeTrack(track.id);
                     }}
@@ -268,7 +267,7 @@ export const Timeline: React.FC = () => {
                         });
                       }}
                     >
-                      {active ? "◆" : "＋"}
+                      {active ? "◆" : "+"}
                     </button>
                   );
                 })}

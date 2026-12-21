@@ -1,27 +1,27 @@
-// before-after-slider-scrub —— 前后对比拉杆
-// FakeDashboard 两版叠放：before = 低对比灰蒙版（"处理前"），after = 正常清晰版。
-// 竖分割杆带圆手柄：从左端 8% 快甩到 70%（overshoot 至 76% 回弹），
-// 再慢速回扫到 40% 停住。杆经过处 after 揭出（clip-path inset 跟随杆 x）。
-// 先快甩后慢扫速度对比是节奏关键。f=110 后全静止（40f）。
+// before-after-slider-scrub: before/after comparison slider
+// Two versions of FakeDashboard stacked: before = a low-contrast gray veiled version ("before processing"), after = the normal sharp version.
+// A vertical divider bar with a round handle: it whips from 8% at the left end to 70% (overshoots to 76% and bounces back),
+// then sweeps back slowly to stop at 40%. Where the bar has passed, the after layer is revealed (clip-path inset follows the bar's x).
+// The speed contrast of a fast whip then a slow sweep is the key to the rhythm. Everything is still after f=110 (40f).
 //
-// 质感升级：before 从"灰度 + 灰罩"的自黑版改成可信的未处理态（轻微失焦 + 降饱和 + 低对比雾面）；
-// 角标换成真正的 Before / After 胶囊，各自长在自己那一层里、被分割线一起裁切；分割杆换成 2px 白线 +
-// 发丝描边 + 两侧软影，手柄是带内高光的白色圆钮 + 矢量双箭头；快甩前有 4f 预备回拉，甩出时手柄
-// 按速度横向拉伸 + 方向性运动模糊，落定后归零。
+// Quality upgrade: before changes from the self-darkened "grayscale + gray overlay" version to a believable unprocessed state (slight defocus + desaturation + a low-contrast hazy matte);
+// the corner tags become real Before / After capsules, each growing inside its own layer and clipped together by the divider; the divider bar becomes a 2px white line +
+// hairline outline + soft shadows on both sides, the handle a white knob with an inner highlight + vector double arrows; there is a 4f anticipation pull-back before the whip, and on the whip the handle
+// stretches horizontally by speed + directional motion blur, returning to zero after settling.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { G, FakeDashboard } from '../../_fixtures/Fixtures';
 import { EASE, FONT, Grain, SpeedBlur, mix, ramp, softShadow, tracking, velocity } from '../../_fixtures/Polish';
 
-export const BEFORE_AFTER_SLIDER_SCRUB_DURATION = 150; // 110f 动作 + 40f 真静止
+export const BEFORE_AFTER_SLIDER_SCRUB_DURATION = 150; // 110f action + 40f truly still
 
-// 时间轴（杆位置以画面宽度百分比表示）
-const PRE = 10; // 预备：10→14 先向左回拉 1.5%（甩之前"蓄力"）
-const T0 = 14; // 快甩起点
-const FLING = 26; // 快甩：14→26（12f 冲到 76%）
-const BOUNCE = 38; // 回弹：26→38 落到 70%
-const HOLD = 56; // 停顿看清
-const SCRUB = 104; // 慢扫：56→104（48f 回到 40%）——速度约为快甩的 1/5
+// Timeline (bar position as a percentage of frame width)
+const PRE = 10; // anticipation: 10→14 first pulls back left 1.5% (the "wind-up" before the whip)
+const T0 = 14; // whip start
+const FLING = 26; // whip: 14→26 (12f rushing to 76%)
+const BOUNCE = 38; // bounce-back: 26→38 settling at 70%
+const HOLD = 56; // pause so it can be read clearly
+const SCRUB = 104; // slow sweep: 56→104 (48f back to 40%): the speed is about 1/5 of the whip
 
 const posAt = (f: number): number => {
   if (f < T0) return mix(8, 6.5, ramp(f, PRE, T0 - PRE, EASE.smooth));
@@ -34,7 +34,7 @@ const posAt = (f: number): number => {
 const W = 1920;
 const H = 1080;
 
-// 角标胶囊：放在顶栏中段的空白处（不压卡片标题/侧栏）；before 白底暗字，after 深底白字 + 强调色点
+// Corner tag capsules: placed in the empty middle of the top bar (not pressing on card titles / the sidebar); before is white with dark text, after is dark with white text + an accent dot
 const Tag: React.FC<{ label: string; x: number; accent?: boolean; muted?: boolean }> = ({ label, x, accent, muted }) => (
   <div
     style={{
@@ -73,32 +73,32 @@ const Tag: React.FC<{ label: string; x: number; accent?: boolean; muted?: boolea
 
 export const BeforeAfterSliderScrub: React.FC = () => {
   const frame = useCurrentFrame();
-  const p = posAt(frame); // 杆位置 %
+  const p = posAt(frame); // bar position %
   const x = (p / 100) * W;
 
-  // 速度（px/帧）：驱动手柄拉伸与运动模糊，静止时为 0
+  // speed (px/frame): drives handle stretch and motion blur, 0 when still
   const vx = velocity((f) => (posAt(f) / 100) * W, frame);
   const speed = Math.abs(vx);
-  const squish = 1 + Math.min(speed / 110, 1) * 0.18; // 峰值 1.18
-  const press = 1 - 0.06 * Math.sin(Math.PI * ramp(frame, PRE, FLING - PRE, EASE.linear)); // 甩动期间手柄被"捏住"微缩
+  const squish = 1 + Math.min(speed / 110, 1) * 0.18; // peak 1.18
+  const press = 1 - 0.06 * Math.sin(Math.PI * ramp(frame, PRE, FLING - PRE, EASE.linear)); // during the whip the handle is "pinched" and shrinks slightly
 
   return (
     <AbsoluteFill style={{ background: G.bg, overflow: 'hidden' }}>
-      {/* before：可信的"处理前"——轻微失焦 + 降饱和 + 低对比，再盖一层暖灰雾面 */}
+      {/* before: a believable "before processing": slight defocus + desaturation + low contrast, then a layer of warm gray haze on top */}
       <div style={{ position: 'absolute', inset: 0, filter: 'blur(1.6px) saturate(0.18) contrast(0.72) brightness(1.04)' }}>
         <FakeDashboard variant="A" />
       </div>
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(214,212,206,0.30), rgba(196,194,188,0.38))' }} />
       <Tag label="Before" x={1372} muted />
 
-      {/* after：正常清晰版，杆左侧揭出；After 角标长在这一层，随分割线一起被裁 */}
+      {/* after: the normal sharp version, revealed to the left of the bar; the After corner tag grows in this layer and is clipped together with the divider */}
       <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 ${W - x}px 0 0)` }}>
         <FakeDashboard variant="A" />
-        {/* x 随 FakeDashboard 品牌化后变长的面包屑（video-shotcraft › Overview）右移，两侧（时段切换 / 定格时的分割杆）各留 ~20px */}
+        {/* x shifts right with the breadcrumb that grew longer after FakeDashboard was branded (vmotion › Overview), leaving ~20px on both sides (period switch / the divider when frozen) */}
         <Tag label="After" x={646} accent />
       </div>
 
-      {/* 揭示边沿：after 一侧 24px 极淡的接触暗影，让两层有前后关系（裁进 after 内） */}
+      {/* reveal edge: a very faint 24px contact shadow on the after side, giving the two layers a front-back relationship (clipped inside after) */}
       <div
         style={{
           position: 'absolute',
@@ -110,9 +110,9 @@ export const BeforeAfterSliderScrub: React.FC = () => {
         }}
       />
 
-      {/* 分割杆 + 圆手柄：快甩时手柄按速度横向拉伸，杆与手柄一起做方向性运动模糊 */}
+      {/* divider bar + round handle: on the whip the handle stretches horizontally by speed, and the bar and handle get directional motion blur together */}
       <SpeedBlur vx={vx} amount={0.12} max={14}>
-        {/* 分割杆：2px 白线 + 发丝描边 + 两侧软影 */}
+        {/* divider bar: 2px white line + hairline outline + soft shadows on both sides */}
         <div
           style={{
             position: 'absolute',

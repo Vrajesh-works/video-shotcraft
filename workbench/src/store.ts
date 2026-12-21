@@ -13,7 +13,7 @@ import { t } from "./i18n";
 
 export { projectDuration } from "./types";
 
-const STORAGE_KEY = "shotcraft-workbench-project-v1";
+const STORAGE_KEY = "vmotion-workbench-project-v1";
 
 const loadSaved = (): ProjectData | null => {
   try {
@@ -23,16 +23,16 @@ const loadSaved = (): ProjectData | null => {
       if (p && Array.isArray(p.tracks)) return p;
     }
   } catch {
-    /* 损坏的存档直接回退 */
+    /* a corrupt save falls back */
   }
   return null;
 };
 
-/** 初始工程：
- *  - URL 带 `?import=project`（scripts/open.mjs 交付后打开时加）且已链接成片：
- *    存档不是这一版成片（清单内容哈希不同，见 manifestKey）就按清单重新导入，
- *    旧存档压进撤销栈（⌘Z 可找回改动）；是这一版的保留用户改动
- *  - 否则读存档；没有存档时用演示工程 */
+/** Initial project:
+ *  - URL carries `?import=project` (added by scripts/open.mjs when it opens after delivery) and a film is linked:
+ *    if the save is not this version of the film (manifest content hash differs, see manifestKey) it is re-imported from the manifest,
+ *    and the old save is pushed onto the undo stack (Cmd+Z recovers the edits); a save of this same version keeps the user edits
+ *  - otherwise read the save; with no save, use the demo project */
 const loadInitial = (): { project: ProjectData; past: ProjectData[]; imported: boolean } => {
   const raw = loadSaved();
   const saved = raw ? upgradeLegacyTheme(raw, MANIFEST, CARDS) : null;
@@ -59,7 +59,7 @@ export const findClip = (
   return null;
 };
 
-/** 素材库点击预览：卡片走 Player 实时预览，文件走原生 video/img/audio */
+/** Library click preview: cards use a live Player preview, files use native video/img/audio */
 export type PreviewItem =
   | { kind: "card"; cardId: string }
   | { kind: "video" | "image" | "audio"; file: string; label: string }
@@ -75,7 +75,7 @@ interface WorkbenchState {
   past: ProjectData[];
   future: ProjectData[];
 
-  /** 一次编辑手势开始前调用：压入撤销快照 */
+  /** Call before an edit gesture starts: pushes an undo snapshot */
   commit: () => void;
   undo: () => void;
   redo: () => void;
@@ -92,7 +92,7 @@ interface WorkbenchState {
   addTrack: () => void;
   removeTrack: (trackId: string) => void;
   toggleTrackHidden: (trackId: string) => void;
-  /** 拖拽排序：把轨道移到插入位 toIndex（按原数组下标：0 = 最上层，tracks.length = 最下层） */
+  /** Drag reorder: move a track to insert position toIndex (index in the original array: 0 = top layer, tracks.length = bottom layer) */
   moveTrack: (trackId: string, toIndex: number) => void;
 
   addClip: (
@@ -214,7 +214,7 @@ export const useStore = create<WorkbenchState>((set, get) => ({
     const tracks = get().project.tracks;
     const from = tracks.findIndex((t) => t.id === trackId);
     const to = Math.max(0, Math.min(tracks.length, Math.round(toIndex)));
-    // 插到自己前面或紧跟自己后面 = 原位，不记撤销
+    // Inserting just before or just after itself = same place, no undo entry
     if (from < 0 || to === from || to === from + 1) return;
     get().commit();
     set((s) => ({
@@ -235,9 +235,9 @@ export const useStore = create<WorkbenchState>((set, get) => ({
         const track =
           d.tracks.find((t) => t.id === trackId) ?? d.tracks[d.tracks.length - 1];
         if (!track) return;
-        // 卡片按自己的 sourceFps 编排（卡片库 30、成片单元 = 清单 fps）；工程 fps 不同时换算时长 +
-        // 反向变速，播放速度不变；媒体卡（realtime）只换算时长、不变速。
-        // 拖拽负载里的 duration（素材库给视频 / 音频的默认长度）与 durationInFrames 同口径，一并换算
+        // A card is authored at its own sourceFps (card library 30, film units = manifest fps); when the project fps differs, the length is converted and the
+        // speed inverted so playback speed does not change; media cards (realtime) only convert the length and keep the speed.
+        // The duration in a drag payload (the default length the library gives video / audio) uses the same basis as durationInFrames, so it is converted too
         const { duration, speed } = clipDefaultsFor(card, d.fps, extra?.duration);
         track.clips.push({
           id: newId,
@@ -378,14 +378,14 @@ export const useStore = create<WorkbenchState>((set, get) => ({
     })),
 }));
 
-// —— 自动保存：每次改动 800ms 防抖落 localStorage；关页/切后台时立即落盘 ——
+// -- Autosave: every change is debounced 800ms into localStorage; closing the page or going to the background flushes immediately --
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 const flushSave = () => {
   clearTimeout(saveTimer);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(useStore.getState().project));
   } catch {
-    /* 存储满/隐私模式：忽略 */
+    /* storage full / private mode: ignore */
   }
 };
 useStore.subscribe((s, prev) => {
@@ -397,14 +397,14 @@ window.addEventListener("beforeunload", flushSave);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") flushSave();
 });
-// 按清单重新导入的工程立即落盘：否则不改任何东西就刷新会退回旧存档
+// A project re-imported from the manifest is saved immediately: otherwise a refresh with no edits would fall back to the old save
 if (initial.imported) flushSave();
 
 export const resetProject = () => {
   useStore.getState().setProject(demoProject());
 };
 
-/** 按已链接成片工程的清单重新导入（一步撤销） */
+/** Re-import from the linked film project manifest (one undo step) */
 export const importProject = () => {
   if (!MANIFEST) return;
   useStore.getState().setProject(buildProjectFromManifest(MANIFEST));

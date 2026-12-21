@@ -77,7 +77,7 @@ class Document(HTMLParser):
 
 
 def request(url):
-    req = Request(url, headers={"User-Agent": "video-shotcraft/1.0 (Freesound SFX sourcing)"})
+    req = Request(url, headers={"User-Agent": "vmotion/1.0 (Freesound SFX sourcing)"})
     with urlopen(req, timeout=30) as response:
         data = response.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:

@@ -1,24 +1,24 @@
-// picker-carousel-feature-cycle — Picker Carousel 功能名吸附轮播（motion-lab 定稿转原生 Remotion）
-// 移动端风竖向选择器：焦点药丸不动、内容穿过它，每项停靠 0.45s 且带明显 outQuint
-// 减速吸附 + 4–5 帧静止；按到中心距离分层控制 opacity/字号/灰度，落定时药丸做
-// scaleY 1→1.06→1 极轻呼吸，左外侧固定方形 AI 徽标。
-// 设计坐标 480×270（DesignStage 等比放大），参数表数值以此坐标系标定。
-// 质感升级：纸面底加一处柔和顶光 + 极弱暗角颗粒；unicode 杂牌符号换成同一套 1.5 描边线性图标
-// （焦点行图标用唯一强调色）；药丸补顶沿内高光 + 两层软影；走位快段给列表纵向速度拖影
-// （吸附减速段自动归零）；AI 徽标改深色渐变 + 内高光 + 小星芒。时间轴与参数表数值不变。
-// 品牌轮：7 条占位功能名换成 video-shotcraft 的真实功能（镜头配方卡 → 实拍 → 运镜 → 踩点 → 音效 →
-// 工作台 → 渲染），图标同套重画；左侧 "AI" 徽标换成深底 app 图标里的「镜刻」标志。
+// picker-carousel-feature-cycle: Picker Carousel, feature names snapping in a carousel (a motion-lab final converted to native Remotion)
+// A mobile-style vertical picker: the focus pill stays still while the content passes through it, each item rests for 0.45s with a clear outQuint
+// decelerating snap + 4-5 frames of stillness; opacity / font size / grayscale are layered by distance to the center, and on settling the pill does a very light
+// scaleY 1→1.06→1 breath, with a fixed square AI badge on the left outside.
+// Design coordinates 480×270 (DesignStage scales up proportionally), and the parameter table values are calibrated in this coordinate system.
+// Quality upgrade: the paper base gets a soft top light + a very faint vignette and grain; the miscellaneous unicode symbols become one set of 1.5-stroke linear icons
+// (the focus row's icon uses the only accent color); the pill gets a top-edge inner highlight + two layers of soft shadow; fast segments of travel give the list a vertical speed trail
+// (automatically zero in the snap-deceleration segments); the AI badge becomes a dark gradient + inner highlight + a small sparkle. The timeline and parameter table values are unchanged.
+// Brand pass: the 7 placeholder feature names become vmotion's real features (shot recipe cards → real captures → camera moves → beat sync → sound effects →
+// workbench → render), the icons redrawn as one set; the "AI" badge on the left becomes the mark inside a dark-base app icon.
 import React from 'react';
 import { DesignStage, E, lerp, seg, useT } from '../../_fixtures/Motion';
 import { FONT, Grain, SpeedBlur, Vignette } from '../../_fixtures/Polish';
-import { ShotcraftMark } from '../../_fixtures/Brand';
+import { VmotionMark } from '../../_fixtures/Brand';
 
 export const PICKER_CAROUSEL_FEATURE_CYCLE_DURATION = 108; // 3600ms @30fps
 
 const PAPER = '#F3F3F1';
 const INK = '#111113';
 const MID = '#8A8A8F';
-const ROW_H = 34; // 单行高度
+const ROW_H = 34; // single row height
 const ITEMS = [
   'Shot recipe cards',
   'Real page captures',
@@ -29,7 +29,7 @@ const ITEMS = [
   'Remotion render',
 ];
 const ACCENT = '#5b63d3';
-// 16 网格线性图标（与 ITEMS 一一对应）：配方卡 / 截图取景 / 摄影机 / 节拍 / 扬声器 / 调参滑杆 / 渲染播放
+// 16-grid linear icons (one-to-one with ITEMS): recipe card / screenshot viewfinder / camera / beat / speaker / tuning slider / render play
 const ICONS: string[][] = [
   ['M4 2.5h8c.55 0 1 .45 1 1v9c0 .55-.45 1-1 1H4c-.55 0-1-.45-1-1v-9c0-.55.45-1 1-1z', 'M5.75 5.75h4.5', 'M5.75 8h4.5', 'M5.75 10.25h2.5'],
   ['M2.5 5.5v-3h3', 'M10.5 2.5h3v3', 'M13.5 10.5v3h-3', 'M5.5 13.5h-3v-3', 'M5.5 6h5v4h-5z'],
@@ -46,19 +46,19 @@ const Icon: React.FC<{ d: string[]; color: string }> = ({ d, color }) => (
     ))}
   </svg>
 );
-const STEPS = 5; // 五次吸附推进
-const HOLD = 5 / 14; // 每步末段静止占比（≈4–5 帧不动）
+const STEPS = 5; // five snapping advances
+const HOLD = 5 / 14; // fraction of stillness at the end of each step (≈4-5 frames not moving)
 
 export const PickerCarouselFeatureCycle: React.FC = () => {
   const t = useT();
 
-  // 主时间轴：t∈[0.05,0.95] 均分 5 步；步内前 (1-HOLD) 用 outQuint 吸附，末段静止
+  // main timeline: t∈[0.05,0.95] divided evenly into 5 steps; within a step the first (1-HOLD) uses outQuint to snap, the end is still
   const g = seg(t, 0.05, 0.95) * STEPS;
   const step = Math.min(STEPS - 1, Math.floor(g));
   const local = Math.min(1, g - step);
   const mv = E.outQuint(Math.min(1, local / (1 - HOLD)));
   const pos = step + mv;
-  // 列表纵向速度（设计 px/帧）：走位快段给一点竖向拖影，减速吸附与静止段自动归零
+  // list vertical speed (design px/frame): fast travel segments get a bit of vertical trail, the decelerating snap and still segments automatically go to zero
   const posAt = (tt: number) => {
     const gg = seg(tt, 0.05, 0.95) * STEPS;
     const st = Math.min(STEPS - 1, Math.floor(gg));
@@ -68,13 +68,13 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
   const dt = 0.5 / (PICKER_CAROUSEL_FEATURE_CYCLE_DURATION - 1);
   const vy = -(posAt(t + dt) - posAt(t - dt)) * ROW_H;
 
-  // 落定呼吸：吸附完成进入 HOLD 后，药丸 scaleY 1→1.06→1 极轻脉冲
+  // settling breath: after the snap completes and HOLD begins, the pill does a very light scaleY 1→1.06→1 pulse
   const land = Math.max(0, (local - (1 - HOLD)) / HOLD);
   const breath = land > 0 ? Math.sin(Math.min(1, land / 0.6) * Math.PI) * 0.06 : 0;
 
   return (
     <DesignStage bg={PAPER} raster="zoom">
-      {/* 纸面底 —— 与原采集页 paper() 容器一致 */}
+      {/* paper base: consistent with the container paper() of the original capture page */}
       <div
         style={{
           position: 'absolute',
@@ -84,7 +84,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
           fontFamily: FONT.sans,
         }}
       >
-        {/* 药丸身后的一抹落地光：把"焦点行"从纸面上托起来（只在中心一处） */}
+        {/* a smear of ground light behind the pill: lifts the "focus row" off the paper (only one spot, at the center) */}
         <div
           style={{
             position: 'absolute',
@@ -96,7 +96,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
             opacity: seg(t, 0, 0.05),
           }}
         />
-        {/* 选择器视口：300×(34×5) 居中，整体在开头 5% 内淡入 */}
+        {/* picker viewport: 300×(34×5) centered, fading in as a whole within the first 5% */}
         <div
           style={{
             position: 'absolute',
@@ -107,13 +107,13 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
             transform: 'translate(-50%,-50%)',
             overflow: 'hidden',
             opacity: seg(t, 0, 0.05),
-            // 上下各 26% 渐隐：改用 alpha 遮罩（不再叠纸色色块），底色是渐变也不会露出边界带
+            // 26% fade at top and bottom: uses an alpha mask (no longer overlaying paper-color blocks), so even with a gradient base no boundary band shows
             WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%)',
             maskImage: 'linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%)',
           }}
         >
-          {/* 焦点药丸：位置不动，仅落定时 scaleY 呼吸。
-              原采集页是 content-box，带 1px 边框需显式声明，否则高度差 2px */}
+          {/* focus pill: position stays, only scaleY breathes on settling.
+              The original capture page was content-box, and with a 1px border it must be declared explicitly, otherwise the height differs by 2px */}
           <div
             style={{
               position: 'absolute',
@@ -125,12 +125,12 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
               borderRadius: 999,
               background: 'linear-gradient(180deg, #ffffff 0%, #fbfbfa 100%)',
               border: '1px solid #E3E3E6',
-              // 顶沿内高光 + 近地实影 + 远地虚影（主光在上）
+              // top-edge inner highlight + near-ground solid shadow + far-ground soft shadow (key light on top)
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 0.5px 1px rgba(16,18,24,.06), 0 3px 9px -2px rgba(16,18,24,.09), 0 10px 22px -10px rgba(16,18,24,.12)',
               transform: `scaleY(${1 + breath})`,
             }}
           />
-          {/* 内容列：整列 translateY 穿过焦点药丸；快段带纵向速度拖影 */}
+          {/* content column: the whole column translateY passes through the focus pill; fast segments carry a vertical speed trail */}
           <SpeedBlur vx={0} vy={vy} amount={0.06} max={0.8}>
           <div
             style={{
@@ -142,7 +142,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
             }}
           >
             {ITEMS.map((txt, i) => {
-              // 按到中心距离分层：透明度两段线性、字号 17→14、颜色三档灰度
+              // layered by distance to the center: two-segment linear opacity, font size 17→14, three gray levels of color
               const d = Math.abs(i - pos);
               const k2 = Math.min(2, d);
               const o = k2 <= 1 ? lerp(k2, 1, 0.55) : lerp(k2 - 1, 0.55, 0.18);
@@ -163,7 +163,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
                     opacity: o,
                   }}
                 >
-                  {/* 图标仅在贴近焦点时浮现（d<0.625 内可见），焦点行用唯一强调色 */}
+                  {/* icons appear only near the focus (visible within d<0.625), and the focus row uses the only accent color */}
                   <span style={{ opacity: Math.max(0, 1 - d * 1.6), marginTop: 0.5 }}>
                     <Icon d={ICONS[i]} color={ACCENT} />
                   </span>
@@ -174,7 +174,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
           </div>
           </SpeedBlur>
         </div>
-        {/* 左外侧固定 app 图标：深色方形圆角里放 video-shotcraft「镜刻」标志（反白版），开头略滞后淡入 */}
+        {/* fixed app icon on the left outside: a dark rounded square holding the vmotion mark (reversed version), fading in slightly lagged at the start */}
         <div
           style={{
             position: 'absolute',
@@ -192,7 +192,7 @@ export const PickerCarouselFeatureCycle: React.FC = () => {
             opacity: seg(t, 0.02, 0.09),
           }}
         >
-          <ShotcraftMark size={16} tone="dark" />
+          <VmotionMark size={16} tone="dark" />
         </div>
         <Vignette strength={0.12} inner={0.5} color="#2a2c36" />
         <Grain opacity={0.045} scale={0.25} />

@@ -1,50 +1,39 @@
 ---
 name: scan-bracket-sweep
-一句话: 文档弹到中央，四角落下 L 形取景括号，一条扫描光带拖着渐变尾迹在文档上往复扫 5 趟——文档全程静止，只有光在读它
-适用: "正在解析/校验这份内容"的过程镜头；文档类产品的能力演示；上传→分析链路的中段
-时长: 约5.0s（150f@30fps）
-能量: 中低（机械、克制，节奏全在往复扫掠的呼吸上）
+summary: a document pops to the center, L-shaped viewfinder brackets drop onto its four corners, and a scan light band dragging a gradient trail sweeps back and forth over the document 5 passes: the document stays still throughout, and only the light is reading it
+Use for: process shots of "this content is being parsed / verified"; capability demos of document products; the middle of an upload -> analysis chain
+duration: about 5.0s (150f@30fps)
+energy: medium-low (mechanical and restrained, with the rhythm all in the breathing of the back-and-forth sweep)
 ---
 
-## 意图
-让观众看懂"这份东西正在被机器逐行读过"。取景括号先把目标框住（宣布检查
-对象），扫描光带再往复走完全篇（宣布检查过程）。命门是**文档本身完全静止**：
-一旦文档也在动，观众就分不清是"被检查"还是"在加载"。
+## Intent
+Let the viewer see that "this thing is being read line by line by a machine". The viewfinder brackets first frame the target (announcing the object of inspection), and the scan light band then travels back and forth through the whole piece (announcing the process of inspection). The lifeline is that **the document itself is completely still**: once the document also moves, the viewer cannot tell whether it is "being inspected" or "loading".
 
-## 动效核心
-- 文档 `seg(0→0.11, outCubic)` 从 scale 0.86 弹到 1，opacity 走 `dp*3`
-  提前满亮，落位比缩放早——先"在了"再"稳了"
-- 四角 34px 的 L 形括号按 `i*0.022` stagger 依次落位，各 0.055 走完，
-  从外侧沿对角带 8px 位移收进来（overshoot 缓动，约 8% 轻过冲再落定）
-- 扫描窗口 `t 0.17→0.95` 严格 linear 切成 5 趟，趟内 `inOutSine`
-  两端慢中间快，末尾留 12% 完全停顿（`local=(raw-pi)/0.88`）
-- 光带 = 1.2px 靛蓝光芯 + 10px 对称柔辉 + 拖尾；拖尾最长 82px、`SCAN .2→0`
-  正片叠底，长度随扫描速度伸缩（趟末停顿处收成 0，换向不跳）；方向随 `dir`
-  翻转：下行时挂在光带上方、上行时挂在下方，渐变同步反向
-- 光芯经过的表格行被轻微照亮（行底 SCAN 9%，高斯衰减）——光在读，文档不动
-- 整条光带裁在与文档同 10px 圆角的 `overflow:hidden` 层里，
-  `0.16→0.20` 淡入、`0.93→0.99` 淡出
+## Motion core
+- The document pops from scale 0.86 to 1 with `seg(0→0.11, outCubic)`, with opacity running `dp*3` to full brightness early, landing before the scale finishes: first "it's there", then "it's steady"
+- The four 34px L-shaped corner brackets land in turn with `i*0.022` stagger, each finishing in 0.055, closing in from outside along the diagonal with an 8px displacement (overshoot easing, about 8% light overshoot before settling)
+- The scan window `t 0.17→0.95` is cut strictly linearly into 5 passes, and within a pass `inOutSine` is slow at both ends and fast in the middle, with 12% left fully paused at the end (`local=(raw-pi)/0.88`)
+- Light band = a 1.2px indigo core + a 10px symmetric soft glow + a trail; the trail is up to 82px long, `SCAN .2→0` multiply blend, with the length scaling with scan speed (collapsing to 0 at the paused end of a pass, so it does not jump on reversal); the direction flips with `dir`: going down it hangs above the band, going up it hangs below, with the gradient reversing in sync
+- Table rows the light core passes are lit slightly (row background SCAN 9%, Gaussian falloff): the light reads, the document does not move
+- The whole light band is clipped inside an `overflow:hidden` layer with the same 10px corner radius as the document, fading in `0.16→0.20` and fading out `0.93→0.99`
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 文档弹入 | scale 0.86→1，t 0→0.11 outCubic | 起始值低于 0.8 就成了"从远处飞来"，弹入要小幅度才像 UI |
-| 取景括号 | 臂长 34px、圆头描边 1.6px、外扩 −7px；stagger 0.022 / 各 0.055 | 四角同时出现读作静态边框；差 0.022 就够读出"依次落下" |
-| 扫描趟数 | PASSES=5，窗口 t 0.17→0.95 linear | 3 趟不够读作"往复"，7 趟以上在 5s 内每趟太快 |
-| 趟内缓动 | inOutSine + 末尾 12% 停顿 | 停顿是"看清了这一趟"的换气位；去掉就成了匀速来回摆 |
-| 光带 | 1.2px 光芯 + 柔辉 + ≤82px 拖尾 SCAN .2→0（multiply） | 线太粗（>4px）读作遮罩边缘而不是光；拖尾用黑灰会读成脏污 |
-| 拖尾方向 | 下行 top:−tail / 上行 top:0，渐变一并翻转；tail 随速度 | 只翻其一 → 拖尾跑到运动前方，读作"光在往回吸"；定长拖尾换向时会整块跳到另一侧 |
-| 裁切层 | 与文档同 10px 圆角 overflow:hidden | 漏到文档外就是"扫画面"不是"扫文档" |
+| Document pop-in | scale 0.86 -> 1, t 0 -> 0.11 outCubic | A start value below 0.8 becomes "flying in from afar"; the pop-in should be small to feel like UI |
+| Viewfinder brackets | arm length 34px, round-cap stroke 1.6px, expanded outward −7px; stagger 0.022 / 0.055 each | All four corners appearing together reads as a static border; a 0.022 offset is enough to read "dropping in one by one" |
+| Scan passes | PASSES=5, window t 0.17 -> 0.95 linear | 3 passes are not enough to read as "back and forth"; 7 or more are each too fast within 5s |
+| In-pass easing | inOutSine + a 12% pause at the end | The pause is the breathing spot of "I saw this pass clearly"; remove it and it becomes a constant-speed swing |
+| Light band | 1.2px core + soft glow + a trail of <=82px SCAN .2 -> 0 (multiply) | A line that is too thick (>4px) reads as the edge of a mask rather than light; a black-gray trail reads as dirt |
+| Trail direction | going down top:−tail / going up top:0, with the gradient flipped together; tail follows speed | Flipping only one: the trail runs ahead of the motion and reads as "the light being sucked back"; a fixed-length trail jumps wholesale to the other side on reversal |
+| Clipping layer | the same 10px corner radius as the document, overflow:hidden | Leaking outside the document makes it "scanning the picture" rather than "scanning the document" |
 
-## 已知坑
-- 光带必须裁在文档 bbox 内，且圆角与文档一致——漏出一点就丢掉"扫描
-  这份文档"的语义
-- 拖尾的 `top` 和 gradient 方向是两处独立写法，改扫描方向时必须同改，
-  漏一处就出现"尾迹在前"的反物理观感
-- 括号的 34px 臂长与 −7px 外扩是按 300×178 的文档尺寸配的；换真实截图
-  要按新尺寸重算，臂长超过短边 1/4 就压住内容
-- 两个颜色变量：INK（括号 + 正文）与 SCAN（光芯 + 柔辉 + 拖尾 + 行照亮），换肤只改这两个
+## Known pitfalls
+- The light band must be clipped inside the document's bbox, with the same corner radius as the document: any leak loses the semantics of "scanning this document"
+- The trail's `top` and the gradient direction are two independent places in the code; when changing the scan direction, change both, and missing one gives the anti-physical look of "the trail in front"
+- The brackets' 34px arm length and −7px outward expansion were set for a 300×178 document size; when switching to a real screenshot recompute for the new size, and an arm longer than 1/4 of the short side covers the content
+- Two color variables: INK (brackets + body text) and SCAN (light core + soft glow + trail + row lighting); to reskin, change only these two
 
-## 参考实现
+## Reference implementation
 demos/effects/scan-bracket-sweep/
-（ScanBracketSweep.tsx）
+(ScanBracketSweep.tsx)

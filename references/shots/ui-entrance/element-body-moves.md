@@ -1,37 +1,33 @@
 ---
 name: element-body-moves
-一句话: 元素身体感——contact-shadow-lift 接触阴影离面抬升：卡抬起时桌上的阴影同步放大变淡，纸片离桌被阴影证明
-适用: 给"位置在变"之外补"身体在变"：卡片点名给悬浮证据；配 2.5D 运镜与逐张点名
-时长: A 150f 5s
-能量: A 低中
+summary: Element body feel. Contact-shadow-lift: as a card lifts, the shadow on the table grows and fades in sync, and the paper leaving the table is proven by its shadow.
+use_when: Adds "the body is changing" on top of "the position is changing": gives a called-out card evidence of hovering; pairs with 2.5D camera moves and card-by-card call-outs
+duration: A 150f 5s
+energy: A low-medium
 ---
 
-## 意图
-库内运动卡全在管"位置在变"——飞入、滑动、弹跳，元素本身始终是刚体。
-这一式管**身体在变**：给悬浮一个可信的证据——卡抬起时正下方阴影同步放大变淡，
-纸片离桌，staging 法则给 2.5D 运镜垫的物理台词。与 CameraMotionBlur 的区别：
-快门拖影是相机的事，离面抬升是身体的事。
+## Intent
+All the motion cards in the library handle "the position is changing": flying in, sliding, bouncing, with the element itself always a rigid body. This variant handles **the body is changing**: it gives hovering a believable piece of evidence. When a card lifts, the shadow directly under it grows and fades in sync, the paper leaves the table, and the staging principle supplies the physical line for a 2.5D camera move. The difference from CameraMotionBlur: shutter trails are the camera's business, while lift off the surface is the body's business.
 
-## 选型
-| 式 | 做法 | 适用 |
+## Variant selection
+| Variant | Method | Use for |
 |----|------|------|
-| A contact-shadow-lift | 斜俯拍桌面（rotateX 24°→20°）上卡沿法线 translateZ 96px + scale 1.05；阴影是躺在桌面 z=0 的两层独立实体（接触核 + 环境影），随抬升变大、变虚、变淡、向背光侧偏移；点名卡落回 8f in-cubic + 2f 微压卡壳，末张选定卡弹簧抬起后停在空中 | 逐张点名强调；2.5D 段落的离面铺垫 |
+| A contact-shadow-lift | On a table seen from an oblique top-down angle (rotateX 24 to 20 degrees), the card moves translateZ 96px along its normal + scale 1.05. The shadows are two independent bodies lying on the table at z=0 (contact core + ambient shadow) that grow, blur, fade and shift toward the unlit side as the card lifts. The called-out card drops back with an 8f in-cubic + 2f slight press (card shell), and the last selected card springs up and then stays in the air | Card-by-card call-outs; lift-off groundwork for 2.5D segments |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 抬升幅度 | 2D：−28px + scale 1.08；2.5D 斜俯拍：translateZ 96px + scale 1.05（屏幕可见位移 40–50px） | 判例锁死：屏幕可见位移 <12px 禁用（见已知坑） |
-| A 阴影 | 独立 div（2D 用椭圆径向渐变；2.5D 用与卡同形的圆角矩形 + blur）：接触核 α 0.32→0.14、blur 3→25px；环境影 α 0.09→0.22、blur 14→54px、向右下偏移；卡本体不带外阴影 | box-shadow 跟卡走，给不出"影子留在桌上" |
-| A 落地 | scale 0.99 卡壳 2f 再 5f 回弹到 1 | 无微压读作飘落，没有重量 |
-| 收尾 | 末张选定后悬停 ~50f | 若要循环，把末张改成同样落回 |
+| A lift amount | 2D: -28px + scale 1.08; 2.5D oblique top-down: translateZ 96px + scale 1.05 (visible screen displacement 40-50px) | Locked by precedent: do not use when the visible screen displacement is under 12px (see known pitfalls) |
+| A shadow | Independent divs (2D uses an elliptical radial gradient; 2.5D uses a rounded rectangle of the same shape as the card + blur): contact core alpha 0.32 to 0.14, blur 3 to 25px; ambient shadow alpha 0.09 to 0.22, blur 14 to 54px, offset to the lower right; the card body carries no outer shadow | A box-shadow follows the card and cannot give "the shadow stays on the table" |
+| A landing | scale 0.99 press for 2f then 5f rebound to 1 | Without a slight press it reads as floating down, with no weight |
+| Ending | After the last card is selected, hover for about 50f | For a loop, make the last card drop back the same way |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- A 微幅加码判例：原案 8px 抬升不可感，加码到 28px 才过——实战禁回调到 12px 以下，宁可不用不可用弱
-- A 一次只抬一张——两张同时离桌，观众找不到被点名的是谁（P4）
-- 声音：抬起轻吸/落回轻放（sound-design §4.5）
+## Known pitfalls
+- The demo passed tuning on grayscale / placeholder material; the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.
+- A's small-amplitude boost precedent: the original 8px lift was not perceptible and only passed when boosted to 28px. In real use never dial it back below 12px; better not to use it than to use it weakly.
+- A lifts only one card at a time: if two leave the table at once, the viewer cannot find which one was called out (P4).
+- Sound: a light suction on lift and a gentle set-down on landing (sound-design section 4.5).
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/element-body-moves/
-（ContactShadowLift.tsx：porcelain 斜俯拍桌面上三张 video-shotcraft 镜头配方卡「Pick your shot.」，扫—扫—选，选定卡是带标志的 Logo sting）
+(ContactShadowLift.tsx: three vmotion shot recipe cards "Pick your shot." on a porcelain oblique top-down table, sweep, sweep, select; the selected card is a Logo sting with a mark)

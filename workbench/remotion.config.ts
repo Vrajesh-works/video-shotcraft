@@ -1,6 +1,6 @@
-// Remotion CLI（Studio / 渲染导出）打包配置：与 vite.config.ts 的 @proj/@demos 策略保持一致。
-// 未链接成片工程时自动落到 proj-stub 降级实现；symlinks:false 让符号链接按
-// 虚拟路径解析，裸导入落回本工程 node_modules（避免 react/remotion 双实例）。
+// Remotion CLI (Studio / render export) bundling config: kept consistent with the @proj/@demos strategy in vite.config.ts.
+// With no film project linked it falls back to the proj-stub implementation; symlinks:false makes symlinks resolve by
+// their virtual path, so bare imports land in this project node_modules (avoiding two copies of react/remotion).
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { Config } from "@remotion/cli/config";
@@ -23,7 +23,7 @@ Config.overrideWebpackConfig((c) => ({
   },
 }));
 
-// 与 template/remotion.config.ts 同口径：jpeg 帧、ANGLE GL（three/WebGL 镜头要它）、并发 4
+// Same settings as template/remotion.config.ts: jpeg frames, ANGLE GL (three/WebGL shots need it), concurrency 4
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setChromiumOpenGlRenderer("angle");

@@ -1,13 +1,13 @@
-// 卡拉OK填色随读（karaoke-fill-sync）——旁白读到哪个词，哪个词就从左到右被填亮。
-// 两行居中标语 "FRAME MOTION / CRAFT SHOTS"（video-shotcraft 短句 Frame motion. Craft the shot. 的四词版），
-// 每个词双层同文本叠放：底层低透明墨色未读字，
-// 上层用 mask 按词内进度线性揭开（逐词独立叠层，揭开百分比即词内进度，无需量测词宽；
-// 揭开前沿是 ±4% 的柔边而不是硬切口）。正在读的词填强调色，读完 10f 内退成主墨色——
-// 强调色只属于"此刻"。词级时间表模拟语速：FRAME 20–38、MOTION 42–75（长词慢读）、
-// CRAFT 85–103、SHOTS 107–130，词间停顿（换气）。
-// 读指：正在填的词底下 8px 强调色圆角下划线，右缘跟随填充前沿；读完从左往右收掉（6f），不留线。
-// 底部一条旁白波形作静音预览的参照：词内起伏、换气处回落，已播部分着色。
-// 0–19f hold；130–149f 真静止（最后的退色 / 收线在 f140 前完成）。
+// karaoke-fill-sync: karaoke fill follows the reading: whichever word the narration reads, that word is filled bright from left to right.
+// A two-line centered tagline "FRAME MOTION / CRAFT SHOTS" (a four-word version of the vmotion phrase Frame motion. Craft the shot.),
+// each word is stacked in two layers of the same text: the bottom layer is the unread word in low-opacity ink,
+// and the top layer is revealed by a mask linearly according to in-word progress (each word has its own overlay, the reveal percentage is the in-word progress, no need to measure word width;
+// the reveal front is a +/-4% soft edge rather than a hard cut). The word being read is filled with the accent color and within 10f after being read it settles to the main ink color,
+// so the accent color belongs only to "this moment". The word-level timetable simulates speaking pace: FRAME 20-38, MOTION 42-75 (a long word read slowly),
+// CRAFT 85-103, SHOTS 107-130, with pauses between words (breaths).
+// Reading finger: an 8px accent rounded underline under the word being filled, its right edge following the fill front; after reading it retracts from left to right (6f), leaving no line.
+// A narration waveform at the bottom serves as a silent-preview reference: undulating within words, dropping at breaths, with the already-played part colored.
+// 0-19f hold; 130-149f truly still (the final color settle / line retraction finishes before f140).
 import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
@@ -29,7 +29,7 @@ const LINES: Word[][] = [
 ];
 const ALL = LINES.flat();
 const SIZE = 150;
-const FEATHER = 4; // 揭开前沿柔边（%）
+const FEATHER = 4; // soft edge of the reveal front (%)
 const ACC = [91, 99, 211]; // G.accent
 const INK = [23, 24, 28]; // G.ink1
 
@@ -37,23 +37,23 @@ const rgbMix = (a: number[], b: number[], k: number) =>
   `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
 
 const KaraokeWord: React.FC<{ word: Word; frame: number }> = ({ word, frame }) => {
-  // 词内 linear 填充进度，clamp 保证读完保持（跟语速，不加缓动）
+  // In-word linear fill progress, clamped so it holds after reading (follows speaking pace, no easing added)
   const p = interpolate(frame, [word.start, word.end], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const edge = p * (100 + FEATHER * 2) - FEATHER; // 柔边中心（%），p=0/1 时完全藏 / 完全露
+  const edge = p * (100 + FEATHER * 2) - FEATHER; // soft edge center (%), fully hidden / fully revealed at p=0/1
   const mask = `linear-gradient(90deg, #000 ${(edge - FEATHER).toFixed(2)}%, transparent ${(edge + FEATHER).toFixed(2)}%)`;
-  const settle = ramp(frame, word.end, 10, EASE.out); // 读完退成主墨色
+  const settle = ramp(frame, word.end, 10, EASE.out); // after reading it settles to the main ink color
   const fillColor = rgbMix(ACC, INK, settle);
-  // 读指：读中跟随前沿，读完 6f 从左往右收掉
+  // Reading finger: follows the front while reading, retracts from left to right over 6f after reading
   const retract = ramp(frame, word.end, 6, EASE.swift);
   const showLine = frame >= word.start && retract < 1;
   return (
     <span style={{ position: 'relative', display: 'inline-block' }}>
-      {/* 底层：低透明墨色未读字 */}
+      {/* Bottom layer: low-opacity ink unread word */}
       <span style={{ color: 'rgba(23,24,28,0.13)' }}>{word.text}</span>
-      {/* 上层：按进度从左到右柔边揭开 */}
+      {/* Top layer: revealed from left to right with a soft edge by progress */}
       {p > 0 && (
         <span style={{
           position: 'absolute', inset: 0, color: fillColor,
@@ -62,7 +62,7 @@ const KaraokeWord: React.FC<{ word: Word; frame: number }> = ({ word, frame }) =
           {word.text}
         </span>
       )}
-      {/* 读指下划线：右缘跟随填充前沿，读完从左收 */}
+      {/* Reading finger underline: right edge follows the fill front, retracts from the left after reading */}
       {showLine && (
         <span style={{
           position: 'absolute', bottom: -6, height: 8, borderRadius: 4,
@@ -75,7 +75,7 @@ const KaraokeWord: React.FC<{ word: Word; frame: number }> = ({ word, frame }) =
   );
 };
 
-// 旁白波形：48 根竖条，按"此刻是否在读词"给包络，确定性哈希给起伏
+// Narration waveform: 48 vertical bars, envelope given by "whether a word is being read at this moment", undulation from a deterministic hash
 const BARS = 48;
 const WAVE_W = 560;
 const WAVE_T0 = 14;
@@ -101,7 +101,7 @@ export const KaraokeFillSync: React.FC = () => {
     <div style={{ width: 1920, height: 1080, position: 'relative', overflow: 'hidden', fontFamily: FONT.sans }}>
       <Backdrop tone="light" light={{ x: 0.5, y: 0.22 }} accent="#5b63d3" />
 
-      {/* 标语：两行居中 */}
+      {/* Tagline: two lines, centered */}
       <div style={{
         position: 'absolute', left: 0, right: 0, top: 0, bottom: 60,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -116,14 +116,14 @@ export const KaraokeFillSync: React.FC = () => {
         ))}
       </div>
 
-      {/* 旁白波形：已播部分强调色，未播部分淡墨 */}
+      {/* Narration waveform: played part in the accent color, unplayed part in pale ink */}
       <div style={{
         position: 'absolute', left: 960 - WAVE_W / 2, top: 860, width: WAVE_W, height: 56,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         {Array.from({ length: BARS }, (_, i) => {
           const u = i / (BARS - 1);
-          const at = WAVE_T0 + u * (WAVE_T1 - WAVE_T0); // 这根条对应的旁白时刻
+          const at = WAVE_T0 + u * (WAVE_T1 - WAVE_T0); // the narration moment this bar corresponds to
           const env = speechAt(at);
           const amp = 0.12 + env * (0.35 + 0.65 * h(i * 3 + 1));
           const played = u <= playhead;

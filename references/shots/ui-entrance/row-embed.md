@@ -1,36 +1,36 @@
 ---
 name: row-embed
-一句话: 内容行像卡片一样从空中降下、rotateX 收平、嵌入瞬间底边亮一道强调色的缝
-适用: "结构化数据长进页面"的详情页/列表镜头；行级内容的批量入场
-时长: 约 2s（12–68f）
-能量: 中
+summary: Content rows descend from the air like cards, flatten via rotateX, and at the moment of embedding a seam of accent color lights up along the bottom edge.
+use_when: Detail-page / list shots about "structured data growing into the page"; batch entrance of row-level content
+duration: about 2s (12-68f)
+energy: medium
 ---
 
-## 意图
-详情页的行不是"显示出来"而是"长进去"——每一行从空中降下并严丝合缝嵌入页面布局，嵌入瞬间的强调色缝是"咔哒"扣上的视觉拟音。
+## Intent
+The rows of a detail page are not "displayed" but "grown in": each row descends from the air and fits precisely into the page layout, and the accent seam at the moment of embedding is the visual foley of a "click" snapping shut.
 
-## 动效核心
-- 行按越落越快的节拍逐条从上空飞入（末段带速度砸进槽位 + 纵向运动模糊），rotateX 从仰角收平，scale 略过冲后 press 回弹
-- 行位先盖页面真实底色补丁 + 极淡虚线槽位框占位，落地后补丁消失让纹理透出；槽位接触影随行接近收紧变实
-- 嵌入瞬间行底边一道 2px 强调色缝从中心向两侧展开后淡出
-- 相机同时缓缓下摇并微推近，行雨与运镜并行；取景全程被页面铺满
+## Motion core
+- Rows fly in from above one after another at a beat that gets faster and faster (the last stretch slams into the slot with speed + vertical motion blur), rotateX flattens from an upward tilt, and scale overshoots slightly before a press rebound.
+- The row position is first covered by a patch of the page's real background color + a very faint dashed slot outline as a placeholder; after landing the patch disappears and lets the texture show through. The slot's contact shadow tightens and solidifies as the row approaches.
+- At the embedding moment a 2px accent seam along the row's bottom edge spreads from the center to both sides and then fades out.
+- The camera slowly tilts down and pushes in slightly at the same time, with the rain of rows and the camera move in parallel; the framing is filled by the page throughout.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 节拍 | cue = 12/22/31/39/46（间隔 10→7 递减），飞行 12f，最后一行 58f 落地、强调色缝 66f 收尾 ≤ 镜头 68f 预算 | 先算"最后一行何时落地"再定 cue 间隔——节拍×行数要对预算（同 document-typewriter-reveal 卡的核心算术） |
-| 飞行姿态 | `perspective(900px) translateY(−120·air) rotateX(16°·air)`，进度缓动 bezier(.5,0,.8,.75)（末段仍有速度），scale 1.06→0.995 再 4f press-bounce 回 1 | rotateX 收平是"嵌入"的关键读感；纯垂直下落读作贴纸 |
-| 飞行体 | backgroundImage 取整页截图、backgroundPosition 负偏移裁出该行 | 纹理裁片不重绘内容（Q1）——重绘的行和页面字体渲染有肉眼可见差异 |
-| 空槽补丁 | 行位先盖页面真实底色 #f9f6f1 patch（逐像素采样，偏白会读成一整块白板）+ 20% 虚线槽位框，落地后 2f 消失 | 无补丁时纹理里烤入的行会先透出来，飞入变成"重影" |
-| 嵌入闪光 | 底边 2px 强调色缝（两端羽化）从中心向两侧 5f 展开（Easing.out cubic）、8f 淡出，带 7px 辉光 | 缝只在底边、只闪一次；四边都闪读作选中框 |
-| 相机 | cy 500→740、zoom 1.12→1.25，68f 缓动下摇 + 微推 | 运镜与行雨并行制造"边看边长"的感觉；相机若等行落完再动，镜头会拖；起止两端都要让页面铺满画框，露出页顶/页底外就是空白死区 |
+| Beat | cue = 12/22/31/39/46 (interval decreasing 10 to 7), flight 12f, the last row lands at 58f and the accent seam finishes at 66f, within the shot's 68f budget | Work out "when does the last row land" first, then set cue intervals: beat x row count must fit the budget (the same core arithmetic as the document-typewriter-reveal card) |
+| Flight posture | `perspective(900px) translateY(-120*air) rotateX(16deg*air)`, progress easing bezier(.5,0,.8,.75) (still has speed at the end), scale 1.06 to 0.995 then a 4f press-bounce back to 1 | rotateX flattening is the key read of "embedding"; a purely vertical drop reads as a sticker |
+| Flying body | backgroundImage takes the full-page screenshot, backgroundPosition with a negative offset crops out that row | Texture crops do not redraw the content (Q1); redrawn rows differ visibly from the page in font rendering |
+| Empty-slot patch | The row position is first covered by a patch of the page's real background color #f9f6f1 (sampled pixel by pixel; too white reads as a whole white board) + a 20% dashed slot outline, disappearing 2f after landing | Without the patch the row baked into the texture shows through first, and the fly-in becomes a "ghost image" |
+| Embed flash | A 2px accent seam on the bottom edge (feathered at both ends) spreads from the center to both sides in 5f (Easing.out cubic), fades out in 8f, with a 7px glow | The seam is only on the bottom edge and flashes only once; flashing on all four sides reads as a selection box |
+| Camera | cy 500 to 740, zoom 1.12 to 1.25, slow tilt down + slight push over 68f | The camera move in parallel with the rain of rows creates the feel of "growing as you watch"; if the camera waits for the rows to finish before moving, the shot drags; at both start and end the page must fill the frame, and showing beyond the page top / bottom is a blank dead zone |
 
-## 声音
-段落切入钉 transition-soft（模板片钉在 f475）；行落地不逐条配音——行数多、间隔匀时逐条 pop 会机枪化，靠画面的强调色缝做"视觉拟音"即可（S2 反面自检）。
+## Sound
+The section entry pins transition-soft (pinned at f475 in the template film); rows landing do not get a sound each: with many rows at even intervals, a pop per row turns into machine-gun, so the accent seam on screen serves as "visual foley" (S2 reverse self-check).
 
-## 已知坑
-- 飞入终点必须是页面布局真实槽位、落地即嵌入（Q9）——要"从空中飞入，嵌入 dashboard"；悬浮其上不落地会显得假
-- 强调色缝等光效必须裁进承载元素圆角边界内（Q4 判例），光溢出圆角是廉价感典型来源
+## Known pitfalls
+- The fly-in destination must be the real slot of the page layout, embedding on landing (Q9): it should be "flying in from the air, embedding into the dashboard"; hovering above without landing looks fake.
+- Lights such as the accent seam must be clipped inside the rounded-corner boundary of the host element (Q4 precedent); light spilling past the rounded corners is a typical source of cheapness.
 
-## 参考实现
-demos/ui-entrance/row-embed/RowEmbed.tsx（原 template/src/aifl/live/SceneDetail.tsx）
+## Reference implementation
+demos/ui-entrance/row-embed/RowEmbed.tsx (originally template/src/aifl/live/SceneDetail.tsx)

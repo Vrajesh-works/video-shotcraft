@@ -200,7 +200,7 @@ function compile(file, fixture) {
 }
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotcraft-platform-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vmotion-platform-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, "public"));
   fs.mkdirSync(path.join(dir, "proj"));

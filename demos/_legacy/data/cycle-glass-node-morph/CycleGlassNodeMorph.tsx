@@ -1,5 +1,5 @@
-// cycle-glass-node-morph — 单主体缩入机制图，循环标签随后被上升的玻璃节点接管。
-// 运动顺序：上下文主体 → 对角擦除 → 循环箭头与标签 → 连续推近 → 节点托起 → 诊断标记。
+// cycle-glass-node-morph: a single subject shrinks into a mechanism diagram, then the cycle labels are taken over by a rising glass node.
+// Motion order: context subject -> diagonal wipe -> cycle arrows and labels -> continuous push-in -> node lifts -> diagnostic marker.
 import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 import { DesignStage, E, lerp } from '../../_fixtures/Motion';

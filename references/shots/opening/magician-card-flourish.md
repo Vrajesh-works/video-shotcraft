@@ -1,73 +1,73 @@
 ---
 name: magician-card-flourish
-一句话: 午夜蓝暗场上蓝色星芒闪现 0.3s（X 形针状光束旋转 90°+中心辉光放射小光芒），卡片从闪光点弹射而出——极速自旋弧线飞向镜头、自旋随靠近衰减、瞬间硬定格（卡高 86% 画高）、光脉冲 + sheen 扫光，右侧文案随后逐行揭示
-适用: 单张卡片/海报/封面的魔术性登场（片头主视觉、产品卡揭晓）；纯黑暗场；需要"变出来"仪式感的爆点
-时长: 156f（闪光 0.3s + 飞行 1.6s + 定格/扫光/文案揭示 + hold 3.3s；全段 5.2s）
-能量: 高（一次性爆点，定格后即静）
-标签: ui-entrance、effects
+summary: On a midnight-blue dark stage a blue starburst flashes for 0.3s (X-shaped needle beams rotating 90 degrees + a central glow radiating small spikes), and the card is shot out of the flash point: spinning at extreme speed along an arc toward the lens, the spin decaying as it approaches, an instant hard freeze (card height 86% of frame height), a light pulse + sheen sweep, and the copy on the right revealed line by line afterward.
+use_when: A magical entrance for a single card/poster/cover (opener key visual, product card reveal); pure black dark stage; a burst that needs the ceremony of "conjured out of nowhere"
+duration: 156f (flash 0.3s + flight 1.6s + freeze/sweep/copy reveal + hold 3.3s; whole passage 5.2s)
+energy: High (a one-time burst, still right after the freeze)
+tags: ui-entrance, effects
 ---
 
-## 意图
-魔术师甩牌：一道蓝色星芒闪过，卡片仿佛从光里被变出来——从画面
-中心极远处（视觉上一个小点）弹射而出，沿弧线极速自旋飞向镜头，
-到达中心瞬间硬定格成近满幅展示。三个魔术感命门：**闪光先行**
-（光是"变"的仪式，0.3s 短促干脆）、**弹射节奏**（起飞慢速蓄力→
-急加速踢出→弧线段减速抵达，slow-in→burst→decelerating arc）、
-**定格即静**（无减速尾巴无回弹，13 整圈自旋保证定格恰为正面）。
+## Intent
+A magician flicking a card: a blue starburst flashes past and the card seems to be conjured out of the light. It is shot out
+from extremely far at the center of the frame (visually a small dot), flies toward the lens along an arc spinning at extreme speed,
+and hard-freezes into a near-full-frame display the instant it reaches the center. The three lifelines of the magic feel: **the flash goes first**
+(light is the ritual of the "conjuring", 0.3s short and crisp), **the shooting-out rhythm** (slow takeoff to gather power ->
+sudden acceleration kick -> a decelerating arc segment on arrival, slow-in -> burst -> decelerating arc),
+**freeze means stillness** (no deceleration tail, no rebound, and 13 whole spin turns guarantee the freeze lands exactly face-on).
 
-## 动效核心
-- 开场星芒（用户参考图 IMG_2505 逐轮收敛的最终形态）：
-  - X 形**对角**针状光束（-38°/52° 起始），闪光期间整体**动态旋转
-    90°**（easeInOut）；长轴 840/短轴 420（比例 2:1）
-  - 光束纯饱和蓝（#3f9bff→#2277f2 贯穿全长，白段只留根部 5%），
-    每轴三层：宽糊辉光包层 + 明亮主束 + 过曝细芯
-  - 中心**不是白球**：极小亮点（26px）+ 蓝辉光晕（140px）+ 一圈
-    10 根长短相间放射短刺（随星芒反向缓转）
-  - 节奏：渐亮 2.5f → 微闪 → 坍缩，9f（0.3s）完
-- 弹射飞行：闪光点 = 落点（画面左 1/3，cx=700）极远（scale≈0.11）出发，
-  真透视 scale=F/(F+z)（z 14000→0）；行程曲线 slow-in（前 14% 时间走 6%）
-  →斜率跳变弹射→easeOut(cubic) 减速；正弦单拱弧线向右上荡出（经过日后
-  文案的位置）再收回落点；飞行中卡带一圈蓝色辉光，被运动模糊拖成光尾
-- 自旋：沿卡片对角线轴 13 整圈；前 40% 行程近匀速极快，后 60%
-  角速度 2.4 次幂衰减（越近镜头转越慢），整圈数保证定格正面
-- 定格：f=57（TAKEOFF+48）全量冻结，卡高 ≈86% 画面高；落定瞬间一圈与卡同形的
-  蓝色光脉冲从卡边外扩淡出（22f），卡后背光与舞台主光同时亮起（闪光期舞台压暗，
-  让星芒是唯一光源）
-- 扫光：定格稳 8f 后 sheen 斜带左→右一次扫过（screen 叠加，裁进圆角）
-- 卡面：深海军蓝 video-shotcraft「Launch Film」首映票——品牌行（标志 + 小写字标）、中心
-  video-shotcraft 标志托在同心细环 + 交叉针线上（开场星芒"留在卡上"；环与针线从标志外缘
-  起，不从取景框开口里穿过）、58px 大字标题（定格后 ≈100px）、mono 票根行；徽记区一层
-  全息箔垫在标志下面，色相随自旋角滚动（飞行中流光、定格即冻结）；卡背中心也是标志
-- 右侧文案（定格后）：眉题 NOW SHOWING 字距收拢 63f → 132px 标题「Craft / the shot.」两行升起 67/74f →
-  36px 副文「Cinematic product videos, crafted by your agent.」逐词 86f
-- 卡片按定格尺寸（×1.72）布局、CSS zoom 栅格化，飞行只做缩小——定格帧文字锐利（Q2）
+## Motion core
+- Opening starburst (the final form after round-by-round convergence on the user's reference image IMG_2505):
+  - X-shaped **diagonal** needle beams (starting at -38 deg/52 deg), and during the flash the whole thing **rotates dynamically
+    90 deg** (easeInOut); long axis 840 / short axis 420 (ratio 2:1)
+  - Beams are pure saturated blue (#3f9bff->#2277f2 along the full length, with the white segment kept only at the root 5%),
+    three layers per axis: a wide soft glow envelope + a bright main beam + an overexposed thin core
+  - The center is **not a white ball**: a tiny bright dot (26px) + a blue glow halo (140px) + a ring of
+    10 radiating short spikes of alternating length (slowly counter-rotating against the starburst)
+  - Rhythm: brightens over 2.5f -> micro flicker -> collapse, done in 9f (0.3s)
+- Shooting-out flight: flash point = landing point (left third of the frame, cx=700), departing from extremely far (scale~0.11),
+  true perspective scale=F/(F+z) (z 14000->0); travel curve slow-in (the first 14% of the time covers 6%)
+  -> slope jump for the shoot-out -> easeOut(cubic) deceleration; a single sine-hump arc swings out to the upper right (passing through where the
+  copy will later sit) and then returns to the landing point; in flight the card carries a ring of blue glow, which motion blur drags into a light tail
+- Spin: 13 whole turns around the card's diagonal axis; the first 40% of travel is nearly constant and extremely fast, over the last 60%
+  the angular velocity decays by a power of 2.4 (the closer to the lens the slower the spin), and the whole-turn count guarantees a face-on freeze
+- Freeze: at f=57 (TAKEOFF+48) everything freezes completely, card height ~86% of frame height; at the instant of landing a ring of blue light pulse in the same shape as the card
+  expands outward from the card edge and fades (22f), and the backlight behind the card and the stage key light come on at the same time (the stage is dimmed during the flash
+  so the starburst is the only light source)
+- Sheen sweep: after the freeze is steady for 8f a sheen diagonal band sweeps once left->right (screen blend, clipped into the rounded corners)
+- Card face: a deep navy vmotion "Launch Film" premiere ticket: brand row (mark + lowercase wordmark), the center
+  vmotion mark sitting on concentric thin rings + crossed needle lines (the opening starburst "stays on the card"; rings and needle lines start from the mark's outer edge
+  and do not pass through the opening of the framing), 58px large title (~100px after the freeze), a mono stub row; a hologram foil
+  pad under the mark in the badge area, its hue rolling with the spin angle (streaming light in flight, frozen on the freeze); the center of the card back is also the mark
+- Copy on the right (after the freeze): eyebrow NOW SHOWING letterspacing tightening at 63f -> 132px title "Craft / the shot." two lines rising at 67/74f ->
+  36px sub-copy "Cinematic product videos, crafted by your agent." word by word at 86f
+- The card is laid out at its freeze size (x1.72) and rasterized with CSS zoom, and the flight only scales down, so the freeze frame text is sharp (Q2)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 闪光时长 | 9f（0.3s，用户精确定值；曾 1.5s→0.8s→0.5s 逐轮压短） | 光是仪式不是主角；>15f 抢卡片的戏 |
-| 星芒旋转 | 闪光期间动态转 90°（判例：静态摆角被裁"没看到旋转"） | 旋转要逐帧可见；>120° 读作螺旋桨 |
-| 光束颜色 | 纯饱和蓝贯穿全长 | 白段过长/衰减过快被裁"不够还原"；青蓝偏灰被裁"要蓝色的" |
-| 中心 | 小亮点+辉光+放射短刺 | **白色圆球被裁**——中心是光学辉光不是实体球 |
-| 弹射曲线 | slow-in 14%→burst→减速弧线 | 直接匀速/纯 easeOut 没有"弹射"的蓄力感 |
-| 自旋衰减 | 后 60% 行程 2.4 次幂减速 | 匀速到底被裁"靠近镜头时应随距离衰减"；整圈数=定格正面的保证 |
-| 定格尺寸 | 卡高 86% 画面高（右侧留给文案） | 初版 1.0x 被裁"更近更大基本靠近上下界"；单卡居中无文案时可回到 94% |
-| 硬定格 | 全量冻结零回弹 | 魔术感=瞬间静止；回弹读作物理玩具 |
+| Flash duration | 9f (0.3s, the user's exact value; once 1.5s->0.8s->0.5s, shortened round by round) | The light is a ritual, not the star; >15f steals the card's scene |
+| Starburst rotation | dynamically rotates 90 deg during the flash (precedent: a static tilt angle was ruled "I did not see it rotate") | The rotation must be visible frame by frame; >120 deg reads as a propeller |
+| Beam color | pure saturated blue along the full length | A white segment that is too long / decays too fast was ruled "not faithful enough"; a gray-leaning cyan-blue was ruled "I want blue" |
+| Center | small bright dot + glow + radiating short spikes | **A white ball was ruled out**: the center is an optical glow, not a solid sphere |
+| Shoot-out curve | slow-in 14%->burst->decelerating arc | Constant speed / plain easeOut has no sense of power gathered for a "shoot-out" |
+| Spin decay | last 60% of travel decelerates by a power of 2.4 | Constant speed to the end was ruled "should decay with distance when near the lens"; whole turn count = guarantee of a face-on freeze |
+| Freeze size | card height 86% of frame height (right side left for copy) | The first version at 1.0x was ruled "closer and larger, nearly touching the upper and lower bounds"; a single centered card with no copy can go back to 94% |
+| Hard freeze | full freeze, zero rebound | Magic feel = instant stillness; a rebound reads as a physics toy |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- **光效质感判例链**（本卡贡献的全局方法论）：几何色块被裁"5毛
-  特效"→光学实感重做→游戏感+真实→用户给参考图一轮收敛。
-  质感类意见文字损耗大，**主动请用户丢参考图**
-- 工程坑：细针光束**不能放进 CameraMotionBlur**——旋转被模糊采样
-  拆成条纹分身（"廉价感"的隐性来源）；闪光层独立于运动模糊渲染
-- 工程坑：星芒 SVG viewBox 要 ≥ 光束长+旋转扫掠半径，否则端点
-  被裁出直边
-- 与 card-flip-reveal/deck-deal-flyin 分工：那两张是翻牌/发牌的
-  多卡节奏戏；本卡是单卡"变出来"的魔术仪式，一次只变一张
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- **The chain of precedents on light-effect texture** (global methodology contributed by this card): geometric color blocks were ruled "a 5-cent
+  effect" -> remade with optical realism -> game-like + real -> the user gave a reference image for one round of convergence.
+  Feedback on texture loses a lot in text, so **proactively ask the user to drop in a reference image**
+- Engineering pitfall: thin needle beams **must not go inside CameraMotionBlur**: the rotation is split by blur sampling
+  into striped ghosts (a hidden source of the "cheap feel"); render the flash layer independently of motion blur
+- Engineering pitfall: the starburst SVG viewBox must be >= beam length + rotation sweep radius, otherwise the end points
+  are cropped into straight edges
+- Division of labor with card-flip-reveal/deck-deal-flyin: those two cards are multi-card rhythm pieces of flipping/dealing cards;
+  this card is a single-card "conjure it out" magic ritual, conjuring one card at a time
 
-## 参考实现
+## Reference implementation
 demos/opening/magician-card-flourish/
-（MagicianCardFlourish.tsx）
-原片出处：无（用户口述定制，多轮迭代收敛）
+(MagicianCardFlourish.tsx)
+Source clip: none (custom commission dictated by the user, converged over multiple iterations)

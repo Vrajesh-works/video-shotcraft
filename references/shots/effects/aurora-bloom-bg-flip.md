@@ -1,54 +1,40 @@
 ---
 name: aurora-bloom-bg-flip
-一句话: 浅灰底从底部升起紫橙柔焦 blob，随后整个底色在约 0.36s 内压暗到近黑、blob 压成余晖；文案同步 blur-out 换句 blur-in，换句间留空档不 cross-fade
-适用: 叙事转折点（"多年以来…→一切都变了"）；品牌片从铺垫拉到重音的那一拍；深浅色系之间的段落切换
-时长: 约5.2s（156f@30fps）
-能量: 由低到高（前 2/3 是酝酿，压暗那一瞬是全片重音）
+summary: on a light gray base, purple-orange soft-focus blobs rise from the bottom, then the whole background darkens to near black within about 0.36s and the blobs are pressed into an afterglow; the copy blurs out and a new sentence blurs in in sync, with a gap between sentences and no cross-fade
+Use for: narrative turning points ("for many years... -> everything changed"); the beat where a brand film goes from setup to accent; section switches between light and dark color schemes
+duration: about 5.2s (156f@30fps)
+energy: low to high (the first 2/3 is brewing, and the instant of darkening is the accent of the whole film)
 ---
 
-## 意图
-把"底色反转"当成重音符号用：前 56% 让极光慢慢升起、观众适应浅底，
-然后用不到 0.4s 把整个画面压到近黑——这一下比任何缩放/闪白都更像
-"翻页"。文案的换句必须卡在反转之后，且中间留空档，让观众先接住画面
-变化再读新句。
+## Intent
+Use the "background inversion" as an accent mark: for the first 56% let the aurora slowly rise and the viewer adapt to the light base, then in under 0.4s press the whole picture to near black: this one move feels more like a "page turn" than any zoom/white flash. The sentence change in the copy must come after the inversion, with a gap in between, so the viewer first absorbs the change in the picture and then reads the new sentence.
 
-## 动效核心
-- 三层 `blur(60px)` blob 从画框底部升起：主紫 `rgba(107,79,224,.85)`
-  90%×85%、橙核 `rgba(217,122,74,.9)`、白色融边 `rgba(255,255,255,.8)`
-- 升起 `seg(0.04→0.56, outCubic)`：`translateY 32%→−6%` + `scale 1→1.25`
-- 反转 `flip = seg(0.57→0.64, inOutQuad)`（归一化 0.07 ≈ 0.36s）：
-  底色 `mix([236,236,236] → [10,10,18])`，blob opacity 1→0.4 压成余晖，
-  白色融边层 `1−flip` 直接收掉
-- 橙核独立 `translateX ±8%`（2.2 周期/全片）横向慢漂，让 blob 内部
-  有相对运动而不是整块升降
-- A 句逐词 `blur 0→8px` + 淡出（t 0.40 起、stagger 0.04、各 0.10、inQuad）；
-  B 句逐词 `outQuint` blur-in（t 0.70 起、stagger 0.05、各 0.11），落位后 0.09 内
-  由 DEEPP 紫收色到白，t≈0.90 定稿后静止 ≈0.5s
+## Motion core
+- Three layers of `blur(60px)` blobs rise from the bottom of the frame: main purple `rgba(107,79,224,.85)` 90%×85%, orange core `rgba(217,122,74,.9)`, white melt edge `rgba(255,255,255,.8)`
+- Rise `seg(0.04→0.56, outCubic)`: `translateY 32%→−6%` + `scale 1→1.25`
+- Inversion `flip = seg(0.57→0.64, inOutQuad)` (normalized 0.07 ≈ 0.36s): background `mix([236,236,236] → [10,10,18])`, blob opacity 1 -> 0.4 pressed into an afterglow, and the white melt-edge layer is simply retracted with `1−flip`
+- The orange core independently drifts slowly sideways with `translateX ±8%` (2.2 cycles per whole video), so that there is relative motion inside the blobs rather than the whole mass just rising and falling
+- Sentence A word by word `blur 0→8px` + fade out (from t 0.40, stagger 0.04, 0.10 each, inQuad); sentence B word by word `outQuint` blur-in (from t 0.70, stagger 0.05, 0.11 each), and after landing, within 0.09 the color goes from DEEPP purple to white, finalizing at t≈0.90 and then still for ≈0.5s
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| blob 模糊/尺寸 | blur(60px)，主层 90%×85%，容器 inset −10% | 模糊小于 40px 就看得出是圆，成了"色球"不是"光" |
-| 升起 | translateY 32%→−6% + scale 1→1.25，t 0.04→0.56 outCubic | 占掉一半以上时长是故意的：酝酿越长，反转越有分量 |
-| 反转时长 | t 0.57→0.64 inOutQuad ≈ 0.36s | **命门**：拉到 1s 就不是重音而是渐变过场 |
-| 底色 | #ececec → #0a0a12（不是纯黑） | 纯黑会让余晖 blob 边缘出现色阶断层 |
-| blob 压暗 | opacity 1→0.4，白色融边层同步归零 | 不压暗 blob，暗场里紫橙会过曝糊成一团 |
-| 橙核漂移 | translateX ±8%，2.2 周期/全片 | 幅度到 15% 就看得出是"一个球在动" |
-| A 句 blur-out | 逐词 stagger 0.04、各 0.10、inQuad、blur→8px | inQuad 让消失是加速的，读作"被光吞掉" |
-| B 句 blur-in | 逐词 stagger 0.05、各 0.11 outQuint + 0.09 内紫→白 | 收色比入场晚一点，落定瞬间才转白，是"定稿"的信号 |
-| 换句空档 | A 收完 t≈0.58 → B 起 0.70（≈0.6s 无字） | cross-fade 会把两句糊在一起，空档才读出"翻篇" |
+| Blob blur / size | blur(60px), main layer 90%×85%, container inset −10% | With blur under 40px you can tell they are circles, and they become "color balls" rather than "light" |
+| Rise | translateY 32%→−6% + scale 1→1.25, t 0.04→0.56 outCubic | Taking more than half the duration is deliberate: the longer the brewing, the more weight the inversion has |
+| Inversion duration | t 0.57→0.64 inOutQuad ≈ 0.36s | **The lifeline**: stretched to 1s it is no longer an accent but a gradient transition |
+| Background | #ececec → #0a0a12 (not pure black) | Pure black makes color-step banding appear at the edges of the afterglow blobs |
+| Blob darkening | opacity 1 -> 0.4, the white melt-edge layer goes to zero in sync | Without darkening the blobs, purple and orange overexpose in the dark field and blur into a mass |
+| Orange core drift | translateX ±8%, 2.2 cycles per whole video | At 15% amplitude you can see it as "a ball moving" |
+| Sentence A blur-out | per-word stagger 0.04, 0.10 each, inQuad, blur -> 8px | inQuad makes the disappearance accelerate, reading as "swallowed by the light" |
+| Sentence B blur-in | per-word stagger 0.05, 0.11 each outQuint + purple -> white within 0.09 | The color change is slightly later than the entrance, and turning white only at the instant of landing is the signal of "finalized" |
+| Sentence-change gap | A finishes at t≈0.58 -> B starts at 0.70 (≈0.6s with no text) | A cross-fade blurs the two sentences together; only the gap reads as "turning the page" |
 
-## 已知坑
-- 白色融边层（blobC）只在浅底成立，反转时必须 `1−flip` 收掉，
-  否则暗场里留一团灰雾
-- DEEPP/PURPLE 是这个效果的**本体光色**，不是品牌色槽位；要换成项目色
-  必须 blob 三层 + B 句文字色整组一起换，只换文字色会和背景脱节
-- demo 文案是 video-shotcraft 的叙事转折（"Promos took weeks" / "Meet video-shotcraft"，
-  词数与字长贴近原片的 "For many years" / "everything changed"），逐词
-  stagger 的节奏依赖词数与字长，换句要回调 0.04/0.06 两个间隔
-- 底色用 JS 逐帧写 `background`（`mix()` 出实色），不要用 CSS transition，
-  否则 seek 到任意帧时颜色不确定
+## Known pitfalls
+- The white melt-edge layer (blobC) only works on a light base and must be retracted with `1−flip` at the inversion, otherwise a patch of gray fog is left in the dark field
+- DEEPP/PURPLE are this effect's **own light colors**, not brand color slots; to change to project colors, the three blob layers + sentence B's text color must all be changed as a group, and changing only the text color would disconnect it from the background
+- The demo copy is a vmotion narrative turn ("Promos took weeks" / "Meet vmotion", with word counts and word lengths close to the original film's "For many years" / "everything changed"); the per-word stagger rhythm depends on word count and length, so when changing sentences re-tune the two intervals 0.04/0.06
+- The background is written frame by frame in JS as `background` (a solid color from `mix()`); do not use a CSS transition, otherwise the color is indeterminate when seeking to an arbitrary frame
 
-## 参考实现
+## Reference implementation
 demos/effects/aurora-bloom-bg-flip/
-（AuroraBloomBgFlip.tsx）
+(AuroraBloomBgFlip.tsx)

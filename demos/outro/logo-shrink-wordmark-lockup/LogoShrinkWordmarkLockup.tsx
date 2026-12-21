@@ -1,31 +1,31 @@
-// logo-shrink-wordmark-lockup — Shrink & Lockup 图标收束落位（motion-lab 定稿转原生 Remotion）
-// 霓虹切口大环 easeInOut 快速缩成中央实心小白 O，末尾过冲刹车的那一下换成 video-shotcraft「镜刻」标志，
-// 随后图标左移让位，字标 video-shotcraft 的字母从左到右逐个 opacity+8px 滑入完成 lockup，
-// 强调色标语延迟整行淡入收尾。设计坐标 480×270（DesignStage 等比放大，zoom 栅格化保字边锐利）。
-// 质感升级：背景换带色相的深场 + 随大环收束一起坍缩的紫色能量光晕；收束途中双弧边转边缩
-// （减速旋转 150°），高速段拖两层缩放残影当运动模糊；落位刹车瞬间放一圈细冲击波（只一次）；
-// 字母滑入带 2.5px→0 的对焦模糊；标语改成与霓虹同族的冷紫，不再是撞色的红。
+// logo-shrink-wordmark-lockup: Shrink & Lockup, the icon gathers in and locks into place (motion-lab final, ported to native Remotion)
+// The big neon notched ring shrinks quickly (easeInOut) into a small solid white O at the center; at the overshoot brake at the end it swaps to the Vmotion mark,
+// then the icon slides left to make room, and the letters of the vmotion wordmark slide in one by one from left to right (opacity + 8px) to complete the lockup,
+// and the accent-color tagline fades in as a whole line, late, to close. Design coordinates are 480×270 (DesignStage scales up proportionally; zoom rasterization keeps letter edges sharp).
+// Texture upgrade: the background becomes a tinted deep field + a purple energy halo that collapses along with the big ring; during the shrink the double arcs spin as they shrink
+// (decelerating 150° rotation), and the fast stretch drags two layers of scale ghosts as motion blur; at the landing brake a thin shockwave ring is released (once only);
+// letters slide in with a 2.5px→0 focus blur; the tagline becomes a cool violet from the same family as the neon, no longer a clashing red.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { DesignStage, E, lerp, seg, useT } from '../../_fixtures/Motion';
 import { FONT, Grain, Vignette } from '../../_fixtures/Polish';
-import { BRAND, PITCH, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, PITCH, VmotionMark } from '../../_fixtures/Brand';
 
 export const LOGO_SHRINK_WORDMARK_LOCKUP_DURATION = 132; // 4400ms @30fps
 
-const ACCENT = '#9d94ff'; // 标语强调色：与霓虹晕同色相、提亮降饱和
-const WORDMARK = BRAND.name; // 字标全小写
-const ICON = 30; // 图标基准尺寸(px)
-const MARK = 32; // 标志尺寸：取景框实体 ≈ 0.81×MARK ≈ 26px，正好盖住愈合后的环
-const WORD_W = 172; // 字标行实测宽（22px / 700，15 字符；渲帧量得）
-const GAP = 9; // 图标与字标间距
-// 图标 lockup 左位偏移与字母行左缘耦合：整组（图标 + 间距 + 字标）在画面居中
+const ACCENT = '#9d94ff'; // tagline accent color: same hue as the neon halo, brightened and desaturated
+const WORDMARK = BRAND.name; // wordmark is all lowercase
+const ICON = 30; // icon base size (px)
+const MARK = 32; // mark size: the viewfinder body ≈ 0.81×MARK ≈ 26px, which exactly covers the healed ring
+const WORD_W = 172; // measured width of the wordmark line (22px / 700, 15 characters; measured from a rendered frame)
+const GAP = 9; // gap between icon and wordmark
+// The icon lockup's left offset is coupled to the left edge of the letter row: the whole group (icon + gap + wordmark) is centered in the frame
 const SHIFT = -(ICON + GAP + WORD_W) / 2 + ICON / 2;
-const ROW_LEFT = SHIFT + ICON / 2 + GAP; // 字母行左缘相对画面中线
-const STAGGER = (0.7 - 0.46) / WORDMARK.length; // 字多：按 (0.7-0.46)/n 反算间隔，保证 0.7 前全部起跑
-const DT = 1 / 131; // 一帧对应的 t 增量（132f）
+const ROW_LEFT = SHIFT + ICON / 2 + GAP; // left edge of the letter row relative to the frame center line
+const STAGGER = (0.7 - 0.46) / WORDMARK.length; // many letters: the interval is derived backwards from (0.7-0.46)/n so that all of them have started before 0.7
+const DT = 1 / 131; // t increment per frame (132f)
 
-// 圆弧 path（角度制，顺时针 sweep）
+// Arc path (angles in degrees, clockwise sweep)
 const arcPath = (cx: number, cy: number, r: number, a0: number, a1: number) => {
   const p = (a: number) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)];
   const [x0, y0] = p(a0);
@@ -34,7 +34,7 @@ const arcPath = (cx: number, cy: number, r: number, a0: number, a1: number) => {
   return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
 };
 
-// 双弧组：a0-a1 与其对角（+180°）两段圆弧 —— 带缺口的切口环
+// Double-arc group: arcs a0-a1 and its opposite (+180°), two arcs in all, forming a ring with notches
 const Arcs: React.FC<{ a0: number; a1: number; col: string; w: number; blur: number; opacity: number; stroke?: string }> = ({
   a0,
   a1,
@@ -62,35 +62,35 @@ const Arcs: React.FC<{ a0: number; a1: number; col: string; w: number; blur: num
   </g>
 );
 
-// 收束主曲线：scale 5.4→1（easeInOut），末尾轻微 1.06 过冲刹车
+// Main shrink curve: scale 5.4→1 (easeInOut), with a slight 1.06 overshoot brake at the end
 const scaleAt = (t: number) => {
   const k = seg(t, 0.02, 0.28, E.inOutCubic);
   const brake = Math.sin(seg(t, 0.26, 0.37) * Math.PI) * 0.06;
   return lerp(k, 5.4, 1) * (1 + brake);
 };
-// 收束途中的自转：减速转 150°（缺口在缩小中"拧紧"），愈合后肉眼不可见
+// Spin during the shrink: decelerating 150° (the notches "tighten" as it shrinks), invisible to the eye once healed
 const spinAt = (t: number) => -150 * seg(t, 0.0, 0.3, E.outCubic);
 
 export const LogoShrinkWordmarkLockup: React.FC = () => {
   const t = useT();
   const s = scaleAt(t);
   const spin = spinAt(t);
-  // 左移让位：落位后 t 0.34-0.47
+  // Slide left to make room: t 0.34-0.47 after landing
   const shift = seg(t, 0.34, 0.47, E.inOutCubic) * SHIFT;
-  // 霓虹缺口态 → 实心白 O 交叉淡化（随收束进行）
+  // Neon notched state → solid white O crossfade (as the shrink progresses)
   const heal = seg(t, 0.10, 0.28, E.inOutQuad);
-  // 白 O → video-shotcraft 标志：落位刹车那一下（与冲击波同拍）交叉换成标志，换标时已缩到最终尺寸
+  // White O → vmotion mark: crossfades to the mark at the landing brake (same beat as the shockwave); the swap happens when it has already shrunk to its final size
   const markIn = seg(t, 0.24, 0.32, E.inOutQuad);
-  // 缩放残影：按每帧缩放量给强度，静止时为 0
+  // Scale ghosts: intensity from the per-frame scale change, 0 when still
   const ds = Math.abs(scaleAt(t) - scaleAt(t - DT));
   const trail = Math.min(1, ds / 0.35);
-  // 冲击波：刹车回弹的那一下（t≈0.28）放一圈细环，扩散并消散
+  // Shockwave: a thin ring is released at the brake rebound (t≈0.28), expanding and dissipating
   const wave = seg(t, 0.28, 0.46, E.outCubic);
-  // 能量光晕：开场罩住大环，随收束一起坍缩变小、落位后回落成图标背后的微光
+  // Energy halo: covers the big ring at the start, collapses and shrinks with it, and after landing falls back to a faint glow behind the icon
   const haloR = lerp(seg(t, 0.02, 0.3, E.inOutCubic), 150, 34);
   const haloA = 0.5 - 0.32 * seg(t, 0.3, 0.5, E.outCubic);
 
-  // 外层只负责位移 + 缩放；环在内层旋转——标志本身始终不旋转（品牌规范：斜切角度不变）
+  // The outer layer only handles translation + scale; the ring rotates in the inner layer, so the mark itself never rotates (brand rule: the slant angle does not change)
   const icon = (sc: number, rot: number, opacity: number, ghost = false) => (
     <div
       style={{
@@ -105,30 +105,30 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
       }}
     >
       <svg viewBox="0 0 30 30" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', transform: `rotate(${rot}deg)` }}>
-        {/* 霓虹晕（带缺口） */}
+        {/* Neon halo (with notches) */}
         <Arcs a0={-32} a1={122} col="rgba(118,96,255,.62)" w={6.5} blur={2.5} opacity={1 - heal} />
-        {/* 霓虹芯：heal 过半后转纯白 */}
+        {/* Neon core: turns pure white once heal is past halfway */}
         {!ghost && (
           <Arcs a0={-32} a1={122} col="#dfe9ff" w={3.4} blur={0} opacity={(1 - heal * 0.75) * (1 - markIn)} stroke={heal > 0.5 ? '#fff' : '#dfe9ff'} />
         )}
-        {/* 愈合后的实心白 O（过渡态，刹车时让给标志） */}
+        {/* Solid white O after healing (transitional state, yields to the mark at the brake) */}
         {!ghost && <circle cx={15} cy={15} r={10.5} fill="none" stroke="#fff" strokeWidth={5.5} opacity={heal * (1 - markIn)} />}
       </svg>
-      {/* 愈合后的标准态：video-shotcraft 标志（反白版，无发光） */}
+      {/* Standard state after healing: vmotion mark (reversed version, no glow) */}
       {!ghost && markIn > 0 && (
-        <ShotcraftMark size={MARK} tone="dark" style={{ position: 'absolute', left: (ICON - MARK) / 2, top: (ICON - MARK) / 2, opacity: markIn }} />
+        <VmotionMark size={MARK} tone="dark" style={{ position: 'absolute', left: (ICON - MARK) / 2, top: (ICON - MARK) / 2, opacity: markIn }} />
       )}
     </div>
   );
 
-  // 底色标定：原样片 mp4（yuv420p，无色彩元数据）把 #05060a 解码回 rgb(3,5,9)；此处改用带色相的深场
+  // Background calibration: the original sample mp4 (yuv420p, no color metadata) decodes #05060a back to rgb(3,5,9); here a tinted deep field is used instead
   return (
     <AbsoluteFill>
     <DesignStage bg="#06070c" raster="zoom">
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-        {/* 深场：顶部略亮的冷色纵向渐变 */}
+        {/* Deep field: cool vertical gradient, slightly brighter at the top */}
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #0d0f17 0%, #07080d 60%, #05060a 100%)' }} />
-        {/* 能量光晕（随大环坍缩） */}
+        {/* Energy halo (collapses with the big ring) */}
         <div
           style={{
             position: 'absolute',
@@ -141,7 +141,7 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
             background: 'radial-gradient(circle, rgba(110,92,255,0.42) 0%, rgba(110,92,255,0.12) 38%, rgba(110,92,255,0) 70%)',
           }}
         />
-        {/* 冲击波：细亮环 + 外圈柔光，扩散时变细变淡 */}
+        {/* Shockwave: thin bright ring + soft outer glow, thinner and fainter as it expands */}
         {wave > 0 && wave < 1 && (
           <div
             style={{
@@ -157,12 +157,12 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
             }}
           />
         )}
-        {/* 缩放残影（只在高速段出现）：上 1f、上 2f 的尺度与角度 */}
+        {/* Scale ghosts (only in the fast stretch): scale and angle from 1f and 2f earlier */}
         {trail > 0.02 && icon(scaleAt(t - 2 * DT), spinAt(t - 2 * DT), 0.16 * trail, true)}
         {trail > 0.02 && icon(scaleAt(t - DT), spinAt(t - DT), 0.3 * trail, true)}
-        {/* 图标：SVG 双弧切口环（演出态）→ 收束时缺口愈合、交叉淡入 video-shotcraft 标志（标准态） */}
+        {/* Icon: SVG double-arc notched ring (performance state) → notches heal as it shrinks, crossfading to the vmotion mark (standard state) */}
         {icon(s, spin, 1)}
-        {/* 字母行（图标右侧）：从左到右 stagger，opacity 0→1 + translateX 8px→0 + 对焦模糊 */}
+        {/* Letter row (right of the icon): staggered left to right, opacity 0→1 + translateX 8px→0 + focus blur */}
         <div
           style={{
             position: 'absolute',
@@ -183,7 +183,7 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
                 style={{
                   color: '#f3f5fb',
                   font: `700 22px/1 ${BRAND.font}`,
-                  letterSpacing: 0.66, // 字标 +0.03em
+                  letterSpacing: 0.66, // wordmark +0.03em
                   whiteSpace: 'pre',
                   opacity: lk,
                   transform: `translateX(${lerp(lk, 8, 0)}px)`,
@@ -196,7 +196,7 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
             );
           })}
         </div>
-        {/* 强调色标语（品牌短句 motto）：延迟整行淡入，同时上移 3px 落座 */}
+        {/* Accent-color tagline (brand motto): the whole line fades in late while moving up 3px into place */}
         <div
           style={{
             position: 'absolute',
@@ -206,7 +206,7 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
             textAlign: 'center',
             color: ACCENT,
             font: `600 12.5px/1 ${FONT.sans}`,
-            letterSpacing: 2.6, // 29 字符：字距 4.6→2.6，宽度与 lockup 相称
+            letterSpacing: 2.6, // 29 characters: tracking 4.6→2.6, so the width suits the lockup
             opacity: seg(t, 0.72, 0.84, E.outQuad),
             transform: `translateY(${lerp(seg(t, 0.72, 0.86, E.outCubic), 3, 0)}px)`,
           }}
@@ -215,7 +215,7 @@ export const LogoShrinkWordmarkLockup: React.FC = () => {
         </div>
       </div>
     </DesignStage>
-    {/* 暗角与颗粒放在设计坐标外，按 1920 原生像素铺，颗粒不被 zoom 放大成色块 */}
+    {/* Vignette and grain sit outside the design coordinates, tiled at native 1920 pixels, so grain is not blown up into color blocks by zoom */}
     <Vignette strength={0.55} inner={0.4} color="#000000" />
     <Grain opacity={0.07} blend="soft-light" />
     </AbsoluteFill>

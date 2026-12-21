@@ -1,56 +1,56 @@
 ---
 name: sakuga-timing-shift
-一句话: 一拍三转一拍一——元素先以每 3 帧一步的手翻书顿挫移动，高潮瞬间切成逐帧丝滑冲刺，帧率量化的突变本身就是看点
-适用: 单元素的强调性位移（卡片入场、指标冲线）；需要"手工感→高潮爆发"反差的段落
-时长: 150f（5s）
-能量: 中高
-标签: ui-entrance
+summary: One beat on threes switching to one beat on ones. The element first moves in a flip-book staccato of one step every 3 frames, and at the climax it switches to a frame-by-frame silky sprint; the frame-rate-quantized sudden change is itself the attraction.
+use_when: Emphatic displacement of a single element (card entrance, a metric crossing the line); passages that need the contrast of "handcrafted feel -> climactic burst"
+duration: 150f (5s)
+energy: Medium-high
+tags: ui-entrance
 ---
 
-## 意图
-库内时间轴操纵已有 speed-ramp-freeze 的定格解冻与 hit-counter 的局部顿帧。
-本卡是另一种——**改的不是速度是帧率本身**：
-顿挫段驱动帧 q=floor(f/3)*3，元素每 3 帧才动一步（10fps 手翻书），
-切换帧起改用原始 f 逐帧驱动，丝滑冲刺。一拍三的钝与一拍一的滑
-同屏对切，日式作画的拍数演出（shooting on 3s / on 1s）。顿挫段
-不是低级感是手工感，切换点即高潮标记。
+## Intent
+Time-axis manipulation in the library already has speed-ramp-freeze's freeze-and-unfreeze and hit-counter's local frame hold.
+This card is of another kind: **what changes is not speed but the frame rate itself**:
+the staccato segment is driven by frame q=floor(f/3)*3, so the element moves one step only every 3 frames (a 10fps flip book),
+and from the switch frame on it is driven by the raw f frame by frame, a silky sprint. The dullness of a beat on threes and the smoothness of a beat on ones
+are cut against each other on the same screen, the timing direction of Japanese animation (shooting on 3s / on 1s). The staccato segment
+does not read as low quality but as handcrafted, and the switch point is the climax marker.
 
-## 动效核心
-- 顿挫段：q = Math.floor(f/3)*3 当驱动帧，位置线性 X 140→1180，
-  16 张原画、每步 ≈69px；姿势随 q 冻结：sin(q) rotate ±5° + 挤压/拉伸交替
-  （0.97/1.035）+ 一高一低小跳（−18/−2px），一步一个样
-- f48 切换：两帧「冲击帧」（画面反相成墨底 + 以卡片为焦点的集中线）当高潮标记，
-  之后改原始 f 连续驱动，Easing.out(poly(4)) 高初速冲刺折返中央 + 过冲 40px
-  + 6f 回弹，落地 scaleX 0.92 / scaleY 1.07 挤压
-- 冲刺段运动拉伸由位置差分速度驱动（scaleX 峰值 ≈1.3 / scaleY 0.9），
-  身后 9 条横向锥形墨色速度线、长度 ∝ 速度，**条件挂载**——速度低即摘除
-- 换拍标注三处同步：角标 "ON 3s / 3コマ打ち"→"ON 1s / 1コマ打ち"（pop 1.25×，
-  手绘下划线每 4 帧重描一次沸腾、f=108 后冻结）；底部「摄影表」一拍三只在每 3 格写原画号、
-  中间格画竖线（= 沿用上一张），一拍一格格有号——观众直接看见每秒画几张
-- 画面：paper look 作画纸（定位孔、淡蓝铅笔安全框/十字），主体是 5px 墨线 + 硬边
-  赛璐珞投影的 video-shotcraft 产品卡（30fps · every frame, crafted）；f74 后 hold 段 2% 极缓推进
+## Motion core
+- Staccato segment: q = Math.floor(f/3)*3 as the driving frame, position linear X 140->1180,
+  16 key drawings, each step ~69px; the pose freezes with q: sin(q) rotate +-5 deg + alternating squash/stretch
+  (0.97/1.035) + a high-low small hop (-18/-2px), a different look each step
+- Switch at f48: two "impact frames" (the picture inverted to an ink base + speed lines concentrated on the card as the focus) serve as the climax marker,
+  after which it is driven by the raw f continuously, Easing.out(poly(4)) a high-initial-speed sprint turning back to the center + 40px overshoot
+  + 6f rebound, with a landing squash of scaleX 0.92 / scaleY 1.07
+- The sprint segment's motion stretch is driven by the position-difference velocity (scaleX peak ~1.3 / scaleY 0.9),
+  with 9 horizontal tapered ink speed lines behind it, length proportional to speed, **conditionally mounted**: removed once the speed is low
+- Timing annotations in three places in sync: the corner badge "ON 3s / on threes" -> "ON 1s / on ones" (pop 1.25x,
+  the hand-drawn underline re-traced every 4 frames to boil, frozen after f=108); the bottom "exposure sheet", on threes, writes the key drawing number only every 3rd cell,
+  with a vertical line in the cells between (= reuse the previous drawing), and on ones every cell has a number, so viewers directly see how many drawings are drawn per second
+- Picture: a paper-look drawing sheet (registration holes, pale blue pencil safe frame/crosshair), the subject a vmotion product card with 5px ink lines + hard-edged
+  cel shadow (30fps · every frame, crafted); the hold segment after f74 pushes in very slowly by 2%
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 拍数 | 顿挫段 floor(f/3)（一拍三） | /2 顿感不足、/4 以上读作播放器卡死 |
-| 每步位移 | ≈69px（总程 1040 ÷ 15 步倒推） | <30px 读作卡顿掉帧不是顿挫——命门 |
-| 步间姿势 | sin(q) rotate ±5° + 挤压/拉伸交替 + 一高一低小跳 | 无姿势变化的纯位移顿挫像 bug 不像手翻书 |
-| 切换帧 | f48（顿挫:冲刺 ≈ 3:2） | 切换必须一帧完成，任何补间都毁掉"换拍"感 |
-| 冲刺缓动 | Easing.out(poly(4)) + 过冲 40px + 6f 回弹 | 初速要猛，与顿挫段拉满反差 |
-| 收尾 | 落位后 hold 70f（只留 2% 极缓推进），角标沸腾 f108 冻结 | 沸腾残留毁真静止（feTurbulence 摘罩判例同族） |
+| Timing | staccato segment floor(f/3) (on threes) | /2 lacks the staccato feel, /4 and above reads as the player freezing |
+| Per-step displacement | ~69px (back-derived from total travel 1040 / 15 steps) | <30px reads as stutter and dropped frames, not staccato: the lifeline |
+| Pose between steps | sin(q) rotate +-5 deg + alternating squash/stretch + a high-low small hop | Pure-displacement staccato with no pose change looks like a bug, not a flip book |
+| Switch frame | f48 (staccato : sprint ~ 3:2) | The switch must complete in a single frame; any tweening ruins the "change of timing" feel |
+| Sprint easing | Easing.out(poly(4)) + 40px overshoot + 6f rebound | The initial speed must be fierce, to maximize the contrast with the staccato segment |
+| Ending | hold 70f after landing (keeping only a 2% very slow push), the corner badge boiling frozen at f108 | A leftover boil ruins true stillness (the same family as the feTurbulence unmask precedent) |
 
-## 已知坑
-- demo 用手搓作画纸 + 赛璐珞卡调校——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 冲击帧是全画面级冲击（R4 计数），一个镜头只给切换点这一次，且只给 2f
-- 同一镜头单一时间操纵者判例：与 speed-ramp-freeze / hit-counter 顿帧
-  互斥，一个镜头只能有一个人动时间轴
-- 顿挫段每步位移 ≥30px 才读得出"顿"——微步顿挫读作渲染掉帧，
-  这是本卡命门；步幅不够就缩短总时长换大步幅
-- 切换点必须有标注（角标 "ON 3s"→"ON 1s"、摄影表格子或一声打点，
-  sound-design §4.5）——无标注观众只觉得"变快了"，读不出"换拍"
+## Known pitfalls
+- The demo was tuned with a hand-built drawing paper + cel card. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- The impact frames are a full-frame-level impact (counted under R4), a shot gives it only once at the switch point, and only for 2f
+- The single-time-manipulator-per-shot precedent: mutually exclusive with the frame holds of speed-ramp-freeze / hit-counter,
+  and one shot can have only one thing moving the timeline
+- Each staccato step must displace >=30px for the "stutter" to read; micro-step staccato reads as render frame drops,
+  which is the lifeline of this card; if the stride is not enough, shorten the total duration to get a larger stride
+- The switch point must be annotated (corner badge "ON 3s"->"ON 1s", the exposure sheet cells or a sound hit,
+  sound-design section 4.5); without annotation viewers only feel "it got faster" and cannot read the "change of timing"
 
-## 参考实现
+## Reference implementation
 demos/rhythm/sakuga-timing-shift/
-（SakugaTimingShift.tsx）
+(SakugaTimingShift.tsx)

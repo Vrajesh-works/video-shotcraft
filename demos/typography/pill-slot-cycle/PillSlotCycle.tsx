@@ -1,14 +1,14 @@
-// pill-slot-cycle —— 句中词槽轮换：固定句干 + 句尾 pill 老虎机式滚一格
-// 源：notion-ai 4.5–8.5s。旧 pill 上飞淡出、新 pill 从下带运动模糊滑入，
-// 连换 6 次后 pill 消失、句子落成 "One skill to do it all." 收束（video-shotcraft 一条龙的六步）。
+// pill-slot-cycle: in-sentence word slot rotation: a fixed sentence stem + a pill at the end of the sentence rolling one notch like a slot machine
+// Source: notion-ai 4.5-8.5s. The old pill flies up and fades out, the new pill slides in from below with motion blur,
+// and after 6 swaps in a row the pill disappears and the sentence settles into "One skill to do it all." as its conclusion (the six steps of the vmotion one-stop workflow).
 //
-// 质感升级：
-// - pill 绕"滚筒"翻入翻出：入场 rotateX -38°→0 + 0.94→1，出场 0→34° + 1→0.94（perspective 1400），
-//   竖向运动模糊按真实速度计算（SVG 只在 y 轴模糊），静止为 0。
-// - pill 材质：白面 + 发丝线 + 顶部内高光 + 随"离槽高度"变化的两层软阴影；图标换同一套线性 SVG，
-//   落在强调色浅底小方块里（替代 Unicode 字符 ▲ ☰ 等字体回退字形）。
-// - 系统字体栈 + 负字距；柔光 Backdrop 替代 #ececea 平铺。
-// - 收束：结论句落位后，整行用 smooth 缓缓居中（句干在列举期间仍纹丝不动），再 hold ≥45f。
+// Texture upgrade:
+// - The pill flips in and out around a "drum": entrance rotateX -38deg->0 + 0.94->1, exit 0->34deg + 1->0.94 (perspective 1400),
+//   vertical motion blur computed from real speed (SVG blurs only on the y axis), 0 at rest.
+// - Pill material: white face + hairline + top inner highlight + two layers of soft shadow that vary with "height off the slot"; icons are swapped for the same set of line SVGs,
+//   sitting in small accent-tinted squares (replacing the font-fallback glyphs of Unicode characters like triangle and list).
+// - System font stack + negative letter spacing; a soft-light Backdrop replaces the flat #ececea.
+// - Wrap-up: after the concluding sentence lands, the whole line slowly centers with smooth (the stem still does not move at all during the enumeration), then holds for >= 45f.
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
@@ -16,7 +16,7 @@ import { Backdrop, EASE, FONT as PFONT, mix, ramp, softShadow, innerHighlight } 
 
 const FONT = PFONT.sans;
 
-// 槽内六个动词短语 = video-shotcraft 一条龙的六步（分镜 → 实拍页面 → 运镜 → 踩点 → 音效 → 渲染）
+// The six verb phrases in the slot = the six steps of the vmotion one-stop workflow (storyboard -> page capture -> camera move -> beat sync -> sound effects -> render)
 type IconKey = 'board' | 'capture' | 'camera' | 'beat' | 'sound' | 'render';
 const PILLS: { label: string; icon: IconKey }[] = [
   { label: 'Storyboard it', icon: 'board' },
@@ -26,22 +26,22 @@ const PILLS: { label: string; icon: IconKey }[] = [
   { label: 'Design the sound', icon: 'sound' },
   { label: 'Render the film', icon: 'render' },
 ];
-const STEM = 'One skill to'; // 句干（结论句 = STEM + "do it all."）
+const STEM = 'One skill to'; // sentence stem (concluding sentence = STEM + "do it all.")
 
 const BEAT = 21; // ~0.7s @30fps
-const INTRO = 12; // 句干入场
+const INTRO = 12; // sentence stem entrance
 const CYCLES = PILLS.length;
-const SWAP = 8; // 每拍前 8f 完成换位
-const FIN = 14; // 收束句落位
-const CENTER = 26; // 落位后整行缓缓居中
-// 12f 入场 + 6×21f 列举 + 14f 收束 + 48f 完整句 hold
+const SWAP = 8; // the swap completes within the first 8f of each beat
+const FIN = 14; // concluding sentence lands
+const CENTER = 26; // after landing the whole line slowly centers
+// 12f entrance + 6x21f enumeration + 14f wrap-up + 48f complete sentence hold
 export const PILL_SLOT_CYCLE_DURATION = INTRO + CYCLES * BEAT + FIN + 48; // 200f ≈ 6.7s
 
-const STEM_LEFT = 300; // 句干左端锚点（列举期间纹丝不动）
+const STEM_LEFT = 300; // left anchor of the sentence stem (does not move at all during the enumeration)
 const STEM_GAP = 36;
-const WORD_GAP = 18; // 结论句里 "to" 与 "do" 之间是普通词距，不是槽位间距
+const WORD_GAP = 18; // in the concluding sentence the space between "to" and "do" is an ordinary word gap, not a slot gap
 
-// 线性图标（24 视框，stroke 继承 currentColor）
+// Line icons (24 viewbox, stroke inherits currentColor)
 const Icon: React.FC<{ k: IconKey }> = ({ k }) => {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
@@ -81,7 +81,7 @@ const Icon: React.FC<{ k: IconKey }> = ({ k }) => {
   );
 };
 
-// pill 本体；lift = 离槽高度（0 落槽 → 1 飞行中），驱动阴影大小与虚实
+// Pill body; lift = height off the slot (0 in the slot -> 1 in flight), drives shadow size and sharpness
 const Pill: React.FC<{ label: string; icon: IconKey; lift?: number; style?: React.CSSProperties }> = ({
   label,
   icon,
@@ -127,7 +127,7 @@ const Pill: React.FC<{ label: string; icon: IconKey; lift?: number; style?: Reac
   </div>
 );
 
-// 竖向运动模糊滤镜（只在 y 轴模糊；std<0.3 时不挂滤镜）
+// Vertical motion blur filter (blurs only on the y axis; no filter is attached when std < 0.3)
 const VBlur: React.FC<{ id: string; std: number }> = ({ id, std }) => (
   <svg width={0} height={0} style={{ position: 'absolute' }} aria-hidden>
     <filter id={id} x="-10%" y="-60%" width="120%" height="220%">
@@ -136,40 +136,40 @@ const VBlur: React.FC<{ id: string; std: number }> = ({ id, std }) => (
   </svg>
 );
 
-// 入场位移曲线（像素）：从下 +120 强 ease-out 落槽
+// Entrance displacement curve (pixels): from +120 below, strong ease-out into the slot
 const inYAt = (bf: number) => mix(120, 0, ramp(bf, 0, SWAP, EASE.snappy));
-// 出场位移曲线：向上 -130 ease-in 加速飞出
+// Exit displacement curve: -130 upward, ease-in accelerating away
 const outYAt = (bf: number) => mix(0, -130, ramp(bf, 0, SWAP - 1, EASE.exit));
 
 export const PillSlotCycle: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 量最终句宽（STEM + gap + "do it all."），用于收束后居中
+  // Measure the final sentence width (STEM + gap + "do it all."), used for centering after the wrap-up
   const finalRef = useRef<HTMLDivElement>(null);
   const [finalW, setFinalW] = useState(1240);
   useLayoutEffect(() => {
     if (finalRef.current) setFinalW(finalRef.current.offsetWidth || 1240);
   }, []);
 
-  // 句干入场：ease-out 上浮淡入 + 轻虚化收拢
+  // Sentence stem entrance: ease-out floats up and fades in + slight defocus closing in
   const stemT = ramp(frame, 0, INTRO, EASE.out);
 
   const cycleStart = INTRO;
   const cycleEnd = cycleStart + CYCLES * BEAT;
 
-  // 当前处于第几个 pill 拍
+  // Which pill beat we are on
   const rel = frame - cycleStart;
   const idx = Math.max(0, Math.min(Math.floor(rel / BEAT), CYCLES - 1));
   const beatFrame = rel - idx * BEAT;
 
-  // 收束段：pill 上飞消失，"do it all." 从下滑入落位（全片唯一一次过冲）
+  // Wrap-up segment: the pill flies up and vanishes, "do it all." slides in from below and lands (the only overshoot in the whole film)
   const isFinale = frame >= cycleEnd;
   const finT = interpolate(frame, [cycleEnd, cycleEnd + FIN], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.back(1.4)),
   });
-  // 落位后整行缓缓居中
+  // After landing the whole line slowly centers
   const centerT = ramp(frame, cycleEnd + FIN - 2, CENTER, EASE.smooth);
   const shiftX = centerT * ((1920 - finalW) / 2 - STEM_LEFT);
 
@@ -182,19 +182,19 @@ export const PillSlotCycle: React.FC = () => {
     whiteSpace: 'nowrap',
   };
 
-  // 槽内容渲染
+  // Slot content rendering
   let slot: React.ReactNode = null;
   if (!isFinale && rel >= 0) {
     const incoming = PILLS[idx];
     const outgoing = idx > 0 ? PILLS[idx - 1] : null;
 
-    // 新 pill：从下 +120px 绕滚筒翻入，blur 按速度
+    // New pill: flips in from +120px below around the drum, blur by speed
     const inT = ramp(beatFrame, 0, SWAP, EASE.snappy);
     const inY = inYAt(beatFrame);
     const inV = Math.abs(inYAt(beatFrame + 0.5) - inYAt(beatFrame - 0.5));
     const inBlur = Math.min(14, inV * 0.55);
 
-    // 旧 pill：向上 -130px 加速翻出淡掉
+    // Old pill: accelerates out upward -130px flipping and fades away
     const outT = ramp(beatFrame, 0, SWAP - 1, EASE.exit);
     const outY = outYAt(beatFrame);
     const outV = Math.abs(outYAt(beatFrame + 0.5) - outYAt(beatFrame - 0.5));
@@ -204,7 +204,7 @@ export const PillSlotCycle: React.FC = () => {
       <div style={{ position: 'relative', display: 'inline-block', perspective: 1400 }}>
         <VBlur id="psc-in" std={inBlur} />
         <VBlur id="psc-out" std={outBlur} />
-        {/* 撑起槽宽度的隐形占位（当前 pill） */}
+        {/* Invisible placeholder that props up the slot width (the current pill) */}
         <Pill label={incoming.label} icon={incoming.icon} style={{ visibility: 'hidden' }} />
         {outgoing && outT < 1 && (
           <div
@@ -237,7 +237,7 @@ export const PillSlotCycle: React.FC = () => {
       </div>
     );
   } else if (isFinale) {
-    // 最后一个 pill 上飞离场（前 7f），然后 "do it all." 落位
+    // The last pill flies up and leaves (first 7f), then "do it all." lands
     const lastOutT = ramp(frame, cycleEnd, 7, EASE.exit);
     const fv = Math.abs(
       interpolate(frame + 0.5, [cycleEnd, cycleEnd + FIN], [90, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.4)) }) -
@@ -282,12 +282,12 @@ export const PillSlotCycle: React.FC = () => {
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
       <Backdrop tone="light" light={{ x: 0.4, y: 0.3 }} accent="#5b63d3" grain={0.045} vignette={0.14} />
-      {/* 隐藏量宽：完整结论句 */}
+      {/* Hidden width measurement: the full concluding sentence */}
       <div ref={finalRef} style={{ position: 'absolute', visibility: 'hidden', display: 'flex', gap: WORD_GAP }}>
         <span style={stemStyle}>{STEM}</span>
         <span style={stemStyle}>do it all.</span>
       </div>
-      {/* 句干固定不动：整行左端锚死，不随 pill 宽度居中重排（收束落位后才整体居中） */}
+      {/* The sentence stem is fixed: the left end of the whole line is nailed down and not re-centered by the pill width (it centers as a whole only after the wrap-up lands) */}
       <div
         style={{
           position: 'absolute',

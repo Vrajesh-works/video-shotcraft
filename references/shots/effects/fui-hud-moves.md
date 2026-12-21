@@ -1,35 +1,32 @@
 ---
 name: fui-hud-moves
-一句话: FUI/HUD 准星咬合——reticle-lock-on 四个 L 形角标组成的取景框从画外飞入、超调回弹后咬合锁定目标
-适用: 任何"看这里"的目标点名（替代箭头圈红，画面不冻结）
-时长: 2–3s（demo 90f）
-能量: 中高（咬合帧是打击点）
-标签: ui-entrance
+summary: FUI/HUD reticle bite: reticle-lock-on, a viewfinder made of four L-shaped corner marks flies in from off-screen, overshoots and bounces back, then bites shut to lock onto the target
+Use for: any "look here" call-out of a target (replaces drawing an arrow or red circle, and the picture does not freeze)
+duration: 2-3s (demo 90f)
+energy: medium-high (the bite frame is the hit point)
+tags: ui-entrance
 ---
 
-## 意图
-科幻虚构界面（Jarvis/Territory）里可中性化的母题：运动中的捕获。
-四个 L 形角标从画外冲入、超调回弹、"咔"地咬合到目标元素四角+弹标签
-——与 freeze-annotate 分工：那卡冻结画面标注，本卡在流动中点名。
+## Intent
+A motif from sci-fi fictional interfaces (Jarvis/Territory) that can be neutralized: capture in motion. Four L-shaped corner marks charge in from off-screen, overshoot and bounce back, and bite shut with a "click" onto the four corners of the target element + pop a label. Division of labor with freeze-annotate: that card freezes the picture to annotate, while this card calls out a target while things keep flowing.
 
-## 式
-| 式 | 做法 | 适用 |
+## Forms
+| Form | Method | Use for |
 |----|------|------|
-| A reticle-lock-on | 四 L 角=同一对矩形四份镜像，飞入（10f out cubic）与收缩（2.2×→0.94×→1 超调回弹）解耦；咬合帧目标微亮+标签 back 弹出 | 目标点名；踩音效重拍 |
+| A reticle-lock-on | The four L corners = four mirrored copies of the same pair of rectangles; the fly-in (10f out cubic) and the contraction (2.2x -> 0.94x -> 1 overshoot and bounce back) are decoupled; on the bite frame the target brightens slightly + the label pops with back easing | Calling out a target; hitting a strong beat of the sound effect |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 飞入行程 | 画外 ≥1000px 冲入 | 行程短读作"角标出现"不是"扑过来" |
-| 超调 | 收缩过头到 0.94× 再回弹 1 | 无超调没有"咔"的咬合感 |
-| 咬合帧 | 目标白 overlay 快闪 0.55→停 0.28 + 标签同帧弹出 | 微亮与标签错帧就散了 |
+| Fly-in travel | charges in from >=1000px off-screen | A short travel reads as "corner marks appear" and not "they pounce" |
+| Overshoot | contracts past to 0.94x and then bounces back to 1 | Without overshoot there is no "click" feel of the bite |
+| Bite frame | white overlay flash on the target 0.55 -> held at 0.28 + the label pops on the same frame | If the slight brightening and the label are on different frames it falls apart |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 一支片 ≤2 次：连用读作军事模板；两次锁定目标必须不同
-- 声音：咬合帧一声"咔"（机械 click 而非游戏 UI 音，S1 边界内）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- At most 2 times per video: using it repeatedly reads as a military template; the two locked targets must be different
+- Sound: one "click" on the bite frame (a mechanical click rather than a game UI sound, within the S1 boundary)
 
-## 参考实现
+## Reference implementation
 demos/effects/fui-hud-moves/
-（ReticleLockOn.tsx）
+(ReticleLockOn.tsx)

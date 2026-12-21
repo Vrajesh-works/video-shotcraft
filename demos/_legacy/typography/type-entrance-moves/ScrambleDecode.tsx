@@ -1,19 +1,19 @@
-// 乱码解码字（scramble-decode）——终端黑客感文字入场。
-// 标题 "DECODE SPEED" 每字符先高速跳随机字母/数字（每 2f 换一个，seed hash 取字符），
-// 从左到右逐个锁定：第 i 个字符在帧 20+i*6 锁定为真字符，锁定瞬间该字符反色闪
-// （G.ink 色块白字 2f）随即恢复。跳动期字符 G.mid，锁定后 G.ink。
-// 关键帧：0–20f 全员乱跳 → 20–86f 从左到右逐个锁定 → 87–130f 完全静止收尾。
+// Scramble decode text (scramble-decode): a terminal hacker-style text entrance.
+// The title "DECODE SPEED" has each character first jump through random letters/digits at high speed (swapped every 2f, characters picked by a seed hash),
+// then lock in one by one from left to right: the i-th character locks to the real character at frame 20+i*6, and at the lock instant that character flashes inverted
+// (G.ink block with white text for 2f) and then recovers. Characters are G.mid while jumping and G.ink once locked.
+// Keyframes: 0-20f everyone scrambles -> 20-86f lock one by one from left to right -> 87-130f fully still ending.
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
 
 const TEXT = 'DECODE SPEED';
 const CHARSET = 'ABCDEF0123456789#$%&';
-const LOCK_START = 20; // 第 0 个字符锁定帧
-const LOCK_STEP = 6; // 相邻字符锁定间隔
-const FLASH_LEN = 2; // 锁定反色闪持续帧数
+const LOCK_START = 20; // frame at which character 0 locks
+const LOCK_STEP = 6; // lock interval between adjacent characters
+const FLASH_LEN = 2; // number of frames the lock inversion flash lasts
 
-// 帧确定伪随机
+// frame-deterministic pseudo-random
 const h = (n: number) => {
   const s = Math.sin(n * 127.3) * 43758.5453;
   return s - Math.floor(s);
@@ -54,7 +54,7 @@ export const ScrambleDecode: React.FC = () => {
           const lockFrame = LOCK_START + i * LOCK_STEP;
           const locked = frame >= lockFrame;
           const flashing = locked && frame < lockFrame + FLASH_LEN;
-          // 跳动期：每 2 帧换一个伪随机字符
+          // jumping phase: swap in a pseudo-random character every 2 frames
           const tick = Math.floor(frame / 2);
           const scrambleChar = CHARSET[Math.floor(h(i * 101 + tick * 7 + 13) * CHARSET.length)];
           const shown = locked ? ch : scrambleChar;
@@ -74,7 +74,7 @@ export const ScrambleDecode: React.FC = () => {
           );
         })}
       </div>
-      {/* 底部进度提示条：已锁定字符数比例，帮助读出"从左到右扫过"的推进感 */}
+      {/* bottom progress hint bar: proportion of locked characters, helps convey the "sweeping from left to right" progression */}
       <div style={{ width: 900, height: 10, background: G.line, borderRadius: 5, overflow: 'hidden' }}>
         <div
           style={{

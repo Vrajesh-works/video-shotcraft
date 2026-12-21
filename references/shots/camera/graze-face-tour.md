@@ -1,57 +1,40 @@
 ---
 name: graze-face-tour
-一句话: 大倾角贴面游走特写——镜头贴着 UI 表面低飞掠过（侧栏树/顶栏/列表当地形），页面文字初始悬浮在界面上空带同形软影，随镜头行进先后加速贴落回界面
-适用: 功能区巡礼（把 UI 当地景飞掠）；配合暗场+霓虹缘光做产品"内部世界"段落；界面内容逐区登场
-时长: 单段 4–5s；可多段接力延长
-能量: 中高（运镜持续推进+元素连续落位，信息密度高）
-标签: ui-entrance
+summary: a steeply tilted, surface-hugging close-up tour: the camera skims low over the UI surface (sidebar tree / top bar / list as terrain), and the page text starts out floating above the interface with a same-shape soft shadow, then drops onto the interface in sequence, accelerating, as the camera advances
+Use for: feature-area tours (flying over the UI as scenery); with a dark field + neon rim light for a product "inner world" section; interface content debuts region by region
+duration: a single segment of 4-5s; multiple segments can be chained to extend it
+energy: medium-high (the camera keeps advancing and elements keep landing, high information density)
+tags: ui-entrance
 ---
 
-## 意图
-把 UI 拍成地形：大倾角特写让侧栏树、导航、列表行变成掠过的地貌，
-浅景深强化"贴面"。戏眼是**文字空中贴落**：文字/组件不是原地淡入，
-而是悬浮在界面上空（3D z 轴抬高），在空中时往界面投同形软影，
-随镜头行进先后加速贴落、影子随高度收敛消失——观众看见界面在
-镜头经过时"完成自己"。影子是可感命门：没有影子，悬浮读作
-普通位移入场；有影子，空间关系瞬间成立。
+## Intent
+Shoot the UI as terrain: a steeply tilted close-up turns the sidebar tree, navigation and list rows into landforms sweeping past, and a shallow depth of field reinforces the "hugging the surface" feel. The key idea is **text dropping through the air onto the surface**: text/components do not fade in place, they float above the interface (raised on the 3D z axis), cast a same-shape soft shadow onto the interface while in the air, and drop onto it in sequence, accelerating, as the camera advances, with the shadow converging and vanishing as the height falls: the viewer sees the interface "complete itself" as the camera passes. The shadow is the perceptibility lifeline: without a shadow, floating reads as an ordinary displacement entrance; with a shadow, the spatial relationship is established instantly.
 
-## 动效核心
-- 机位：CSS perspective + rotateX/rotateY 大倾角（面几乎侧掠），
-  沿界面一条路径持续推进；浅景深＝远处 blur 渐强
-- 悬浮元素：初始悬浮高度 H≈120–180px（沿面法线方向抬起），
-  easeFall 加速下落+软着陆（落地不回弹或极微回弹）
-- 同形软影：元素原位渲染模糊压暗投影，blur/offset/opacity 全部
-  随当前悬浮高度变化（高＝影大而糊而淡，落地＝影与本体重合消失）
-- 错峰贴落：各元素落地时刻按镜头行进方向排布（先经过的先落），
-  界面在镜头前"依次完成"
-- 长镜可拆段接力：段间用相邻段交叉淡化（判例：透明度窗口不重叠
-  会产生黑闪帧）
+## Motion core
+- Camera: CSS perspective + rotateX/rotateY at a steep tilt (the camera almost grazes the surface sideways), advancing continuously along a path over the interface; shallow depth of field = blur that strengthens with distance
+- Floating elements: initial float height H about 120-180px (lifted along the surface normal), easeFall accelerating drop + soft landing (no bounce on landing, or a very slight one)
+- Same-shape soft shadow: the element is rendered in place as a blurred, darkened shadow, and blur/offset/opacity all vary with the current float height (high = large, blurry and faint shadow; landed = shadow coincides with the body and vanishes)
+- Staggered landing: each element's landing time is arranged along the camera's direction of travel (first passed, first landed), so the interface "completes itself in turn" in front of the camera
+- A long shot can be split into chained segments: adjacent segments cross-fade at the seams (precedent: opacity windows that do not overlap produce a black flash frame)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 悬浮高度 | 120–180px | <80px 影子和位移都读不出；>250px 落地砸得太重 |
-| 影子参数 | blur/offset/opacity 随高度线性收敛 | 影子恒定不随高度变＝贴纸感；落地影必须归零 |
-| 贴落错峰 | 按镜头行进方向 0.2→0.85 归一化排布 | 同帧齐落读作开关；乱序落读作 bug；**错峰=错开起点但下落过程重叠并行**，串行等待（一个落完另一个才开始）被裁 |
-| 下落曲线 | easeFall 加速+软着陆 | ease-out 下落读作气球飘落，重力感靠加速 |
-| 段间接力 | 相邻段交叉淡化 ≥8f | 透明度窗口不搭接会黑闪（返工判例 f100 纯黑帧） |
-| 景深 | 远处 blur 渐强 | 全清晰读作平面滚动，浅景深才有"贴面"体感 |
+| Float height | 120-180px | Under 80px neither the shadow nor the displacement is readable; over 250px the landing slams too hard |
+| Shadow parameters | blur/offset/opacity converge linearly with height | A shadow that stays constant regardless of height = sticker feel; the landed shadow must go to zero |
+| Landing stagger | arranged by camera direction of travel, normalized 0.2 -> 0.85 | Landing all in the same frame reads as a switch; landing out of order reads as a bug; **stagger = staggered start points but overlapping, parallel falls**, and serial waiting (one finishes landing before the next starts) was cut |
+| Fall curve | easeFall accelerating + soft landing | An ease-out fall reads as a balloon drifting down; the sense of gravity comes from acceleration |
+| Segment relay | adjacent segments cross-fade >=8f | Opacity windows that do not overlap cause a black flash (rework precedent: pure black frame at f100) |
+| Depth of field | blur strengthens with distance | All sharp reads as flat scrolling; only a shallow depth of field gives the "hugging the surface" feel |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 悬空元素别被环境压黑带吞掉：空中元素
-  需追光/提亮 ~1.3x，否则悬浮状态不可感等于没做
-- 与 space-camera-moves/tension-camera-moves 分工：那两张是相机
-  语言本身；本卡=贴面机位 **+ 元素贴落** 的组合签名，缺一半就
-  改用相机卡
-- **贴落节奏语义判例**（与 neon-frame-orbit-drop 互为反例）：
-  本卡巡礼镜=错峰并行；整体登场镜必须全体同帧齐落（那张卡的
-  错峰版被裁）。选错语法两边都会被裁
-- 原片（clickup-30）是一条连续上行长镜；复刻用三段接力，段落
-  切换藏在交叉淡化里——实战若做真单长镜，路径规划成本高得多
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- Do not let floating elements get swallowed by the ambient darkening band: airborne elements need a follow light / a ~1.3x brightening, otherwise the floating state is imperceptible, which is the same as not doing it
+- Division of labor with space-camera-moves / tension-camera-moves: those two cards are camera language itself; this card is the combined signature of a surface-hugging camera position **+ elements landing**, and if half is missing, use a camera card instead
+- **Precedent on landing rhythm semantics** (a counter-example pair with neon-frame-orbit-drop): in this card the tour shot = staggered and parallel; a whole-scene entrance shot must have everyone land in the same frame (that card's staggered version was cut). Choosing the wrong grammar gets both cut
+- The original (clickup-30) is one continuous upward long take; the replica uses three chained segments with the segment switches hidden in cross-fades. If you do a true single long take in real use, the path planning cost is much higher
 
-## 参考实现
+## Reference implementation
 demos/camera/graze-face-tour/
-（GrazeFaceTour.tsx）
-原片出处：clickup-30.mp4
+(GrazeFaceTour.tsx)
+Original source: clickup-30.mp4

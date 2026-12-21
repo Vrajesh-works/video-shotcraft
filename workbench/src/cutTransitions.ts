@@ -13,8 +13,8 @@ export interface ClipCut {
   maxAfter: number;
 }
 
-/** 没有源素材余量也能用：接缝两侧各最多使用对应片段的一半。
- *  同一短片段的入、出转场不会打架；同轨别的视觉片段也不会被覆盖。 */
+/** Works even with no spare source material: each side of the seam uses at most half of its clip.
+ *  The in and out transitions of one short clip do not fight, and other visual clips on the same track are never covered. */
 export function clipCuts(track: TrackData, isVisual: IsVisual): ClipCut[] {
   const visual = track.clips.filter((clip) => isVisual(clip) &&
     Number.isInteger(clip.start) && clip.start >= 0 &&
@@ -64,7 +64,7 @@ export function cutTransitionWindow(cut: ClipCut, duration: number) {
 
 export interface ClipCutPhase {
   kind: CutTransitionKind;
-  /** 相对片段起点的时间轴帧，与卡片的裁入和变速无关。 */
+  /** Timeline frames relative to the clip start, independent of the card trim-in and speed. */
   start: number;
   duration: number;
   entering: boolean;

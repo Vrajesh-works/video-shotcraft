@@ -1,46 +1,39 @@
 ---
 name: space-camera-moves
-一句话: 3D 空间化运镜两式——exploded-view 爆炸分解（构件沿 Z 炸开再合体）、drone-dive-landing 无人机俯冲降落
-适用: 把平面页面当 3D 实体拍的高光段落；两式都是"大动作"，一支片合计 ≤2 次
-时长: A 170f（5.7s，炸开-悬停-合体-收尾标题全程）；C 105f（3.5s，俯冲 69f + 落定 hold 36f）单向俯冲
-能量: 高
+summary: two spatialized 3D camera moves: exploded-view (components blast apart along Z and reassemble) and drone-dive-landing (a drone dives and lands)
+Use for: highlight sections that shoot a flat page as a 3D object; both forms are "big moves", so at most 2 in total per video
+duration: A 170f (5.7s, the whole run of blast-apart, hover, reassemble and closing title); C 105f (3.5s, dive 69f + landing hold 36f), one-way dive
+energy: high
 ---
 
-## 意图
-depth-layer 卡是给平移加纵深——层在动、页面还是页面。这两式更进一步：
-整页被当成一个 3D 实体，相机（或世界）绕着它做实拍级机动。两式叙事
-语义各占一格：A 说"看看它由什么组成"（拆解展示，Apple 发布片语言）；
-C 说"从全局俯瞰砸到主角"（上帝视角一头扎进 hero 特写，全景→焦点）。
+## Intent
+The depth-layer card adds depth to a pan: the layers move but the page is still a page. These two forms go further: the whole page is treated as a 3D object, and the camera (or the world) performs a live-action-grade maneuver around it. Each form takes its own narrative meaning: A says "see what it is made of" (a teardown display, the language of Apple launch films); C says "slam from the overview onto the hero" (a god's-eye view diving straight into a hero close-up, wide -> focus).
 
-## 两式选型
+## Choosing between the two forms
 
-| 式 | 做法 | 适用段落 |
+| Form | Method | Section it suits |
 |----|------|----------|
-| A exploded-view | 整页 3/4 轴测平躺，构件沿页面法线错峰炸开悬停（配编号标注），一拍后逆序合体落锤收口 | 架构/组成展示："这个产品里有什么"；模块总览段 |
-| C drone-dive-landing | 近垂直俯角悬停 → 猛扎俯冲 → 气垫减速停在 hero 卡特写 | 开场定场→入题；全局地图砸进单点的章节启动 |
+| A exploded-view | The whole page lies flat in a 3/4 axonometric view, components blast apart along the page normal in a stagger and hover (with numbered callouts), then after a beat reassemble in reverse order and land with a hammer-blow to close | Architecture/composition display: "what is in this product"; module overview sections |
+| C drone-dive-landing | Hover at a near-vertical top-down angle -> dive sharply -> an air cushion decelerates and stops on a hero card close-up | Opening establishing shot -> topic entry; a chapter start that slams a global map onto a single point |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 空间基座 | perspective 2400 + `translate·scale·rotateX(54°)·rotateZ(−34°)` 轴测 + preserve-3d；炸开时机位拉远 0.56→0.47 并下移给层堆留画面；悬停期环绕 rotateZ +10°、俯角收 4° | 正面微倾（18°/−12°）只读作"浮起"，轴测平躺才像爆炸图；悬停环绕让层间视差读出深度 |
-| A 炸开 | 5 层 translateZ 150/270/400/520/640，弹簧（damping 15、stiffness 120）错峰 5f | 页面上越靠远端（顶部）的层要越高，否则低处的层升起后挡住上方层；深度全同读作整页浮起 |
-| A 合体 | 标注先撤（ease-in 8f），层逆序 ease-in 14f、错峰 3f；落座帧整组下沉 8px 阻尼回弹 + 台面接触影一紧，随后一道扫光掠过整页 | 落锤必须有——没有它合体读作软趴趴的淡入；但不用抖屏（Q3），下沉回弹 + 影子收紧同样有"咔" |
-| A 深度锚 | 各层投到底板的影随高度下移变虚变淡 + 每层背后一片厚度边 + 底板露出构件虚线插槽 | 三个线索缺一层间关系就糊 |
-| A 标注 | 锚点 = 层外缘中点的 3D 投影（与 CSS 同一套矩阵手算），左右两栏、水平引线到栏前一折；标题 44px + 说明 30px，描线 8f + 升起 12f，错峰 6f | 引线从层中间拉出会穿过别的层；标注字 <32px 读不清 |
-| C 行程 | 同一条 p 驱动 rotateX 72°→0 + scale 0.42→1.35 + translate 收拢；origin 钉死 hero 卡中心（如 518,335）；页面按终点倍率 1.35 布局 + CSS zoom 栅格化再缩回，特写文字不糊 | 一条 p = 一台相机一次机动；分开驱动读作三个动画打架 |
-| C 速度曲线 | 0–24f 上帝视角建立 + 上提预备（行程倒退 2.5%）→ 主俯冲 25f Easing.in(cubic) 吃 82% 行程 → 气垫 20f Easing.out(poly(5)) 走 18% → 落定 hold 36f | 切换帧速度骤降 = 气垫顶住的体感；82/18 比例比帧数更关键 |
-| C 氛围 | 场景包 CameraMotionBlur(shutterAngle 220, samples 12)，背景与颗粒放在模糊之外；页面悬停在同一 3D 世界的点阵地面上方（起始 lift 150），俯冲时点阵向镜头涌来；地面同形接触影随降落收紧变实、触地前淡到 0；落定后 hero 外一圈轻压暗收焦 | 软影卖"悬空高度"；blur 卖速度，缺一维就假；大面积渐变放进多重采样会量化出色环，背景留在模糊外 |
+| A spatial base | perspective 2400 + `translate·scale·rotateX(54°)·rotateZ(−34°)` axonometric + preserve-3d; on blast-apart the camera pulls back 0.56 -> 0.47 and shifts down to leave room for the layer stack; during the hover it orbits rotateZ +10 degrees and the pitch tightens by 4 degrees | A slight frontal tilt (18 degrees / -12 degrees) only reads as "floating up"; only a flat axonometric lay-down looks like an exploded diagram; the orbit during the hover lets the parallax between layers read as depth |
+| A blast-apart | 5 layers translateZ 150/270/400/520/640, spring (damping 15, stiffness 120), staggered 5f | Layers farther toward the far end of the page (top) must be higher, otherwise a lower layer rising blocks the layer above; identical depth for all reads as the whole page floating |
+| A reassembly | callouts retract first (ease-in 8f), layers return in reverse order with ease-in 14f, staggered 3f; on the landing frame the whole group sinks 8px with a damped bounce + the tabletop contact shadow tightens, then a sweep of light crosses the whole page | The hammer-blow is required: without it the reassembly reads as a limp fade-in; but no screen shake (Q3), the sink bounce + shadow tightening gives the same "click" |
+| A depth anchors | the shadow of each layer on the base plate drops, blurs and fades with height + a thickness edge behind each layer + the base plate shows dashed slots for the components | Missing any of the three cues blurs the relationship between layers |
+| A callouts | anchor = 3D projection of the midpoint of the layer's outer edge (computed by hand with the same matrix as the CSS), two columns left and right, a horizontal leader line with a bend in front of the column; title 44px + caption 30px, line draws 8f + rises 12f, staggered 6f | Leader lines drawn from the middle of a layer cross other layers; callout text under 32px is hard to read |
+| C travel | one p drives rotateX 72 degrees -> 0 + scale 0.42 -> 1.35 + translate closing in; origin pinned to the hero card center (for example 518,335); the page is laid out at the end magnification of 1.35 + rasterized with CSS zoom and scaled back, so close-up text is not blurry | One p = one camera, one maneuver; driving them separately reads as three animations fighting |
+| C speed curve | 0-24f god's-eye establishing + lift wind-up (travel reverses 2.5%) -> main dive 25f Easing.in(cubic) eating 82% of the travel -> air cushion 20f Easing.out(poly(5)) covering 18% -> landing hold 36f | The abrupt speed drop at the switch frame is the feel of the air cushion holding; the 82/18 ratio matters more than the frame counts |
+| C atmosphere | the scene is wrapped in CameraMotionBlur (shutterAngle 220, samples 12), with background and grain outside the blur; the page hovers above a dot-matrix ground in the same 3D world (starting lift 150), and the dots surge toward the camera during the dive; the ground's same-shape contact shadow tightens and solidifies as it lands and fades to 0 before touchdown; after landing a light darkening ring around the hero tightens the focus | The soft shadow sells "hover height"; blur sells speed; missing either dimension looks fake; large gradient areas put into multi-sampling quantize into color rings, so keep the background outside the blur |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 两式都吃真实截图分层/高清纹理：A 需页面按构件切块截图（顶栏/侧栏/
-  卡各自独立成图，整页一张图炸不开）；C 终点是特写，素材先按
-  审美准则 Q2 的高分辨率栅格化技法处理
-- C 式易错：Remotion 无 Easing.quint，写 Easing.poly(5)（本批实渲踩坑）
-- A 式构件布局要绝对定位复刻原页面网格（demo 里 5 层：侧栏/图表/助手/指标/命令栏），
-  流式布局做不了 per-构件 translateZ
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- Both forms need real layered screenshots / high-resolution textures: A needs the page screenshotted in component slices (top bar / sidebar / cards each as an independent image; a single whole-page image cannot be blasted apart); C ends on a close-up, so first process the material with the high-resolution rasterization technique of aesthetic rule Q2
+- Easy mistake in C: Remotion has no Easing.quint, so write Easing.poly(5) (a pitfall hit in this batch of real renders)
+- A's component layout must replicate the original page grid with absolute positioning (the demo has 5 layers: sidebar / chart / assistant / metrics / command bar); a flow layout cannot do per-component translateZ
 
-## 参考实现
+## Reference implementation
 demos/camera/space-camera-moves/
-（DroneDiveLanding.tsx / ExplodedView.tsx）
+(DroneDiveLanding.tsx / ExplodedView.tsx)

@@ -8,9 +8,9 @@ import type { CutTransitionKind } from "../types";
 import { findClip, useStore } from "../store";
 import { MANIFEST } from '../cards/projectCards';
 import { themedProps } from '../theme';
-import { cardName, tx, useT, useTx } from "../i18n";
+import { useT } from "../i18n";
 
-/** 单个属性控件：按 schema 字段类型渲染 */
+/** Single property control: rendered by schema field type */
 const PropControl: React.FC<{
   field: PropField;
   value: unknown;
@@ -96,7 +96,7 @@ const PropControl: React.FC<{
         >
           {field.options.map((o) => (
             <option key={o.value} value={o.value}>
-              {tx(o.label)}
+              {o.label}
             </option>
           ))}
         </select>
@@ -149,7 +149,6 @@ const CutDurationInput: React.FC<{
 
 export const Inspector: React.FC = () => {
   const t = useT();
-  const tx = useTx();
   const project = useStore((s) => s.project);
   const selectedClipId = useStore((s) => s.selectedClipId);
   const updateClip = useStore((s) => s.updateClip);
@@ -159,7 +158,7 @@ export const Inspector: React.FC = () => {
   const commit = useStore((s) => s.commit);
 
   const hit = selectedClipId ? findClip(project, selectedClipId) : null;
-  // 连续编辑合并为一步撤销：间隔 >800ms 才压新快照
+  // Continuous edits merge into one undo step: a new snapshot is pushed only after a gap over 800ms
   const lastBeginRef = useRef(0);
 
   if (!hit) {
@@ -188,12 +187,12 @@ export const Inspector: React.FC = () => {
   const cut = clipCuts(track, isVisualClip).find((candidate) => candidate.to.id === clip.id);
   const transition = cut && activeCutTransition(cut);
   const effectiveDuration = cut && transition ? cutTransitionWindow(cut, transition.duration).duration : 0;
-  // 卡片编排帧率 ≠ 工程帧率（只有逐帧编排的卡需要提示；媒体卡按墙钟走无此问题）
+  // Card authoring fps differs from project fps (only frame-authored cards need the warning; media cards run on the wall clock and do not have this problem)
   const srcFps = card ? cardFps(card) : fps;
   const fpsMismatch = !!card && card.timing !== "realtime" && srcFps !== fps;
-  // 裁入点按源帧计（见 inOffsetFps），秒数换算不能一律用工程 fps
+  // The trim-in point is counted in source frames (see inOffsetFps), so seconds cannot always be converted with the project fps
   const inFps = inOffsetFps(card, fps);
-  // 每次编辑手势开始压一次撤销快照；短时间内的连续输入合并为一步
+  // Push one undo snapshot at the start of each edit gesture; continuous input within a short time merges into one step
   const begin = () => {
     const now = Date.now();
     if (now - lastBeginRef.current > 800) commit();
@@ -203,9 +202,9 @@ export const Inspector: React.FC = () => {
   return (
     <div className="inspector">
       <div className="panel-title">
-        {card ? cardName(card) : clip.cardId}
+        {card ? card.name : clip.cardId}
         <span className="dim" style={{ marginLeft: 8, fontWeight: 400 }}>
-          {tx(track.name)}
+          {track.name}
         </span>
       </div>
 
@@ -248,7 +247,7 @@ export const Inspector: React.FC = () => {
           <section>
             <div className="sec-title">{t("insp.contentStyle")}</div>
             {card.schema.map((field) => (
-              <Row key={field.key} label={tx(field.label)}>
+              <Row key={field.key} label={field.label}>
                 <PropControl
                   field={field}
                   value={themedProps(MANIFEST, card, project.themeId, clip.props, project.themeColors)[field.key] ?? field.default}

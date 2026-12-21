@@ -1,44 +1,44 @@
-// title-demote-to-label —— 大标题降格为节标签（两式串播）
-// 源：perplexity-promo 16–18.5s；B 式变体源自 framer text-selection-title。
+// title-demote-to-label: a big title demoted to a section label (two styles played in sequence)
+// Source: perplexity-promo 16-18.5s; the B-style variant comes from framer text-selection-title.
 //
-// 第二轮重设计（paper · 瑞士网格编辑版式 · 产品 = video-shotcraft 的分镜工作台）：
-// - look = paper（暖白纸 · 墨 · 朱红）。主角是 220px / 850 字重的单词海报标题「Frame.」「Craft.」（品牌短句 Frame motion. Craft the shot.），
-//   句点是朱红——降格后它就是栏目标签的识别点。12 栏网格的左边距 120、发丝线、mono 眉题撑起编辑版式。
-// - 降格：一次连续补间（26f，不对称 in-out：起步果断、落点很软）scale 1→0.22、中心→左上标签槽，
-//   transform-origin 左中、居中修正 translate(-50%) 随补间归零；飞行按速度加方向性运动模糊。
-//   眉题「CHAPTER 01」随起飞 6f 淡出，落位时标签前的「01 /」从左擦入接班。
-// - 内容在降格进行到 12f 时开始错峰生长（裁切揭开 + 上移 + 淡入，先密后疏），交接零空档：
-//   A = 导语 + 三张卡（镜头配方卡 / 用户评价 / 卡点节拍）；B = 一段分镜脚本，其中一句带朱红选区 → 连线 → 匹配镜头卡。
-// - 两式之间不再白闪：A 内容 ease-in 上移退场，A 标签上移一行、变灰缩小成"上一节"（多节连用不叠放），
-//   B 大标题在同一个舞台上显影——共享一个 Stage，没有接缝。
-// - B 式：朱红选区扫入（右缘跟着 3px 插入光标）→ 站 10f → 左缘撤走 → 再降格。
+// Second-round redesign (paper, Swiss-grid editorial layout, the product = the vmotion storyboard workbench):
+// - look = paper (warm white paper, ink, vermilion). The hero is a single-word poster title at 220px / 850 weight, "Frame." "Craft." (the brand phrase Frame motion. Craft the shot.),
+//   with a vermilion period, which after demotion becomes the identifying dot of the section label. A 12-column grid with a 120 left margin, hairlines and a mono eyebrow hold up the editorial layout.
+// - Demotion: one continuous tween (26f, asymmetric in-out: decisive start, very soft landing) scale 1->0.22, center -> upper-left label slot,
+//   transform-origin left-middle, with the centering correction translate(-50%) returning to zero with the tween; the flight gets directional motion blur by speed.
+//   The eyebrow "CHAPTER 01" fades out over 6f as it takes off, and on landing the "01 /" before the label wipes in from the left to take over.
+// - Content starts growing staggered when the demotion reaches 12f (clip reveal + move up + fade in, dense first then sparse), with zero gap in the handoff:
+//   A = lead-in + three cards (shot recipe card / user review / beat-matching cut); B = a storyboard script, one sentence of which carries a vermilion selection -> connector line -> matched shot card.
+// - There is no white flash between the two styles: A content exits moving up with ease-in, the A label moves up one row and turns gray and small as the "previous section" (multiple sections do not stack),
+//   and the B headline develops on the same stage: one shared Stage, no seam.
+// - B style: the vermilion selection sweeps in (a 3px insertion cursor follows the right edge) -> hold 10f -> the left edge withdraws -> demote again.
 //
-// 时间表（30fps，共 246f）：
-//   A  0–16    眉题字距收拢 + 标题逐字从线下升起（rise，先到先稳）
-//      16–36   站稳 20f（极缓 1.5% 推近，画面不死）
-//      36–62   降格 26f；48 起内容生长（~44f 长完）
-//      92–112  hold
-//   转 112–124 A 内容退场（exit 12f）；A 标签 124–140 上移成"上一节"
-//   B  118–134 B 标题显影；136–146 选区扫入；146–156 站；156–164 撤；166–192 降格；178 起内容生长
-//      226–246 hold 落定（尾帧 = 完整编辑页海报）
+// Timeline (30fps, 246f total):
+//   A  0-16    eyebrow letter spacing tightens + title rises character by character from below a line (rise, first to arrive, first to steady)
+//      16-36   steady for 20f (very slow 1.5% push-in so the picture is not dead)
+//      36-62   demotion 26f; content growth starts at 48 (finishes growing by ~44f)
+//      92-112  hold
+//   transition 112-124 A content exits (exit 12f); A label 124-140 moves up to become the "previous section"
+//   B  118-134 B title develops; 136-146 selection sweeps in; 146-156 hold; 156-164 withdraw; 166-192 demote; content growth from 178
+//      226-246 hold to settle (last frame = a complete editorial page poster)
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, SpeedBlur, bezier, mix, ramp, softShadow } from '../../_fixtures/Polish';
 import { LOOKS, Stage, TextReveal, alpha, type } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 const L = LOOKS.paper;
 export const TITLE_DEMOTE_TO_LABEL_DURATION = 246;
 
-const B0 = 112; // B 式（转场）起点
-const MARGIN = 120; // 网格左边距
-const HERO = 220; // 标题字号
-const LABEL_SCALE = 0.22; // 降格终点缩放（≈48px）
-const SLOT = { x: MARGIN + 96, y: 196 }; // 标签槽（左中锚点）；前面留给「01 /」
-const DEMOTE_EASE = bezier(0.6, 0, 0.18, 1); // 起步果断、落点很软的不对称 in-out
+const B0 = 112; // start of B style (transition)
+const MARGIN = 120; // grid left margin
+const HERO = 220; // title font size
+const LABEL_SCALE = 0.22; // demotion end scale (~48px)
+const SLOT = { x: MARGIN + 96, y: 196 }; // label slot (left-middle anchor); space before it is left for "01 /"
+const DEMOTE_EASE = bezier(0.6, 0, 0.18, 1); // asymmetric in-out with a decisive start and a very soft landing
 const SEL = alpha(L.accent, 0.2);
 
-// ───────────── 生长块：裁切从左揭开 + 上移 + 淡入（内容不变形） ─────────────
+// ───────────── Growth block: clip reveals from the left + moves up + fades in (content does not deform) ─────────────
 const Grow: React.FC<{ frame: number; at: number; dur?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({
   frame, at, dur = 20, children, style,
 }) => {
@@ -68,9 +68,9 @@ const card: React.CSSProperties = {
   padding: '34px 36px', boxSizing: 'border-box', overflow: 'hidden',
 };
 
-// ───────────── A：取景（导语 + 配方卡 / 评价 / 节拍三张卡） ─────────────
+// ───────────── A: framing (lead-in + three cards: recipe / review / beat) ─────────────
 const ContentA: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
-  const t = (k: number) => at + k; // 先密后疏的错峰
+  const t = (k: number) => at + k; // staggered, dense first then sparse
   return (
     <div style={{ position: 'absolute', left: MARGIN, top: 262, width: 1680 }}>
       <Grow frame={frame} at={t(8)} dur={18}>
@@ -123,10 +123,10 @@ const ContentA: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
   );
 };
 
-// ───────────── B：分镜脚本 + 句内选区 → 连线 → 匹配镜头卡 ─────────────
+// ───────────── B: storyboard script + in-sentence selection -> connector -> matched shot card ─────────────
 const ContentB: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
-  const sel = ramp(frame, at + 20, 12, EASE.swift); // 文中那句的选区扫入
-  const wire = ramp(frame, at + 30, 12, EASE.swift); // 选区 → 答案卡的连线
+  const sel = ramp(frame, at + 20, 12, EASE.swift); // selection of that sentence in the text sweeps in
+  const wire = ramp(frame, at + 30, 12, EASE.swift); // connector from selection -> answer card
   const body: React.CSSProperties = { ...type(58, 450), lineHeight: 1.5, color: L.ink2, whiteSpace: 'nowrap' };
   return (
     <div style={{ position: 'absolute', left: MARGIN, top: 262, width: 1680 }}>
@@ -150,12 +150,12 @@ const ContentB: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
           </div>
         </Grow>
         <Grow frame={frame} at={at + 16}><div style={{ ...body, color: L.ink3 }}>Sound design and the logo sting come last.</div></Grow>
-        {/* 连线：从选区右缘拐到旁注卡 */}
+        {/* Connector: turns from the selection's right edge to the side-note card */}
         <svg width={1680} height={400} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
           <path d="M 800 217 L 1112 217" stroke={L.accent} strokeWidth={2.5} fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - wire} />
           {wire > 0.02 && <circle cx={800} cy={217} r={6} fill={L.accent} />}
         </svg>
-        {/* 旁注：匹配到的镜头配方卡 */}
+        {/* Side note: the matched shot recipe card */}
         <div style={{ position: 'absolute', left: 1120, top: -40, width: 560 }}>
           <Grow frame={frame} at={at + 38} dur={22}>
             <div style={{ ...card, width: 560, height: 'auto', padding: '32px 36px 30px' }}>
@@ -178,7 +178,7 @@ const ContentB: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
   );
 };
 
-// 页脚：发丝线 + 纹理级 mono 小字（两节共用，给海报一个底边）
+// Footer: hairline + texture-grade mono small text (shared by both sections, giving the poster a bottom edge)
 const Footer: React.FC<{ frame: number }> = ({ frame }) => {
   const p = ramp(frame, 54, 26, EASE.out);
   return (
@@ -191,10 +191,10 @@ const Footer: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-// ───────────── 标题：显影 → (选区) → 降格 ─────────────
+// ───────────── Title: develop -> (selection) -> demote ─────────────
 const Title: React.FC<{
   frame: number; word: string; num: string; reveal: number; demote: number; select?: { on: number; off: number };
-  retire?: number; // 被下一节顶上去的时刻（变"上一节"）
+  retire?: number; // moment pushed up by the next section (becomes the "previous section")
 }> = ({ frame, word, num, reveal, demote, select, retire }) => {
   const demAt = (f: number) => ramp(f, demote, 26, DEMOTE_EASE);
   const dem = demAt(frame);
@@ -203,16 +203,16 @@ const Title: React.FC<{
   const scale = mix(1 + 0.015 * hold, LABEL_SCALE, dem);
   const x = mix(960, SLOT.x, dem);
   const y = mix(540, SLOT.y, dem);
-  // 退位：上移一行、变小、变灰
+  // Retire: move up one row, shrink, turn gray
   const ret = retire !== undefined ? ramp(frame, retire, 16, EASE.swift) : 0;
   const ry = -68 * ret;
   const rs = 1 - 0.3 * ret;
   if (frame < reveal) return null;
 
-  // 眉题：字距由宽收紧（显影），起飞后 6f 淡出
+  // Eyebrow: letter spacing tightens from wide (develop), fades out 6f after takeoff
   const eyebrowIn = ramp(frame, reveal, 16, EASE.out);
   const eyebrowOut = ramp(frame, demote, 6, EASE.exit);
-  // 选区（B 式）
+  // Selection (B style)
   let selL = 0, selW = 0, caret = 0;
   if (select) {
     const on = ramp(frame, select.on, 10, EASE.swift);
@@ -221,13 +221,13 @@ const Title: React.FC<{
     selW = Math.max(0, on * 100 - selL);
     caret = frame >= select.on && frame < select.off + 6 ? 1 - off : 0;
   }
-  // 「01 /」在落位前 4f 从左擦入
+  // "01 /" wipes in from the left 4f before landing
   const numIn = ramp(frame, demote + 20, 12, EASE.out);
   const ink = ret > 0 ? `rgb(${[23, 19, 15].map((c, k) => Math.round(mix(c, [155, 145, 132][k], ret))).join(',')})` : L.ink;
 
   return (
     <>
-      {/* 落位后的「01 /」 */}
+      {/* "01 /" after landing */}
       <div style={{
         position: 'absolute', left: MARGIN, top: SLOT.y + ry, transform: `translateY(-50%) scale(${rs})`, transformOrigin: 'left center',
         ...type(30, 700, { mono: true }), color: ret > 0.5 ? L.ink3 : L.accent, whiteSpace: 'nowrap',
@@ -241,7 +241,7 @@ const Title: React.FC<{
           transform: `translate(${(-(1 - dem) * 50).toFixed(3)}%, -50%) scale(${(scale * rs).toFixed(4)})`,
           transformOrigin: 'left center', whiteSpace: 'nowrap',
         }}>
-          {/* 眉题 */}
+          {/* Eyebrow */}
           <div style={{
             position: 'absolute', left: 14, top: -46, ...type(30, 700, { caps: true, mono: true }),
             letterSpacing: `${(0.3 - 0.12 * eyebrowIn).toFixed(3)}em`, color: L.accent,
@@ -269,14 +269,14 @@ const Title: React.FC<{
 
 export const TitleDemoteToLabel: React.FC = () => {
   const frame = useCurrentFrame();
-  // A 内容退场
+  // A content exit
   const outA = ramp(frame, B0, 12, EASE.exit);
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
       <Stage look={L} keyLight={{ x: 0.3, y: 0.05 }} fill={{ x: 0.9, y: 0.95 }} />
-      {/* 网格页眉：右上角品牌（镜刻标志 + 全小写字标）/ 页码（纹理级小字） */}
+      {/* Grid header: upper-right brand (viewfinder logo + lowercase wordmark) / page number (texture-grade small text) */}
       <div style={{ position: 'absolute', right: MARGIN, top: 182, display: 'flex', alignItems: 'center', gap: 40, ...type(22, 600, { caps: true, mono: true }), letterSpacing: '0.16em', color: L.ink3, opacity: ramp(frame, 40, 20, EASE.out) }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, textTransform: 'none', letterSpacing: '0.04em' }}><ShotcraftMark size={28} tone="light" />{BRAND.name}</span><span style={{ color: L.ink }}>{frame < 190 ? '01' : '02'} / 04</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, textTransform: 'none', letterSpacing: '0.04em' }}><VmotionMark size={28} tone="light" />{BRAND.name}</span><span style={{ color: L.ink }}>{frame < 190 ? '01' : '02'} / 04</span>
       </div>
       {frame < B0 + 14 && (
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - outA, transform: `translateY(${(-50 * outA).toFixed(2)}px)` }}>

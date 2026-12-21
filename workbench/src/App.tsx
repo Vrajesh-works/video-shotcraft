@@ -6,7 +6,7 @@ import { Timeline } from "./timeline/Timeline";
 import { resetProject, useStore } from "./store";
 import { seekTo, togglePlay } from "./playerRef";
 import type { ProjectData } from "./types";
-import { applyLocaleToDocument, LOCALES, useLocale, useT, type Locale } from "./i18n";
+import { useT } from "./i18n";
 import type { ExportError } from "./export-errors";
 
 const isEditable = (el: EventTarget | null) =>
@@ -15,7 +15,7 @@ const isEditable = (el: EventTarget | null) =>
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** 面板尺寸：可拖拽调整，落 localStorage */
+/** Panel sizes: draggable, persisted in localStorage */
 const usePanelSize = (key: string, def: number) => {
   const [v, setV] = useState<number>(() => {
     const s = localStorage.getItem(key);
@@ -27,7 +27,7 @@ const usePanelSize = (key: string, def: number) => {
   return [v, setV] as const;
 };
 
-/** 拖拽分隔条：pointerdown 后跟踪位移，交给回调换算尺寸 */
+/** Drag handle: after pointerdown it tracks the movement and hands it to the callback to compute the size */
 const startSplit = (
   e: React.PointerEvent,
   onMove: (dx: number, dy: number) => void,
@@ -41,7 +41,7 @@ const startSplit = (
   window.addEventListener("pointerup", up, { once: true });
 };
 
-/** 导出成片：提交当前工程给 dev server 的 Remotion 渲染任务，轮询进度 */
+/** Export the film: submit the current project to the dev server Remotion render job and poll its progress */
 const ExportButton: React.FC = () => {
   const t = useT();
   const [job, setJob] = useState<{
@@ -126,9 +126,10 @@ const ExportButton: React.FC = () => {
 
 export const App: React.FC = () => {
   const t = useT();
-  const locale = useLocale((s) => s.locale);
-  const setLocale = useLocale((s) => s.setLocale);
-  useEffect(() => applyLocaleToDocument(locale), [locale]);
+  useEffect(() => {
+    document.documentElement.lang = "en";
+    document.title = t("app.title");
+  }, [t]);
   const project = useStore((s) => s.project);
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
@@ -195,7 +196,7 @@ export const App: React.FC = () => {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="logo">ShotCraft <b>Workbench</b></span>
+        <span className="logo">Vmotion <b>Workbench</b></span>
         <input
           className="project-name"
           value={project.name}
@@ -220,17 +221,6 @@ export const App: React.FC = () => {
           {t("reset")}
         </button>
         <span className="tl-sep" />
-        <select
-          className="btn"
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as Locale)}
-          title={t("lang.title")}
-          aria-label={t("lang.title")}
-        >
-          {LOCALES.map((l) => (
-            <option key={l.id} value={l.id}>{l.label}</option>
-          ))}
-        </select>
         <input
           ref={fileRef}
           type="file"

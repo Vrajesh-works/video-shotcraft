@@ -1,23 +1,23 @@
-// 字距呼吸展开（tracking-expand-reveal）——电影片头字幕惯用的 letter-spacing 入场。
-// 标题 "BREATHE"（150px）出场时字符几乎叠压（相当于 letter-spacing -0.42em），
-// 50 帧内展开到 0.14em，同步 blur 10px→0、opacity 0.6→1、scaleX 0.92→1。
-// 不动 letter-spacing 本身（逐帧重排会抖）：容器常量 letterSpacing 0.14em 定终位，
-// 逐字符 span 用 translateX 手动插值——第 i 字起始位移 = (i - 中心) × 每缝差值 84px，
-// 全部挤向词心，位移只与字缝有关、与字宽无关，天然对中。
-// 关键帧：0–50 展开（Easing.out(poly(5)))＋去糊提亮 → 35–58 副标题淡入（≈主词展开 70% 时点）
-// → 58–130 全静止（≥72f，滤镜彻底摘除）。
+// Tracking expand reveal (tracking-expand-reveal): a letter-spacing entrance common in film title sequences.
+// The title "BREATHE" (150px) appears with its characters almost overlapping (equivalent to letter-spacing -0.42em),
+// then expands to 0.14em over 50 frames, with blur 10px->0, opacity 0.6->1 and scaleX 0.92->1 in sync.
+// Letter-spacing itself is not animated (reflowing every frame would jitter): the container's constant letterSpacing 0.14em fixes the final position,
+// and each character span is interpolated manually with translateX; the starting offset of character i = (i - center) x per-gap difference 84px,
+// everything is squeezed toward the center of the word. The offset depends only on the gaps, not on glyph width, so it is naturally centered.
+// Keyframes: 0-50 expand (Easing.out(poly(5))) + deblur and brighten -> 35-58 subtitle fades in (about the point where the main word is 70% expanded)
+// -> 58-130 fully still (at least 72f, filter completely removed).
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, TitleBlock } from '../../_fixtures/Fixtures';
 
 const WORD = 'BREATHE';
-const FS = 150; // 主词字号
-// 每个字缝的起始-终点差：(-0.42em) - (0.14em) = -0.56em = -84px @150px
+const FS = 150; // main word font size
+// start-minus-end difference per gap: (-0.42em) - (0.14em) = -0.56em = -84px @150px
 const GAP_DELTA = -0.56 * FS;
 
 export const TrackingExpandReveal: React.FC = () => {
   const frame = useCurrentFrame();
-  // 展开进度 0→1（0–50f，out poly(5)）
+  // expansion progress 0->1 (0-50f, out poly(5))
   const p = interpolate(frame, [0, 50], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -26,7 +26,7 @@ export const TrackingExpandReveal: React.FC = () => {
   const blur = 10 * (1 - p);
   const op = interpolate(p, [0, 1], [0.6, 1]);
   const sx = interpolate(p, [0, 1], [0.92, 1]);
-  // 副标题：主词时间轴走到 70%（帧 35）起淡入
+  // subtitle: fades in once the main word's timeline reaches 70% (frame 35)
   const subOp = interpolate(frame, [35, 58], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -35,7 +35,7 @@ export const TrackingExpandReveal: React.FC = () => {
 
   const N = WORD.length;
   const center = (N - 1) / 2;
-  const settled = frame >= 50; // 展开完成后摘掉一切滤镜/变换，保证逐帧完全相同
+  const settled = frame >= 50; // once the expansion is done, drop every filter/transform so frames are identical from here on
 
   return (
     <div style={{ width: 1920, height: 1080, background: G.bg, position: 'relative', overflow: 'hidden' }}>
@@ -43,7 +43,7 @@ export const TrackingExpandReveal: React.FC = () => {
         <TitleBlock text="TRACKING EXPAND REVEAL" size={54} />
       </div>
 
-      {/* 主词：容器 letterSpacing 恒为 0.14em（终态），字符仅做 translateX */}
+      {/* main word: container letterSpacing is constant 0.14em (final state), characters only use translateX */}
       <div
         style={{
           position: 'absolute',
@@ -65,7 +65,7 @@ export const TrackingExpandReveal: React.FC = () => {
             color: G.ink,
             letterSpacing: '0.14em',
             whiteSpace: 'pre',
-            // letter-spacing 只加在字后，整体左移半个缝宽找回视觉对中
+            // letter-spacing is only added after each character, so shift the whole thing left by half a gap to recover visual centering
             marginLeft: 0.14 * FS * 0.5,
           }}
         >
@@ -86,7 +86,7 @@ export const TrackingExpandReveal: React.FC = () => {
         </div>
       </div>
 
-      {/* 副标题：主词展开 70% 时点淡入 */}
+      {/* subtitle: fades in when the main word is 70% expanded */}
       <div
         style={{
           position: 'absolute',

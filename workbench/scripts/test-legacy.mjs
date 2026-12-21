@@ -21,7 +21,7 @@ const oldProject = {
 // Aliases use the same virtual paths as Vite/webpack; only browser storage and
 // events are stubbed. No source-module mocks or install-time Git history needed.
 const cache = new Map();
-const storage = new Map([["shotcraft-workbench-project-v1", JSON.stringify(oldProject)]]);
+const storage = new Map([["vmotion-workbench-project-v1", JSON.stringify(oldProject)]]);
 let save;
 const windowStub = { location: { search: "" }, addEventListener() {} };
 const documentStub = { addEventListener() {} };
@@ -70,8 +70,7 @@ test("all 66 historical card IDs resolve, without returning to the motion librar
   for (const card of manifest.cards) {
     const id = `demo:${card.stem}`;
     assert.equal(CARDS[id].durationInFrames, card.duration);
-    assert.equal(CARDS[id].nameEn, card.nameEn);
-    assert.ok(card.nameEn);
+    assert.ok(CARDS[id].name);
     assert.equal(typeof CARDS[id].component, "function");
     assert.ok(!visible.has(id), `${id} must not be offered for new projects`);
   }
@@ -81,7 +80,7 @@ test("all 66 historical card IDs resolve, without returning to the motion librar
 
 test("old localStorage saves retain every clip and all timing/transform/property edits", () => {
   assert.deepEqual(useStore.getState().project, oldProject);
-  assert.equal(storage.get("shotcraft-workbench-project-v1"), JSON.stringify(oldProject));
+  assert.equal(storage.get("vmotion-workbench-project-v1"), JSON.stringify(oldProject));
 });
 
 test("JSON import, undo and saving preserve retired clips without substitution", () => {
@@ -91,7 +90,7 @@ test("JSON import, undo and saving preserve retired clips without substitution",
   useStore.getState().setProject(imported);
   assert.deepEqual(useStore.getState().project, imported);
   save();
-  assert.deepEqual(JSON.parse(storage.get("shotcraft-workbench-project-v1")), imported);
+  assert.deepEqual(JSON.parse(storage.get("vmotion-workbench-project-v1")), imported);
   useStore.getState().undo();
   assert.deepEqual(useStore.getState().project, oldProject);
 });

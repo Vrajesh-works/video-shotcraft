@@ -1,13 +1,13 @@
-// grain-dissolve — Grain Dissolve → Condense 文字砂化凝聚（motion-lab 定稿转原生 Remotion）
-// 干净的整行字 "{ video-shotcraft. Now Live }" 先爆裂成沸腾颗粒噪点（轮廓隐约可辨、白色辉光），
-// 同时出现带 45° 斜纹填充和像素方块角柄的选区框；噪点沸腾约半程后选区框消失，
-// 噪点云急速凝聚成更大号的颗粒短字标（video-shotcraft 字标，全小写），位移量衰减归零、辉光冲高回落，
-// 凝固为清晰发光短字标。四角 HUD 括角/圆点与左右中线短划全程常驻。
-// 滤镜链：feTurbulence seed 逐帧 + displacement scale 双向动画，终字同走滤镜再解除。
-// 质感升级：SVG 直接按 1920×1080 原生分辨率栅格化（viewBox 640×360，1 单位 = 3px），
-// 噪点颗粒细到 2–3px 而不是 4 倍放大的糊团；辉光改在滤镜链内做"紧 + 宽"两层冷白 bloom；
-// 外加一团确定性游离砂粒——砂化时被吹散、凝聚时加速吸回字标（越来越快），凝固时熄灭；
-// 字标凝聚时从 1.06 收缩到 1（"被压实"），凝聚冲高的那一下给一道只出现一次的横向光痕。
+// grain-dissolve: Grain Dissolve → Condense, text turns to grain and condenses (motion-lab final, ported to native Remotion)
+// A clean full line "{ vmotion. Now Live }" first bursts into boiling grain noise (outline faintly readable, white glow),
+// while a selection box with 45° hatch fill and pixel-square corner handles appears; about halfway through the boil the box disappears,
+// the noise cloud condenses rapidly into a larger grain-built short wordmark (the vmotion wordmark, all lowercase), displacement decays to zero, the glow spikes then falls back,
+// and it settles into a crisp glowing short wordmark. The four-corner HUD brackets/dots and the short left/right center-line ticks stay on throughout.
+// Filter chain: feTurbulence seed per frame + displacement scale animated both ways; the final text goes through the same filter, then it is released.
+// Texture upgrade: the SVG is rasterized directly at native 1920×1080 (viewBox 640×360, 1 unit = 3px),
+// so noise grains are a fine 2 to 3px rather than a blurry 4x-upscaled blob; the glow is built inside the filter chain as two cool-white "tight + wide" bloom layers;
+// plus a deterministic cloud of stray grains: blown apart during the dissolve, pulled back to the wordmark ever faster during condensing, and gone once it settles;
+// the wordmark shrinks from 1.06 to 1 while condensing ("compacted"), and at the condense peak a single horizontal light streak appears, once only.
 import React, { useId } from 'react';
 import { AbsoluteFill } from 'remotion';
 import { E, rand, seg, useT } from '../../_fixtures/Motion';
@@ -16,36 +16,36 @@ import { BRAND } from '../../_fixtures/Brand';
 
 export const GRAIN_DISSOLVE_DURATION = 60; // 2000ms @30fps
 
-// 选区框几何（viewBox 坐标）
+// Selection box geometry (viewBox coordinates)
 const BX = 128;
 const BY = 148;
 const BW = 384;
 const BH = 62;
 
-// 45° 斜纹：x 从 bx-bh 起每 34 一根，右下→左上
+// 45° hatch: one line every 34 starting at x = bx-bh, running bottom-right to top-left
 const HATCH_XS: number[] = [];
 for (let x = BX - BH; x < BX + BW; x += 34) HATCH_XS.push(x);
 
-// 游离砂粒：起点散在整行字的带状区域，终点落进短字标的字面范围（确定性种子）
+// Stray grains: starts scattered across the full-line band, ends inside the glyph area of the short wordmark (deterministic seed)
 const SAND = Array.from({ length: 150 }, (_, i) => {
   const r = (k: number) => rand(i * 13.7 + k * 101.3);
-  const hx = 140 + r(1) * 360; // 整行字带：x 140–500
-  const hy = 168 + r(2) * 26; // y 168–194
+  const hx = 140 + r(1) * 360; // full-line band: x 140 to 500
+  const hy = 168 + r(2) * 26; // y 168 to 194
   const ang = r(3) * Math.PI * 2;
   return {
     hx, hy,
-    dx: Math.cos(ang) * (8 + r(4) * 26), // 砂化时被吹散的位移
+    dx: Math.cos(ang) * (8 + r(4) * 26), // displacement when blown apart during the dissolve
     dy: Math.sin(ang) * (5 + r(5) * 14),
-    tx: 140 + r(6) * 360, // 短字标字面（video-shotcraft 44px）：x 140–500
-    ty: 170 + r(7) * 28, // y 170–198
+    tx: 140 + r(6) * 360, // glyph area of the short wordmark (vmotion 44px): x 140 to 500
+    ty: 170 + r(7) * 28, // y 170 to 198
     size: 0.35 + r(8) * 0.75,
     alpha: 0.25 + r(9) * 0.6,
-    lag: r(10) * 0.05, // 吸回的起跑错峰（非等差）
+    lag: r(10) * 0.05, // start offset of the pull-back (staggered, not evenly spaced)
     ph: r(11) * Math.PI * 2,
   };
 });
 
-// 四角像素棋盘手柄（两块 5×5 错位方块）
+// Four-corner pixel checker handles (two 5×5 squares, offset)
 const Handle: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <g transform={`translate(${x - 5},${y - 5})`} fill="#d6d9e0">
     <rect width={5} height={5} />
@@ -53,7 +53,7 @@ const Handle: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   </g>
 );
 
-// HUD 括角 + 圆点（sx/sy 控制朝向）
+// HUD brackets + dots (sx/sy set the orientation)
 const Corner: React.FC<{ x: number; y: number; sx: number; sy: number }> = ({ x, y, sx, sy }) => (
   <>
     <path
@@ -69,27 +69,27 @@ const Corner: React.FC<{ x: number; y: number; sx: number; sy: number }> = ({ x,
 
 export const GrainDissolve: React.FC = () => {
   const t = useT();
-  // 滤镜/clipPath ID 按实例生成，同一 Composition 放多个实例时互不串引
-  // （useId 的 «:» 在 CSS url() 里非法，清洗成纯字母数字）
+  // Filter/clipPath IDs are generated per instance so several instances in one Composition do not reference each other
+  // (the ":" in useId is illegal inside CSS url(), so it is cleaned to plain alphanumerics)
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const fid = `gd-${uid}`;
   const cid = `gd-${uid}-clip`;
   const sid = `gd-${uid}-streak`;
-  const burst = seg(t, 0.13, 0.28, E.outCubic); // 干净字 → 砂化
-  const cond = seg(t, 0.60, 0.71, E.inOutCubic); // 整行噪点云 → 短字标噪点云
-  const lock = seg(t, 0.68, 0.90, E.outCubic); // 位移衰减凝固
-  const settle = seg(t, 0.88, 1, E.outCubic); // 辉光回落
-  // 白色辉光：砂化期轻微，凝聚时冲高，凝固后回落到柔光
+  const burst = seg(t, 0.13, 0.28, E.outCubic); // clean text → dissolve
+  const cond = seg(t, 0.60, 0.71, E.inOutCubic); // full-line noise cloud → short-wordmark noise cloud
+  const lock = seg(t, 0.68, 0.90, E.outCubic); // displacement decays and settles
+  const settle = seg(t, 0.88, 1, E.outCubic); // glow falls back
+  // White glow: subtle during the dissolve, spikes while condensing, falls back to a soft glow after settling
   const glow = Math.max(0, burst * 0.3 + cond * 0.7 - settle * 0.45);
-  // 选区框：随 burst 从中线横向展开，0.55–0.64 收拢撤场（早于凝聚完成）
+  // Selection box: expands horizontally from the center line with burst, gathers in and leaves at 0.55 to 0.64 (before condensing finishes)
   const boxOut = seg(t, 0.55, 0.64, E.inCubic);
   const boxOpen = burst * (1 - boxOut * 0.35);
   const boxOp = Math.min(1, burst * 1.4) * (1 - boxOut);
-  // 字标被压实：凝聚中 1.06 → 1（lock 曲线收敛）
+  // Wordmark compacts: 1.06 → 1 during condensing (converges with the lock curve)
   const markScale = 1 + 0.06 * (1 - lock);
-  // 横向光痕：只在凝聚冲高处出现一次（cond 升、lock 后段熄）
+  // Horizontal light streak: appears once, at the condense peak (rises with cond, fades late in lock)
   const streak = cond * (1 - seg(t, 0.74, 0.92, E.outCubic));
-  const boil = Math.floor(t * 46); // 与 seed 同步的沸腾节拍
+  const boil = Math.floor(t * 46); // boil beat, in sync with the seed
 
   return (
     <AbsoluteFill style={{ background: '#0a0b0e' }}>
@@ -118,7 +118,7 @@ export const GrainDissolve: React.FC = () => {
               result="d"
             />
             <feGaussianBlur in="d" stdDeviation={burst * 1.1 * (1 - lock)} result="core" />
-            {/* 两层 bloom：紧光（字边的亮晕）+ 宽光（空气里的散射），偏冷白，强度跟 glow 包络 */}
+            {/* Two bloom layers: tight glow (bright halo at the letter edges) + wide glow (scatter in the air), cool white, intensity follows the glow envelope */}
             <feGaussianBlur in="core" stdDeviation={1.2 + glow * 1.6} result="g1" />
             <feColorMatrix in="g1" type="matrix" result="g1c"
               values={`0 0 0 0 0.86  0 0 0 0 0.9  0 0 0 0 1  0 0 0 ${(0.15 + glow * 0.95).toFixed(3)} 0`} />
@@ -137,7 +137,7 @@ export const GrainDissolve: React.FC = () => {
             <stop offset="1" stopColor="#9fb0ff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* 四角 HUD 括角 + 圆点 + 左右中线短划（全程常驻） */}
+        {/* Four-corner HUD brackets + dots + short left/right center-line ticks (always on) */}
         <g>
           <Corner x={88} y={96} sx={1} sy={1} />
           <Corner x={552} y={96} sx={-1} sy={1} />
@@ -146,7 +146,7 @@ export const GrainDissolve: React.FC = () => {
           <line x1={52} y1={180} x2={76} y2={180} stroke="#4c4f5a" strokeWidth={1.1} strokeDasharray="4 3" />
           <line x1={564} y1={180} x2={588} y2={180} stroke="#4c4f5a" strokeWidth={1.1} strokeDasharray="4 3" />
         </g>
-        {/* 选区框：砂化时从中线横向展开浮现，凝聚前收拢撤掉 */}
+        {/* Selection box: expands horizontally from the center line while dissolving, gathers in and is removed before condensing */}
         {boxOp > 0.002 && (
           <g opacity={boxOp} transform={`translate(320 0) scale(${(0.2 + 0.8 * boxOpen).toFixed(4)} 1) translate(-320 0)`}>
             <clipPath id={cid}>
@@ -165,17 +165,17 @@ export const GrainDissolve: React.FC = () => {
             <Handle x={BX + BW} y={BY + BH} />
           </g>
         )}
-        {/* 横向光痕：凝聚冲高时一次，细芯 + 宽晕 */}
+        {/* Horizontal light streak: once at the condense peak, thin core + wide halo */}
         {streak > 0.002 && (
           <g opacity={streak}>
             <ellipse cx={320} cy={182} rx={250} ry={7} fill={`url(#${sid})`} opacity={0.12} />
             <ellipse cx={320} cy={182} rx={230} ry={0.7} fill={`url(#${sid})`} opacity={0.7} />
           </g>
         )}
-        {/* 游离砂粒：砂化时被吹散、沸腾；凝聚时加速吸回字标；凝固时熄灭 */}
+        {/* Stray grains: blown apart and boiling during the dissolve; pulled back to the wordmark ever faster while condensing; gone once settled */}
         <g>
           {SAND.map((s, i) => {
-            const pull = seg(t, 0.56 + s.lag, 0.71 + s.lag * 0.4, E.inQuart); // 越来越快的吸回
+            const pull = seg(t, 0.56 + s.lag, 0.71 + s.lag * 0.4, E.inQuart); // ever faster pull-back
             const jitter = Math.sin(boil * 1.7 + s.ph) * 1.2 * burst * (1 - pull);
             const sx = s.hx + s.dx * burst;
             const sy = s.hy + s.dy * burst + jitter;
@@ -186,7 +186,7 @@ export const GrainDissolve: React.FC = () => {
             return <circle key={i} cx={x} cy={y} r={s.size * (1 - 0.4 * pull)} fill="#e9ecff" opacity={a} />;
           })}
         </g>
-        {/* 文字组：整行字与终字标同走滤镜链（含 bloom） */}
+        {/* Text group: the full line and the final wordmark go through the same filter chain (including bloom) */}
         <g filter={`url(#${fid})`}>
           <text
             x={320}
@@ -195,7 +195,7 @@ export const GrainDissolve: React.FC = () => {
             opacity={1 - cond}
             style={{
               fill: '#eceef3',
-              font: `500 26px ${FONT.sans}`, // 品牌名比占位词长：字号 33→26 收进选区框
+              font: `500 26px ${FONT.sans}`, // brand name is longer than the placeholder: font size 33→26 to fit inside the selection box
               letterSpacing: '1.2px',
             }}
           >
@@ -209,7 +209,7 @@ export const GrainDissolve: React.FC = () => {
             transform={`translate(320 180) scale(${markScale.toFixed(4)}) translate(-320 -180)`}
             style={{
               fill: '#ffffff',
-              font: `750 44px ${BRAND.font}`, // 15 字符字标：54→44px，凝固后仍落在 HUD 括角之内
+              font: `750 44px ${BRAND.font}`, // 15-character wordmark: 54→44px, still sits inside the HUD brackets after settling
               letterSpacing: '1.5px',
             }}
           >

@@ -1,46 +1,37 @@
 ---
 name: scroll-brake-moves
-一句话: 长卷急刹两式——changelog-scroll-brake 基本款（高速长卷指数减速精准停位+目标抬升）与 brake-reticle-lock 组合款（急刹帧同帧准星咬合）
-适用: changelog/发布史/长列表段落："一直在发货，今天这条最大"；要给停点更强打击感用 B
-时长: A 4–5s / B 5s
-能量: 高开中收（速度对比型）
-标签: rhythm
+summary: two long-scroll hard-brake forms: changelog-scroll-brake (basic: a high-speed long scroll with exponential deceleration stopping precisely, and the target lifts) and brake-reticle-lock (combo: reticles bite in on the same frame as the hard brake)
+Use for: changelog / release history / long-list sections: "we keep shipping, and today's is the biggest"; use B to give the stopping point a stronger hit
+duration: A 4-5s / B 5s
+energy: high opening, medium close (a speed-contrast type)
+tags: rhythm
 ---
 
-## 意图
-Linear changelog 视频语法：一整年的更新日志作为长卷高速掠过
-（糊成色带），指数减速精准急刹停在本次发布那条上，该条抬升离面
-高亮、其余退暗——密度感讲"一直在发货"，急停讲"今天这条最大"。
-B 是组合变异：急刹帧**同帧**四个 L 角标从画外飞入咬合锁定停点
-条目——急刹的"哐"与咬合的"咔"叠在同一帧共振（组合命门：
-角标起跳帧=列表首停帧，错开退化成两招并置）。
+## Intent
+The Linear changelog video grammar: a whole year of update logs sweeps past as a long scroll at high speed (blurred into a color band), brakes hard with exponential deceleration and stops exactly on this release's entry, and that entry lifts off the surface highlighted while the rest recede into darkness: the density says "we keep shipping" and the hard stop says "today's is the biggest". B is a combo variant: on the hard-brake frame, four L-shaped corner marks fly in from off-screen **on the same frame** and bite shut to lock the entry at the stopping point: the "clunk" of the hard brake and the "click" of the bite overlap and resonate in the same frame (the combo's lifeline: the corner marks' takeoff frame = the first stopped frame of the list; staggering them degrades into two tricks side by side).
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Choosing between the two forms
+| Form | Method | Use for |
 |----|------|------|
-| A changelog-scroll-brake | translateY 扫 ~2400px（cubic-bezier(.45,0,.06,1)：~5f 拉满速再长尾指数式减速，共 50f），纵向方向性 blur 由帧间位移差分驱动（×0.32 封顶 30px，停稳自动清零）；停点行 scale 1.03 抬升+阴影+2px 强调色描边，其余 opacity 退 0.38 | changelog 段落基本款 |
-| B brake-reticle-lock | 滚动三段：sin-in 加速→cubic-out 猛减速冲过头 +30px→回弹落定；纵向方向性 blur=v×0.15 封顶 32px；角标从 ±620/±320 画外 Easing.back(2.4) 飞入咬合，高亮 6f 内完成、标签 back(2.6) 弹出 | 停点需要更强打击感的高光段 |
+| A changelog-scroll-brake | translateY sweeps ~2400px (cubic-bezier(.45,0,.06,1): full speed in ~5f and then a long tail of exponential deceleration, 50f in all), with vertical directional blur driven by the frame-to-frame displacement difference (x0.32, capped at 30px, clearing to zero automatically once stopped); the stopping row lifts with scale 1.03 + shadow + a 2px accent-color outline, and the other rows fade to opacity 0.38 | The basic form for changelog sections |
+| B brake-reticle-lock | scroll in three segments: sin-in acceleration -> cubic-out hard deceleration overshooting by +30px -> bounce back to settle; vertical directional blur = v x 0.15 capped at 32px; corner marks fly in from off-screen at ±620/±320 with Easing.back(2.4) and bite shut, the highlight completes within 6f, and the label pops with back(2.6) | Highlight sections where the stopping point needs a stronger hit |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 减速曲线 | A 快起步 + 长尾减速（bezier .45,0,.06,1）；B 加"冲过头 30px 回弹" | 匀速滚读作跑马灯；B 的过头回弹是"哐"的来源 |
-| blur 驱动 | 帧间位移差分 `|p(f)-p(f-1)|`×系数 | 手排模糊关键帧必然对不上速度；差分法帧确定（模式已沉为 assets/lib/helpers/motion.ts velocityAt） |
-| 行高节奏 | 72/94/116 三档错落 | 等高行高速掠过时色带无节奏 |
-| 停位 | 目标行停画面纵向正中 | 停偏读作事故 |
-| B 共振帧 | 角标挂载起跳帧 = 列表首次停住帧（严格同帧） | 组合命门，错 2f 以上就散 |
+| Deceleration curve | A fast start + long-tail deceleration (bezier .45,0,.06,1); B adds "overshoot 30px and bounce back" | Constant-speed scrolling reads as a ticker; B's overshoot bounce is the source of the "clunk" |
+| Blur drive | frame-to-frame displacement difference `|p(f)-p(f-1)|` x a coefficient | Hand-placed blur keyframes inevitably do not match the speed; the difference method is frame-deterministic (the pattern has been extracted as assets/lib/helpers/motion.ts velocityAt) |
+| Row height rhythm | three alternating tiers 72/94/116 | Equal-height rows sweeping at high speed give a color band with no rhythm |
+| Stopping position | target row stops at the vertical center of the frame | Stopping off-center reads as an accident |
+| B resonance frame | corner marks' mount / takeoff frame = the list's first stopped frame (strictly the same frame) | The combo's lifeline; off by more than 2f and it falls apart |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 timeline-travel 分工：本卡纵向列表急刹停"最新"，
-  那卡横向时间轴旅行看"历史"——同片双用时先后错开且各 ≤1 次
-- 高速段条目内容不用真实可读文本——反正糊成色带，占位灰块即可；
-  停点条目必须出版级真内容（Q10）
-- 停点后其余行退暗 0.38 是构图动作：别退到 0（上下文消失）
-- 声音：高速段低频 riser 铺垫，急刹一声 impact；B 咬合帧
-  再叠一声"咔"（与 impact 同帧不同声部）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- Division of labor with timeline-travel: this card brakes a vertical list to stop on the "latest", while that card travels a horizontal timeline to see "history": when using both in one video, put them in different places and each at most once
+- In the high-speed segment the entry content does not use real readable text: it blurs into a color band anyway, so placeholder gray blocks will do; the entry at the stopping point must have publication-grade real content (Q10)
+- Fading the other rows to 0.38 after the stop is a composition move: do not fade to 0 (the context disappears)
+- Sound: a low-frequency riser builds up in the high-speed segment, one impact on the hard brake; on B's bite frame add one more "click" (same frame as the impact but a different voice)
 
-## 参考实现
+## Reference implementation
 demos/data/scroll-brake-moves/
-（BrakeReticleLock.tsx / ChangelogScrollBrake.tsx）
+(BrakeReticleLock.tsx / ChangelogScrollBrake.tsx)

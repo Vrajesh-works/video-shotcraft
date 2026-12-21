@@ -1,14 +1,14 @@
-// gradient-word-sweep v3 —— 批次 12 按用户意见微调（v2 结构保留）：
-// 1) 闪电偏紫红色 + 线宽调细（约减半）；
-// 2) 整体泛光强度略降（各辉光层 opacity 下调）；
-// 3) 波前尾迹梯度：刚被点亮的字符辉光最强，随扫过距离衰减到稳态
-//    （trailing-window 增亮层，填充结束后淡出到稳态呼吸）。
-// 质感层（改版 v4）：
-// a) 修"方框光"：辉光层的 mask/clip 原先裁在文字盒上，模糊溢出盒外被一刀切成矩形——
-//    改为所有带模糊的层都放进四周外扩 PAD 的 Halo 盒里，mask 色标用 calc 换算回文字坐标；
-// b) 闪电从 36 次随机事件收成 7 次排期（间隔 ≥9f、同屏 ≤1 道），末次 ~92f 熄灭，尾段留呼吸；
-// c) 入场改两行错峰 blur-slide；整段极缓推近 1→1.025；黑底换带色相的近黑 + 暗角 + 颗粒。
-// 文案：充能词 Supercharged 保留（闪电与辉光按它的字宽排布），标语改成 video-shotcraft 的宣传句。
+// gradient-word-sweep v3: batch 12 fine-tuned per user feedback (v2 structure kept):
+// 1) lightning leans magenta-purple + line width thinned (roughly halved);
+// 2) overall bloom strength slightly lowered (opacity of each glow layer reduced);
+// 3) wavefront trail gradient: the just-lit characters have the strongest glow, decaying to steady state with the distance swept
+//    (a trailing-window brightening layer, fading out to a steady breath after the fill ends).
+// Texture layer (revision v4):
+// a) Fix the "box light": the glow layers' mask/clip was originally clipped to the text box, so blur spilling outside the box was cut into a rectangle;
+//    now every blurred layer goes into a Halo box expanded outward by PAD on all sides, with mask color stops converted back to text coordinates via calc;
+// b) Lightning goes from 36 random events to 7 scheduled ones (interval >= 9f, at most 1 on screen at a time), the last one going out at ~92f, leaving a breath at the end;
+// c) The entrance becomes a two-line staggered blur-slide; a very slow push-in 1->1.025 across the whole shot; the black ground becomes a hue-tinted near black + vignette + grain.
+// Copy: the charge word Supercharged is kept (lightning and glow are laid out by its width), and the tagline is changed to a vmotion promo line.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 import { EASE, Grain, Vignette, ramp } from '../../_fixtures/Polish';
@@ -22,22 +22,22 @@ const mulberry32 = (a: number) => () => {
 };
 
 const FONT = '"Avenir Next", Futura, "Helvetica Neue", sans-serif';
-// 截图 5：S 偏蓝青 → 中段紫 → 粉 → 尾部琥珀
+// Screenshot 5: S leans blue-cyan -> middle purple -> pink -> tail amber
 const GRAD = 'linear-gradient(92deg, #59c2ff 0%, #9d6bff 32%, #ff6ed4 62%, #ffc46b 100%)';
 
 export const GRADIENT_WORD_SWEEP_DURATION = 105;
 
 const FILL_START = 12;
-const FILL_END = 30; // 18 帧 ≈ 0.6s，快扫
+const FILL_END = 30; // 18 frames ~ 0.6s, fast sweep
 const LIGHT_START = FILL_END + 3;
 
-// ---------- 种子化噪声与闪电 ----------
+// ---------- Seeded noise and lightning ----------
 const rand = mulberry32(20260718);
 const FLICKER: number[] = Array.from({ length: 160 }, () => rand());
 
 type Bolt = { d: string; long: boolean };
 const makeLongBolt = (r: () => number): Bolt => {
-  // 词上方勾连长弧：横跨若干字符，锯齿折线
+  // Long arc linking above the word: spans several characters, a jagged polyline
   const x0 = 30 + r() * 220;
   const x1 = x0 + 160 + r() * 320;
   const yBase = 38 + r() * 42;
@@ -45,14 +45,14 @@ const makeLongBolt = (r: () => number): Bolt => {
   let d = `M ${x0.toFixed(1)} ${(yBase + 26 + r() * 20).toFixed(1)}`;
   for (let i = 1; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n + (r() - 0.5) * 22;
-    const arch = Math.sin((i / n) * Math.PI) * -22; // 中段拱起
+    const arch = Math.sin((i / n) * Math.PI) * -22; // arched in the middle
     const y = yBase + arch + (r() - 0.5) * 30 + (i === n ? 30 + r() * 18 : 0);
     d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
   }
   return { d, long: true };
 };
 const makeShortBolt = (r: () => number): Bolt => {
-  // 字符之间的短勾连：竖向小锯齿
+  // Short links between characters: small vertical jags
   const x = 60 + r() * 540;
   const y0 = 72 + r() * 24;
   const y1 = y0 + 55 + r() * 45;
@@ -69,7 +69,7 @@ const makeShortBolt = (r: () => number): Bolt => {
 const BOLTS: Bolt[] = Array.from({ length: 16 }, (_, i) =>
   i % 3 === 0 ? makeShortBolt(rand) : makeLongBolt(rand),
 );
-// 闪烁事件：排期而非随机——稀疏零星（同屏 ≤1 道、间隔 ≥9f），末次约 92f 熄灭，留出落定呼吸
+// Flicker events: scheduled, not random: sparse and scattered (at most 1 on screen, interval >= 9f), the last one going out at ~92f, leaving a settling breath
 type Flash = { at: number; life: number; bolt: number };
 const FLASH_AT = [2, 12, 22, 33, 43, 52, 56];
 const FLASHES: Flash[] = FLASH_AT.map((d, k) => ({
@@ -78,9 +78,9 @@ const FLASHES: Flash[] = FLASH_AT.map((d, k) => ({
   bolt: (k * 5 + 1) % BOLTS.length,
 }));
 
-// 外扩盒：带模糊的辉光层放进四周外扩 PAD 的盒子，mask 不再把溢出的光切成矩形
+// Expanded box: blurred glow layers go into a box expanded outward by PAD on all sides, so the mask no longer cuts spilled light into a rectangle
 const PAD = 90;
-// 文字坐标里的百分比 x → 外扩盒里的 mask 色标
+// Percentage x in text coordinates -> mask color stop in the expanded box
 const at = (x: number) => `calc(${PAD}px + (100% - ${PAD * 2}px) * ${(Math.max(-20, Math.min(120, x)) / 100).toFixed(4)})`;
 const Halo: React.FC<{ mask?: string; style?: React.CSSProperties; children: React.ReactNode }> = ({ mask, style, children }) => (
   <span
@@ -103,7 +103,7 @@ const Halo: React.FC<{ mask?: string; style?: React.CSSProperties; children: Rea
 export const GradientWordSweep: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 入场：两行错峰 blur-slide（第二行晚 4f），同一条 snappy 进度驱动 y/blur/opacity
+  // Entrance: two-line staggered blur-slide (second line 4f later), the same snappy progress drives y/blur/opacity
   const enter1 = ramp(frame, 0, 14, EASE.snappy);
   const enter2 = ramp(frame, 4, 14, EASE.snappy);
   const lineIn = (e: number): React.CSSProperties => ({
@@ -111,10 +111,10 @@ export const GradientWordSweep: React.FC = () => {
     transform: `translateY(${(1 - e) * 36}px)`,
     filter: e < 0.999 ? `blur(${((1 - e) * 10).toFixed(2)}px)` : undefined,
   });
-  // 整段极缓推近（smooth，起止速度为 0）
+  // Whole shot very slow push-in (smooth, zero speed at start and end)
   const push = 1 + 0.025 * ramp(frame, 0, 104, EASE.smooth);
 
-  // 快速填充进度
+  // Fast fill progress
   const p = interpolate(frame, [FILL_START, FILL_END], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -127,26 +127,26 @@ export const GradientWordSweep: React.FC = () => {
     extrapolateRight: 'clamp',
   });
 
-  // 波前尾迹：刚点亮字符最亮，向后衰减；填充结束后整体淡出到稳态
+  // Wavefront trail: the just-lit characters are brightest, decaying toward the back; after the fill ends the whole fades out to steady state
   const trailFade = interpolate(frame, [FILL_END, FILL_END + 10], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const TRAIL = 34; // 尾迹长度（% 宽度）
+  const TRAIL = 34; // trail length (% of width)
   const trailMask =
     `linear-gradient(90deg, transparent 0%, transparent ${at(pPct - TRAIL)}, ` +
     `rgba(0,0,0,0.9) ${at(pPct - 3)}, rgba(0,0,0,0.9) ${at(pPct + 1)}, ` +
     `transparent ${at(pPct + 6)})`;
-  // 填充头亮核：只露波前 ~10% 词宽，两侧软边（原 clipPath 硬裁 → 方框）
+  // Fill head bright core: only the wavefront ~10% of the word width is exposed, soft edges on both sides (the original hard clipPath -> box)
   const headMask =
     `linear-gradient(90deg, transparent 0%, transparent ${at(pPct - 12)}, #000 ${at(pPct - 6)}, ` +
     `#000 ${at(pPct - 1)}, transparent ${at(pPct + 2)})`;
 
   const noise = FLICKER[Math.min(frame, FLICKER.length - 1)];
-  // 当前帧活跃闪电
+  // Currently active lightning
   const active = FLASHES.filter((f) => frame >= f.at && frame < f.at + f.life);
   const boltBoost = active.length > 0 ? 0.35 : 0;
-  // 辉光呼吸：填满后带噪声微闪 + 闪电时增亮
+  // Glow breathing: slight noise flicker after filling + brightening during lightning
   const glowLvl =
     interpolate(frame, [FILL_START, FILL_END], [0, 1], {
       extrapolateLeft: 'clamp',
@@ -155,7 +155,7 @@ export const GradientWordSweep: React.FC = () => {
     (0.82 + 0.18 * noise) +
     boltBoost;
 
-  // 软边遮罩：辉光层的填充边缘不生硬
+  // Soft-edge mask: the glow layers' fill edge is not harsh
   const softMask = (soft: number): string | undefined =>
     p >= 1
       ? undefined
@@ -190,7 +190,7 @@ export const GradientWordSweep: React.FC = () => {
       }}
     >
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${push})` }}>
-        {/* 词后方环境泛光（大半径，随充能增强） */}
+        {/* Ambient bloom behind the word (large radius, strengthens with charge) */}
         <div
           style={{
             position: 'absolute',
@@ -210,19 +210,19 @@ export const GradientWordSweep: React.FC = () => {
         <div style={{ ...lineStyle, ...lineIn(enter1) }}>
           <span style={{ position: 'relative', display: 'inline-block' }}>
             <span>Supercharged</span>
-            {/* AE 式辉光：大半径柔光层（最糊） */}
+            {/* AE-style glow: large-radius soft light layer (blurriest) */}
             <Halo mask={softMask(14)} style={{ opacity: 0.55 * glowLvl }}>
               <span style={{ ...gradText, filter: 'blur(46px) saturate(1.6)', transform: 'scale(1.05)' }}>Supercharged</span>
             </Halo>
-            {/* 中晕层 */}
+            {/* Mid halo layer */}
             <Halo mask={softMask(10)} style={{ opacity: 0.62 * glowLvl }}>
               <span style={{ ...gradText, filter: 'blur(18px) saturate(1.4) brightness(1.15)' }}>Supercharged</span>
             </Halo>
-            {/* 近核柔光 */}
+            {/* Near-core soft light */}
             <Halo mask={softMask(7)} style={{ opacity: 0.72 * Math.min(1, glowLvl + 0.1) }}>
               <span style={{ ...gradText, filter: 'blur(6px) brightness(1.25)' }}>Supercharged</span>
             </Halo>
-            {/* 清晰渐变本体（无模糊，clipPath 硬裁即渐变前沿） */}
+            {/* Sharp gradient body (no blur, the clipPath hard cut is the gradient front) */}
             <span
               aria-hidden
               style={{
@@ -232,13 +232,13 @@ export const GradientWordSweep: React.FC = () => {
             >
               Supercharged
             </span>
-            {/* 波前尾迹增亮：刚点亮字符辉光最强，向后衰减到稳态 */}
+            {/* Wavefront trail brightening: the just-lit characters have the strongest glow, decaying to steady state */}
             {trailFade > 0.01 && (
               <Halo mask={trailMask} style={{ opacity: 0.95 * trailFade }}>
                 <span style={{ ...gradText, filter: 'blur(9px) saturate(1.7) brightness(1.7)' }}>Supercharged</span>
               </Halo>
             )}
-            {/* 填充头字符过曝亮核（字符形状，非独立光点；仅填充期间；软边 mask 不再出方框） */}
+            {/* Fill head overexposed bright core (character shape, not a standalone light point; only during the fill; the soft-edge mask no longer produces a box) */}
             {filling && p < 1 && (
               <Halo mask={headMask} style={{ opacity: 0.9 * headFade }}>
                 <span
@@ -254,7 +254,7 @@ export const GradientWordSweep: React.FC = () => {
                 </span>
               </Halo>
             )}
-            {/* 勾连闪电：填充完成后，按排期在字符之间/词上方闪现 */}
+            {/* Link lightning: after the fill completes, flashes between characters / above the word on schedule */}
             <svg
               aria-hidden
               viewBox="0 0 700 240"

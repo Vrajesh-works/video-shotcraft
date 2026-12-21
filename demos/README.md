@@ -1,15 +1,19 @@
-# demos/ — 镜头卡参考实现源码
+# demos/ - reference implementation source for shot cards
 
-多数镜头卡会在“参考实现”中指向本目录；必须先读卡片，再按其明确路径定位准确的
-demo 文件，不能只凭卡名假设目录结构。这里的组件是调校过的 Remotion 实现——
-**用卡先读准确源码**（SKILL.md 理念 5）。
+Most shot cards point to this directory under "Reference implementation". Read the
+card first, then locate the exact demo file from the path it gives. Do not guess the
+directory layout from the card name. The components here are tuned Remotion
+implementations, so **read the exact source before using a card** (SKILL.md principle 5).
 
-`_legacy/` 仅为工作台旧工程保留已下架镜头，不属于当前镜头库，也不供新片选卡；
-它不参与素材库、画廊与样片冒烟扫描，兼容说明见 [`_legacy/README.md`](_legacy/README.md)。
+`_legacy/` only keeps retired shots for old workbench projects. It is not part of the
+current shot library and must not be used to pick cards for new videos. It is excluded
+from asset scans and the sample smoke-render sweep; see
+[`_legacy/README.md`](_legacy/README.md) for compatibility notes.
 
-使用方式：copy 需要的 .tsx 进你的 Remotion 项目（30fps / 1920×1080），
-注册成 Composition 即可跑。每个组件都 `export const <Stem>: React.FC` 并同时导出
-`<大写蛇形>_DURATION`（30fps 帧数），注册时直接用：
+How to use: copy the .tsx files you need into your Remotion project (30fps / 1920x1080)
+and register them as Compositions. Every component does `export const <Stem>: React.FC`
+and also exports `<UPPER_SNAKE>_DURATION` (frame count at 30fps), so you can use it
+directly when registering:
 
 ```tsx
 import { BlurSlide, BLUR_SLIDE_DURATION } from './blur-slide/BlurSlide';
@@ -17,104 +21,134 @@ import { BlurSlide, BLUR_SLIDE_DURATION } from './blur-slide/BlurSlide';
   durationInFrames={BLUR_SLIDE_DURATION} fps={30} width={1920} height={1080} />
 ```
 
-动画全部是帧的纯函数（无真随机 / 无 Date），逐帧确定性渲染。2026-10 全库做过两轮改版对照，
-每个镜头由作者在原版 / 第一版（质感打磨）/ 第二版（成片级重设计）里择一落版，并去掉了 66 个镜头
-（决策记录 `shot-polish/decisions.json`）。随后做了品牌替换：画面里出现的 logo / 品牌名统一是
-video-shotcraft，合适的文案换成它的宣传语——拿去给自己的产品用时，把 `Brand.tsx` 的件换成你的标志与文案即可。
+All animation is a pure function of the frame (no true randomness, no Date), so every
+frame renders deterministically. In 2026-10 the whole library went through two redesign
+rounds. For each shot the author picked one of the original, the first pass (texture
+polish) or the second pass (final-quality redesign), and 66 shots were dropped
+(decision record: `shot-polish/decisions.json`). A brand replacement followed: every
+logo or brand name that appears on screen is vmotion, and suitable copy was
+swapped for its tagline. To use a demo for your own product, replace the pieces in
+`Brand.tsx` with your own mark and copy.
 
-共享依赖（copy demo 时把用到的一并带上并改 import 路径）：
+Shared dependencies (copy the ones you use along with the demo and fix the import paths):
 
-- `_fixtures/Brand.tsx` — video-shotcraft 品牌件：「镜刻」标志 `<ShotcraftMark>`（可分段描出）、字标
-  `<ShotcraftWordmark>`、品牌色 `BRAND`、宣传文案库 `PITCH`（规范见 `assets/brand/BRAND.md`）。仅依赖 react。
-- `_fixtures/Look.tsx` — 第二轮的视觉系统：8 套调色板 `LOOKS`（暗场 midnight / aurora / ember / graphite / lime，
-  亮场 paper / porcelain / sand）、字号阶梯 `TYPE` 与 `type()`、带主光/余光/地平线光带/暗角/颗粒的
-  舞台 `<Stage>`、透视网格地面 `<GridFloor>`、确定性浮尘 `<Dust>`、单次扫光 `<Sheen>`、
-  逐字/词/行揭示 `<TextReveal>`、`stagger` / `springAt` / `glow`。第二版 demo 都 import 它；依赖 `./Polish`。
-- `_fixtures/Polish.tsx` — 质感工具件：贝塞尔缓动 `EASE` / `ramp` / `mix` / `velocity`、按速度的方向性模糊
-  `SpeedBlur`、`softShadow` / `hairline` / `surface` 材质 helper、`Grain` / `Vignette` / `Backdrop`。仅依赖 remotion + react。
-- `_fixtures/Fixtures.tsx` — 假 UI 场景件（FakeDashboard / Card / TitleBlock / G 调色板），侧栏/顶栏是
-  video-shotcraft 标志与名字（依赖 `./Brand`）。第一版 / 原版落版的 demo 里有二十来个在用。
-- `_fixtures/Motion.tsx` — 480×270 设计坐标的 `DesignStage` + E 缓动表 / seg / lerp / rand / useT。
-  原版 / 第一版落版的 Motion 系 demo 在用（fracture、bezier-source-converge-merge、radial-wave 等十几个）。
-- `_fixtures/PageCam2D.tsx` — 2.5D 页面相机（与 template 的 PageCam 同款坐标数学，self-contained）。
-  spotlight-hero-card / type-and-filter / row-embed / list-stack-press / outro-group-photo-launch 在用。
-- `_textures/` — 真实页面截图与 `live-layout.json`。用到 `staticFile('textures/live/xxx.png')` 的 demo
-  （crash-zoom-punch 两式 / depth-layer-moves / shot-transitions 急刹甩镜 / speed-ramp-freeze 定格标注 /
+- `_fixtures/Brand.tsx` - vmotion brand pieces: the logo mark `<VmotionMark>`
+  (can be drawn on in segments), the wordmark `<VmotionWordmark>`, the brand colors
+  `BRAND`, and the pitch copy library `PITCH` (spec in `assets/brand/BRAND.md`).
+  Depends only on react.
+- `_fixtures/Look.tsx` - the second round's visual system: 8 palettes `LOOKS` (dark:
+  midnight / aurora / ember / graphite / lime; light: paper / porcelain / sand), the
+  type scale `TYPE` and `type()`, the stage `<Stage>` with key light, rim light, horizon
+  glow band, vignette and grain, the perspective grid floor `<GridFloor>`, deterministic
+  floating dust `<Dust>`, a one-shot sweep light `<Sheen>`, per-character / word / line
+  reveal `<TextReveal>`, plus `stagger` / `springAt` / `glow`. All second-pass demos
+  import it; it depends on `./Polish`.
+- `_fixtures/Polish.tsx` - texture utilities: the Bezier easing table `EASE` and
+  `ramp` / `mix` / `velocity`, the velocity-driven directional blur `SpeedBlur`, the
+  material helpers `softShadow` / `hairline` / `surface`, and `Grain` / `Vignette` /
+  `Backdrop`. Depends only on remotion and react.
+- `_fixtures/Fixtures.tsx` - fake UI scene pieces (FakeDashboard / Card / TitleBlock /
+  the G palette). The sidebar and top bar carry the vmotion mark and name
+  (depends on `./Brand`). About twenty first-pass and original demos use it.
+- `_fixtures/Motion.tsx` - `DesignStage` in 480x270 design coordinates, plus the E easing
+  table and seg / lerp / rand / useT. Used by the original and first-pass Motion-family
+  demos (fracture, bezier-source-converge-merge, radial-wave and a dozen more).
+- `_fixtures/PageCam2D.tsx` - 2.5D page camera (same coordinate math as the template's
+  PageCam, self-contained). Used by spotlight-hero-card / type-and-filter / row-embed /
+  list-stack-press / outro-group-photo-launch.
+- `_textures/` - real page screenshots and `live-layout.json`. Demos that use
+  `staticFile('textures/live/xxx.png')` (both crash-zoom-punch variants, depth-layer-moves,
+  the shot-transitions whip-brake, the speed-ramp-freeze freeze-and-annotate,
   spotlight-hero-card / type-and-filter / deck-deal-flyin / row-embed / list-stack-press /
-  document-typewriter-reveal / page-waterfall-wall / outro-group-photo-launch）要求把 `_textures/` 下的同名文件
-  复制到你项目的 `public/textures/live/`。截图代表"产品既有页面"（审美准则 Q1）；页头站名已改成
-  video-shotcraft 标志 + 字标（周报页标题为 Shotcraft Weekly），其余页面内容未动。
+  document-typewriter-reveal / page-waterfall-wall / outro-group-photo-launch) need the
+  same-named files from `_textures/` copied into your project's `public/textures/live/`.
+  The screenshots stand in for "the product's existing pages" (aesthetic rule Q1). The
+  page-header site name was changed to the vmotion mark plus wordmark (the weekly
+  report page title is Vmotion Weekly); the rest of the page content is untouched.
 
-个别 demo 用到 `@remotion/motion-blur`（CameraMotionBlur），需
-`npm i @remotion/motion-blur`。名单（4 个文件 / 4 张卡）：
+A few demos use `@remotion/motion-blur` (CameraMotionBlur), which needs
+`npm i @remotion/motion-blur`. The list (4 files / 4 cards):
 
 - `camera/space-camera-moves/DroneDiveLanding.tsx`
 - `opening/crane-rise-reveal/CraneRiseReveal.tsx`
 - `opening/fracture/Fracture.tsx`
 - `opening/magician-card-flourish/MagicianCardFlourish.tsx`
 
-其余快速运动一律用按速度量自算的方向模糊（`SpeedBlur` 或局部实现）——CameraMotionBlur 多重采样
-代价高，且在近静止帧会把画面整体染灰/染黄。
+All other fast motion uses a directional blur computed from measured speed (`SpeedBlur`
+or a local implementation). CameraMotionBlur multi-sampling is expensive, and on
+near-static frames it tints the whole picture gray or yellow.
 
-字体：只用系统字体栈（SF / Helvetica Neue / Iowan Old Style / Avenir Next Condensed / Futura 等 macOS 自带字），
-不依赖 `@remotion/google-fonts`。少数 demo 按本机 SF Pro 实测写死了字宽 / 字心坐标（如 letter-drop-physics、
-letterform-zoom、beat-step-list-theme-cycle、pill-chip-slot-cycle-handled），换字体或字号要按注释重测；
-可变字重动画（font-weight-pump）依赖系统可变字体，没有时退化为阶梯字重。
+Fonts: only system font stacks (SF / Helvetica Neue / Iowan Old Style / Avenir Next
+Condensed / Futura and other fonts bundled with macOS); no dependency on
+`@remotion/google-fonts`. A few demos hardcode glyph widths and glyph-center coordinates
+measured with SF Pro on the author's machine (for example letter-drop-physics,
+letterform-zoom, beat-step-list-theme-cycle, pill-chip-slot-cycle-handled). If you change
+the font or size, re-measure following the comments. The variable-weight animation
+(font-weight-pump) relies on a system variable font and falls back to stepped weights
+without one.
 
-## 真实视频素材（ClipCard，assets/lib/ClipCard.tsx）
+## Real video footage (ClipCard, assets/lib/ClipCard.tsx)
 
-库内 152 张镜头卡原本都假设主体是 DOM/SVG 生成物或页面截图，没有一张能
-直接承载真实 mp4 素材。`assets/lib/ClipCard` 补上这个形态：把一段视频包进
-圆角"卡片"，让为矩形卡元素调校过的运镜骨架（spotlight-hero-card /
-magician-card-flourish / neon-frame-orbit-drop / quad-split-parallel-scenes）
-原样驱动真实 footage。copy `assets/lib/ClipCard.tsx` 进项目即可用。
+All 152 shot cards in the library originally assumed the subject was generated DOM/SVG or
+a page screenshot, and none could carry real mp4 footage directly. `assets/lib/ClipCard`
+fills that gap: it wraps a video in a rounded "card", so the camera skeletons tuned for
+rectangular card elements (spotlight-hero-card / magician-card-flourish /
+neon-frame-orbit-drop / quad-split-parallel-scenes) can drive real footage unchanged.
+Copy `assets/lib/ClipCard.tsx` into your project to use it.
 
 ```tsx
 import { ClipCard } from './assets/lib/ClipCard';
 
-// 素材放 public/clips/demo.mp4；素材短于镜头时传 loopDurationInFrames 开启
-// 交叉淡化循环（OffthreadVideo 无 loop prop，播完会冻结）
-<ClipCard src="clips/demo.mp4" size={560} caption="AI generated"
+// Put the footage in public/clips/demo.mp4. If it is shorter than the shot, pass
+// loopDurationInFrames to enable a crossfade loop (OffthreadVideo has no loop prop
+// and freezes when it ends)
+<ClipCard src="clips/demo.mp4" size={560} caption="Sample footage"
   loopDurationInFrames={60} durationInFrames={120} />
 ```
 
-| 参数 | 默认 | 说明 |
+| Prop | Default | Description |
 |------|------|------|
-| `src` | 必填 | public/ 下视频路径（staticFile 解析） |
-| `caption` / `captionSize` | 无 / 17 | 卡片下方 mono 副行；小卡片/远机位 captionSize 提到 ≥32px（Q11） |
-| `size` / `radius` | 560 / 20 | 卡片边长（方形素材）/ 圆角 |
-| `muted` | true | `false` 时循环交叉淡化音频互补，不叠双全量音轨 |
-| `startFrom` | 0 | 从视频第几帧开始播（修剪） |
-| `loopDurationInFrames` | 无 | 视频可播放长度（合成帧）→ 开启循环 |
-| `loopCrossfadeInFrames` | 8 | 循环层重叠淡化帧数 |
-| `durationInFrames` | Composition 时长 | 包围 shot 时长——**务必传**，否则短 shot 嵌长工程会生成不可见层 |
+| `src` | required | Video path under public/ (resolved with staticFile) |
+| `caption` / `captionSize` | none / 17 | Mono sub-line under the card; for small cards or far camera positions raise captionSize to 32px or more (Q11) |
+| `size` / `radius` | 560 / 20 | Card side length (for square footage) / corner radius |
+| `muted` | true | When `false`, the looping crossfade complements the audio so two full tracks never stack |
+| `startFrom` | 0 | Which video frame to start from (trim) |
+| `loopDurationInFrames` | none | Playable length of the video (composition frames); enables looping |
+| `loopCrossfadeInFrames` | 8 | Overlap-fade frames for the loop layers |
+| `durationInFrames` | Composition duration | Duration of the enclosing shot. **Always pass it**, otherwise a short shot inside a long project generates invisible layers |
 
-已知坑：
-- `durationInFrames` 不传时层数按 Composition 总时长算（短 shot 长工程问题）。
-- `startFrom` ≥ 可播放长度、或 step < crossfade 时自动回退单层播放（不循环）。
-- 循环素材建议 30fps、方形（运镜骨架按方形卡片标定）。
+Known pitfalls:
+- When `durationInFrames` is not passed, the layer count is computed from the total
+  Composition duration (the short-shot-in-long-project problem).
+- If `startFrom` is at or beyond the playable length, or step < crossfade, it falls back
+  to single-layer playback automatically (no loop).
+- Looping footage should be 30fps and square (the camera skeletons are calibrated for
+  square cards).
 
-参考 demo：`demos/ui-entrance/clipcard-looping/ClipCardLooping.tsx`
-（回归三场景：muted=false 循环、startFrom>0+循环、短 Sequence 长 Composition）。
+Reference demo: `demos/ui-entrance/clipcard-looping/ClipCardLooping.tsx`
+(three regression scenes: muted=false loop, startFrom>0 plus loop, short Sequence in a
+long Composition).
 
-## 测试与验证
+## Testing and verification
 
-1. **类型编译**（`pr-checks.yml` verify job）：`find demos -name '*.tsx'`
-   全部走 `tsc --noEmit --strict`。新增 demo 必须能通过严格编译。
-2. **渲染冒烟**（`assets/scripts/smoke-render-demos.py`）：扫描所有带时长
-   导出（`_DURATION` / `_DUR`）的 demo，自动生成 `template/src/smoke-root.tsx`
-   注册全部，逐个 `remotion still` 渲染首帧，断言输出非空、进程不崩——
-   堵住"能编译不能运行"的 demo（如 composition id 非法、运行时 import
-   缺失、纹理缺失）。本地跑全量：
+1. **Type check** (`pr-checks.yml` verify job): every file from `find demos -name '*.tsx'`
+   goes through `tsc --noEmit --strict`. New demos must compile under strict mode.
+2. **Render smoke test** (`assets/scripts/smoke-render-demos.py`): scans every demo that
+   exports a duration (`_DURATION` / `_DUR`), generates `template/src/smoke-root.tsx`
+   registering all of them, renders the first frame of each with `remotion still`, and
+   asserts the output is non-empty and the process does not crash. This catches demos
+   that compile but do not run (for example an illegal composition id, a missing runtime
+   import, or a missing texture). To run the full sweep locally:
 
    ```bash
-   # 需要 template 依赖 + motion-blur（CI 里临时装）
+   # Needs the template dependencies plus motion-blur (installed temporarily in CI)
    cd template && npm ci && npm i --no-save "@remotion/motion-blur@$(node -p "require('./package.json').dependencies.remotion")"
-   cd .. && python3 assets/scripts/smoke-render-demos.py        # 全量
-   python3 assets/scripts/smoke-render-demos.py --subset BlurSlide,GlitchCycle  # 子集
-   python3 assets/scripts/smoke-render-demos.py --list          # 列出可渲染 demo
+   cd .. && python3 assets/scripts/smoke-render-demos.py        # full sweep
+   python3 assets/scripts/smoke-render-demos.py --subset BlurSlide,GlitchCycle  # subset
+   python3 assets/scripts/smoke-render-demos.py --list          # list renderable demos
    ```
 
-   `--subset` 指向不存在/未找到的 demo 时脚本退出码为 1（明确报错）。
-   需要真实 mp4 素材的 demo（如 ClipCardLooping 用 `public/clips/`）会被跳过
-   并在输出里报告，不阻塞全量。
+   When `--subset` names a demo that does not exist or is not found, the script exits
+   with code 1 (an explicit error). Demos that need real mp4 footage (for example
+   ClipCardLooping uses `public/clips/`) are skipped and reported in the output, without
+   blocking the full sweep.

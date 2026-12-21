@@ -1,77 +1,77 @@
-// comic-panel-split｜漫画分格并列 —— 同一主体，三个机位，咔咔咔三格定格，末格斜边吃屏。
+// comic-panel-split | comic panels side by side: one subject, three camera positions, three panels freeze with a click-click-click, and the last panel's slanted edge eats the screen.
 //
-// 第二轮重设计（墨黑 · 朱砂红 · 漫画分格的夜间镜头发布）：
-// - look = custom「漫画墨」：带红相的墨黑底（不是纯黑）+ 奶油纸色缝线 + 一种朱砂红强调（镜头的红圈 / 对焦指示 /
-//   标题里的一个词）。分格的漫画语言靠三样东西撑：12° 斜缝（奶油纸芯 + 墨边）、格角的漫画旁白框、
-//   末格弹入时的一圈速度线。
-// - 主体 = video-shotcraft 定焦镜头「35mm f/1.2」（镜名环刻 video-shotcraft + 品牌短句），全部用 SVG 矢量画（铝筒、橡胶对焦环、距离刻度、红圈、
-//   镜名环形字、镀膜反光、11 片光圈叶片），所以三格的 0.68x / 2.3x / 2.2x 机位都是矢量重绘、字边锐利。
-//   三格 = 同一支镜头的三个机位：① 3/4 侧拍全身（看得见筒身体积）② 对焦环特写（数字在转——手动对焦）
-//   ③ 镜片微距（光圈叶片在收——f/1.2 → f/2）。保活不是缓推，而是"镜头本身在工作"。
-// - 三个旁白框按「Shot 01 / 02 / 03」编号（三格 = 三个镜头），第一格写品牌短句前半「Frame motion.」。
-// - 末格吃屏后成为结尾海报：镜片微距铺右半屏，左侧 video-shotcraft 字标 + 大标题「Craft / the shot.」逐行升起。
+// Second-pass redesign (ink black, vermilion red, a night launch of a shot in comic panels):
+// - look = custom "comic ink": red-tinted ink-black base (not pure black) + cream paper seams + one vermilion accent (the red ring on the lens / focus marker /
+//   one word in the title). The comic panel language rests on three things: 12 degree slanted seams (cream paper core + ink edge), comic caption boxes in the panel corners, and
+//   a ring of speed lines when the last panel pops in.
+// - Subject = the vmotion prime lens "35mm f/1.2" (name ring engraved vmotion + brand tagline), drawn entirely as SVG vectors (aluminum barrel, rubber focus ring, distance scale, red ring,
+//   ring text of the lens name, coating reflections, 11 aperture blades), so the 0.68x / 2.3x / 2.2x camera positions of the three panels are all vector redraws with sharp text edges.
+//   Three panels = three camera positions on the same lens: (1) 3/4 side view of the whole body (barrel volume visible) (2) focus ring close-up (the numbers turn: manual focus)
+//   (3) lens macro (aperture blades close: f/1.2 -> f/2). Liveliness is not a slow push but "the lens itself is working".
+// - The three caption boxes are numbered "Shot 01 / 02 / 03" (three panels = three shots), and the first panel carries the first half of the brand tagline, "Frame motion.".
+// - After the last panel eats the screen it becomes the closing poster: the lens macro fills the right half, the vmotion wordmark on the left + the big title "Craft / the shot." rising line by line.
 //
-// 时间表（30fps，共 156f）：
-//   0–20    全屏 3/4 侧拍（缓推 1→1.04），镜头已在画面里，不从空白起
-//   20/24/28 三刀斜缝依次劈下（每刀 3f 从上到下画出），同帧对应格硬切弹入（5f scale 1.07→1 + 白闪）
-//            —— 4f 一拍，"咔、咔、咔"，比原版 2f 更读得清
-//   27/31/35 三个旁白框逐个盖章（overshoot，-2° 歪斜）
-//   35–64   定格 29f：① 极缓推 ② 对焦环转 26°（距离数字滑过红色指示）③ 光圈叶片收拢
-//   64–80   末格斜边吃屏：2f 反向回拉（anticip）后 14f 扫过全屏，镜片机位同步滑到海报构图；缝线按速度横向拖影
-//   82–106  标题两行 rise 升起，副标题 blur 入
-//   106–156 hold：光圈极缓回开 + 1.5% 推近，最后干净落定
+// Timeline (30fps, 156f total):
+//   0-20    full-screen 3/4 side view (slow push 1->1.04), the lens is already in frame, not starting from blank
+//   20/24/28 three slanted seams cut down in turn (each drawn top to bottom in 3f), the matching panel hard-cuts in on the same frame (5f scale 1.07->1 + white flash)
+//            4f per beat, "click, click, click", easier to read than the original 2f
+//   27/31/35 the three caption boxes stamp in one by one (overshoot, -2 degree tilt)
+//   35-64   freeze 29f: (1) very slow push (2) focus ring turns 26 degrees (distance numbers slide past the red marker) (3) aperture blades close
+//   64-80   last panel's slanted edge eats the screen: 2f reverse pull-back (anticipation), then a 14f sweep across the screen; the lens camera slides to the poster composition in sync; seams get horizontal smear by speed
+//   82-106  two title lines rise, subtitle blurs in
+//   106-156 hold: aperture slowly reopens + 1.5% push-in, ending in a clean settle
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, Grain, SpeedBlur, Vignette, mix, ramp, velocity } from '../../_fixtures/Polish';
 import { TextReveal, alpha, type } from '../../_fixtures/Look';
-import { BRAND, ShotcraftWordmark } from '../../_fixtures/Brand';
+import { BRAND, VmotionWordmark } from '../../_fixtures/Brand';
 
 export const COMIC_PANEL_SPLIT_DURATION = 156;
 
-// ───────────── 配色（custom 漫画墨）─────────────
+// ───────────── Colors (custom comic ink) ─────────────
 const C = {
-  ink: '#0b0607', // 墨（缝线边、旁白框描边）
-  bg0: '#1c0c0f', bg1: '#0f0708', bg2: '#070304', // 带红相的墨黑舞台
-  cream: '#f3eadb', // 纸芯 / 刻字 / 标题
+  ink: '#0b0607', // ink (seam edges, caption box outlines)
+  bg0: '#1c0c0f', bg1: '#0f0708', bg2: '#070304', // red-tinted ink-black stage
+  cream: '#f3eadb', // paper core / engraving / title
   cream2: '#b9ab9a', cream3: '#6e625a',
-  red: '#ff3346', // 朱砂红：红圈、对焦指示、标题一个词
-  metal0: '#09090b', metal1: '#1b1b1f', metal2: '#34333a', // 阳极氧化黑铝
+  red: '#ff3346', // vermilion: red ring, focus marker, one word of the title
+  metal0: '#09090b', metal1: '#1b1b1f', metal2: '#34333a', // anodized black aluminum
 };
 
-// ───────────── 时间 ─────────────
-const SPLIT = 20; // 第一刀
-const BEAT = 4; // 逐格间隔
+// ───────────── Timing ─────────────
+const SPLIT = 20; // first cut
+const BEAT = 4; // interval between panels
 const POP = 5;
-const CAP = 7; // 旁白框比格子晚 7f
-const HOLD0 = SPLIT + 2 * BEAT + POP + 2; // 35：三格全部落定
-const EXP0 = 64; // 吃屏起
-const EXP_DUR = 16; // 含 2f 预备
+const CAP = 7; // caption boxes land 7f later than the panels
+const HOLD0 = SPLIT + 2 * BEAT + POP + 2; // 35: all three panels settled
+const EXP0 = 64; // start of eating the screen
+const EXP_DUR = 16; // includes 2f anticipation
 const EXP1 = EXP0 + EXP_DUR; // 80
 const TITLE = 82;
 
-// ───────────── 斜缝几何（12°：tan12°×1080 ≈ 230）─────────────
+// ───────────── Slanted seam geometry (12 degrees: tan12 x 1080 ~ 230) ─────────────
 const SLANT = 230;
-const B1 = 750; // 缝 1 顶端 x
-const B2 = 1405; // 缝 2 顶端 x
-const HALF = 9; // 缝半宽（纸芯 + 墨边）
+const B1 = 750; // x of the top end of seam 1
+const B2 = 1405; // x of the top end of seam 2
+const HALF = 9; // seam half width (paper core + ink edge)
 
-// ───────────── 机位：屏幕 = c + s·(p − f)，世界坐标原点 = 镜头光轴 ─────────────
+// ───────────── Cameras: screen = c + s*(p - f), world origin = lens optical axis ─────────────
 type Cam = { fx: number; fy: number; cx: number; cy: number; s: number };
-const CAM_OPEN: Cam = { fx: -90, fy: 0, cx: 1040, cy: 560, s: 1.12 }; // 开场全屏 3/4 侧拍
-const CAM1: Cam = { fx: -90, fy: 0, cx: 360, cy: 590, s: 0.68 }; // ① 全身
-const CAM2: Cam = { fx: 0, fy: -240, cx: 1010, cy: 300, s: 2.3 }; // ② 对焦环顶部
-const CAM3: Cam = { fx: 0, fy: 0, cx: 1640, cy: 540, s: 2.2 }; // ③ 镜片
-const CAM_END: Cam = { fx: 0, fy: 0, cx: 1360, cy: 540, s: 2.45 }; // 海报：镜片铺右半屏
+const CAM_OPEN: Cam = { fx: -90, fy: 0, cx: 1040, cy: 560, s: 1.12 }; // opening full-screen 3/4 side view
+const CAM1: Cam = { fx: -90, fy: 0, cx: 360, cy: 590, s: 0.68 }; // (1) whole body
+const CAM2: Cam = { fx: 0, fy: -240, cx: 1010, cy: 300, s: 2.3 }; // (2) top of the focus ring
+const CAM3: Cam = { fx: 0, fy: 0, cx: 1640, cy: 540, s: 2.2 }; // (3) lens glass
+const CAM_END: Cam = { fx: 0, fy: 0, cx: 1360, cy: 540, s: 2.45 }; // poster: lens glass fills the right half
 const camT = (c: Cam) => `translate(${(c.cx - c.s * c.fx).toFixed(2)} ${(c.cy - c.s * c.fy).toFixed(2)}) scale(${c.s.toFixed(4)})`;
 
-// 吃屏进度：2f 反向回拉 + 14f 扫屏（snappy，起步猛、落点稳）
+// progress of eating the screen: 2f reverse pull-back + 14f screen sweep (snappy, hard start, steady landing)
 const expandAt = (f: number) => {
   if (f < EXP0) return 0;
   const pre = ramp(f, EXP0, 2, EASE.out);
   const go = ramp(f, EXP0 + 2, EXP_DUR - 2, EASE.snappy);
   return -0.03 * pre * (1 - go) + go;
 };
-const edgeAt = (f: number) => mix(B2 + 5, -SLANT - 40, expandAt(f)); // 第三格左斜边顶端 x
+const edgeAt = (f: number) => mix(B2 + 5, -SLANT - 40, expandAt(f)); // x of the top end of the third panel's left slanted edge
 const cam3At = (f: number): Cam => {
   const e = Math.max(0, expandAt(f));
   const hold = ramp(f, HOLD0, EXP0 - HOLD0, EASE.smooth);
@@ -83,25 +83,25 @@ const cam3At = (f: number): Cam => {
 };
 const cam3X = (f: number) => { const c = cam3At(f); return c.cx; };
 
-// 光圈：0 = 全开 f/1.2，1 = 收到 f/2；定格期收拢，海报 hold 期回开一半
+// aperture: 0 = wide open f/1.2, 1 = closed to f/2; closes during the freeze, reopens halfway during the poster hold
 const apertureAt = (f: number) =>
   ramp(f, HOLD0 - 2, 30, EASE.swift) * (1 - 0.55 * ramp(f, 100, 50, EASE.smooth));
-// 对焦环旋转（度）：定格期转一段 = 手动对焦
+// focus ring rotation (degrees): turns a stretch during the freeze = manual focus
 const focusAt = (f: number) => -18 + 26 * ramp(f, HOLD0 - 4, 30, EASE.swift);
 
-// ───────────── 镜头（SVG 矢量，世界坐标）─────────────
-const R = 300; // 外筒半径
+// ───────────── Lens (SVG vector, world coordinates) ─────────────
+const R = 300; // outer barrel radius
 const DIST = ['0.3', '0.5', '0.7', '1', '2', '5', '∞'];
 
 const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: number }> = ({ id, tilt = 0, focus, aperture }) => {
   const th = (tilt * Math.PI) / 180;
   const cs = Math.cos(th);
-  const len = 400 * Math.sin(th); // 筒身投影长度（向左）
+  const len = 400 * Math.sin(th); // projected barrel length (to the left)
   const g = (n: string) => `${n}${id}`;
-  // 光圈开口：11 边形，半径 128（全开）→ 74（f/2）
+  // aperture opening: 11-gon, radius 128 (wide open) -> 74 (f/2)
   const open = mix(128, 74, aperture);
   const blades = 11;
-  const rot = aperture * 18; // 收光圈时叶片整体转
+  const rot = aperture * 18; // blades rotate as a whole when stopping down
   const poly = Array.from({ length: blades }, (_, i) => {
     const a = ((i / blades) * 360 + rot) * (Math.PI / 180);
     return [open * Math.cos(a), open * Math.sin(a)];
@@ -153,7 +153,7 @@ const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: numbe
       </defs>
       {tilt > 0 && (
         <g>
-          {/* 筒身：后端椭圆 + 侧带（顶部一道轮廓高光、底部一抹红色环境反光）*/}
+          {/* barrel: rear ellipse + side band (a contour highlight on top, a smear of red ambient reflection on the bottom) */}
           <ellipse cx={-len} cy={0} rx={R * cs} ry={R} fill={`url(#${g('side')})`} />
           <rect x={-len} y={-R} width={len} height={2 * R} fill={`url(#${g('side')})`} />
           <ellipse cx={-len} cy={0} rx={R * cs * 0.9} ry={R * 0.9} fill="none" stroke="rgba(0,0,0,0.6)" strokeWidth={6} />
@@ -165,10 +165,10 @@ const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: numbe
         </g>
       )}
       <g transform={`scale(${cs.toFixed(4)} 1)`}>
-        {/* 外筒唇 */}
+        {/* outer barrel lip */}
         <circle r={R} fill={`url(#${g('lip')})`} />
         <circle r={R - 1} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={2} />
-        {/* 对焦环：橡胶纹 + 距离刻度带（随 focus 转）*/}
+        {/* focus ring: rubber texture + distance scale band (turns with focus) */}
         <g transform={`rotate(${focus.toFixed(2)})`}>
           <circle r={275} fill="none" stroke="#141417" strokeWidth={28} />
           {Array.from({ length: 120 }, (_, i) => (
@@ -191,19 +191,19 @@ const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: numbe
             <line key={`m${i}`} x1={0} y1={-259} x2={0} y2={-254} stroke={C.cream2} strokeWidth={1.4} transform={`rotate(${-66 + i * 11 + 5.5})`} />
           ))}
         </g>
-        {/* 固定指示线（红色三角）*/}
+        {/* fixed index line (red triangle) */}
         <path d="M -9,-300 L 9,-300 L 0,-287 Z" fill={C.red} />
         <circle r={226} fill="#0d0d10" />
         <circle r={223} fill="none" stroke={C.red} strokeWidth={5} />
-        {/* 镜名环 */}
+        {/* lens name ring */}
         <circle r={219} fill="#111014" />
         <text fill={C.cream2} style={{ font: `600 15px ${FONT.sans}`, letterSpacing: '0.32em' }}>
           <textPath href={`#${g('name')}`} startOffset="2%">{`${BRAND.name} 35mm 1:1.2 · FRAME MOTION · CRAFT THE SHOT · ${BRAND.name} 35mm 1:1.2`}</textPath>
         </text>
         <circle r={170} fill="#060508" />
-        {/* 前镜片 */}
+        {/* front glass */}
         <circle r={164} fill={`url(#${g('glass')})`} />
-        {/* 光圈叶片：11 片，每片按朝向主光（左上）给明暗，像真的金属叶片 */}
+        {/* aperture blades: 11 blades, each shaded by its orientation to the key light (upper left), like real metal blades */}
         <g clipPath={`url(#${g('iris')})`}>
           <circle r={152} fill="#0b0a0e" />
           {poly.map((p, i) => {
@@ -218,11 +218,11 @@ const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: numbe
             );
           })}
         </g>
-        {/* 开口里的后组：深处的红色余辉 + 两圈后镜片反光 */}
+        {/* rear group inside the opening: red afterglow in the depth + two rings of rear-element reflection */}
         <path d={holePath} fill={`url(#${g('deep')})`} />
         <circle r={open * 0.55} fill="none" stroke="rgba(255,80,120,0.22)" strokeWidth={3} />
         <circle r={open * 0.3} fill="none" stroke="rgba(120,255,200,0.16)" strokeWidth={2} />
-        {/* 镀膜反光：品红 / 青绿两道月牙 + 白色高光，叠在玻璃上（只在镜片圆内）*/}
+        {/* coating reflections: magenta / teal crescents + white highlight, laid over the glass (only inside the glass circle) */}
         <g filter={`url(#${g('soft')})`}>
           <path d="M -120,-60 A 135,135 0 0 1 20,-132" fill="none" stroke="rgba(255,70,170,0.55)" strokeWidth={10} strokeLinecap="round" />
           <path d="M 70,110 A 130,130 0 0 0 128,20" fill="none" stroke="rgba(90,255,190,0.4)" strokeWidth={8} strokeLinecap="round" />
@@ -236,7 +236,7 @@ const Lens: React.FC<{ id: string; tilt?: number; focus: number; aperture: numbe
   );
 };
 
-// ───────────── 背景：带红相的墨黑 + 半调网点（漫画印刷感）─────────────
+// ───────────── Background: red-tinted ink black + halftone dots (comic print feel) ─────────────
 const PanelBg: React.FC<{ lx: number; ly: number; k?: number }> = ({ lx, ly, k = 1 }) => (
   <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, ${C.bg0} 0%, ${C.bg1} 55%, ${C.bg2} 100%)` }}>
     <div style={{
@@ -253,18 +253,18 @@ const PanelBg: React.FC<{ lx: number; ly: number; k?: number }> = ({ lx, ly, k =
   </div>
 );
 
-// 一格的镜头层（铺满 1920×1080 的 SVG，靠机位取景）
+// lens layer of one panel (SVG filling 1920x1080, framed by the camera)
 const Shot: React.FC<{ id: string; cam: Cam; tilt?: number; focus: number; aperture: number }> = ({ id, cam, tilt, focus, aperture }) => (
   <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
     <g transform={camT(cam)}>
-      {/* 镜头下的接触影 */}
+      {/* contact shadow under the lens */}
       <ellipse cx={tilt ? -120 : 0} cy={R + 40} rx={R * 1.3} ry={50} fill="rgba(0,0,0,0.6)" filter="blur(20px)" />
       <Lens id={id} tilt={tilt} focus={focus} aperture={aperture} />
     </g>
   </svg>
 );
 
-// 漫画旁白框：奶油底 + 墨描边 + 硬投影，盖章式弹入
+// comic caption box: cream base + ink outline + hard drop shadow, pops in like a stamp
 const Caption: React.FC<{ f: number; at: number; x: number; y: number; kicker: string; text: string; tilt: number; anchor?: 'left' | 'right' }> = ({
   f, at, x, y, kicker, text, tilt, anchor = 'left',
 }) => {
@@ -282,7 +282,7 @@ const Caption: React.FC<{ f: number; at: number; x: number; y: number; kicker: s
   );
 };
 
-// 速度线：末格弹入一下（漫画"冲击"），从镜片中心放射、快速淡出
+// speed lines: the last panel pops in with one burst (comic "impact"), radiating from the glass center and fading out fast
 const SpeedLines: React.FC<{ f: number; at: number; cx: number; cy: number }> = ({ f, at, cx, cy }) => {
   const t = (f - at) / 12;
   if (t < 0 || t > 1) return null;
@@ -303,7 +303,7 @@ const SpeedLines: React.FC<{ f: number; at: number; cx: number; cy: number }> = 
 const Headline: React.FC<{ f: number }> = ({ f }) => (
   <div style={{ position: 'absolute', left: 120, top: 300, color: C.cream }}>
     <div style={{ opacity: ramp(f, TITLE - 2, 10, EASE.out) }}>
-      <ShotcraftWordmark size={30} markScale={1.7} gap={16} tone="dark" color={C.cream} />
+      <VmotionWordmark size={30} markScale={1.7} gap={16} tone="dark" color={C.cream} />
     </div>
     <div style={{ ...type(150, 850), marginTop: 26, lineHeight: 0.98 }}>
       <TextReveal text={'Craft\nthe shot.'} by="line" variant="rise" start={TITLE} each={20} gap={6}
@@ -320,13 +320,13 @@ export const ComicPanelSplit: React.FC = () => {
   const focus = focusAt(f);
   const aperture = apertureAt(f);
 
-  // ===== 海报：吃屏完成后摘罩，只剩镜片机位 + 标题 =====
+  // ===== poster: after the screen is eaten the mask comes off, leaving only the lens camera + title =====
   if (f >= EXP1) {
     return (
       <AbsoluteFill style={{ background: C.bg2, overflow: 'hidden' }}>
         <PanelBg lx={CAM_END.cx} ly={540} />
         <Shot id="end" cam={cam3At(f)} focus={focus} aperture={aperture} />
-        {/* 左侧压暗，给标题让出干净的墨底 */}
+        {/* darken the left side to give the title a clean ink base */}
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(90deg, ${alpha(C.bg2, 0.92)} 0%, ${alpha(C.bg2, 0.6)} 34%, ${alpha(C.bg2, 0)} 52%)` }} />
         <Headline f={f} />
         <Vignette strength={0.5} inner={0.45} color="#050102" />
@@ -335,7 +335,7 @@ export const ComicPanelSplit: React.FC = () => {
     );
   }
 
-  // ===== 开场：全屏 3/4 侧拍 =====
+  // ===== opening: full-screen 3/4 side view =====
   if (f < SPLIT) {
     const push = ramp(f, 0, SPLIT, EASE.linear);
     return (
@@ -348,7 +348,7 @@ export const ComicPanelSplit: React.FC = () => {
     );
   }
 
-  // ===== 分格 + 吃屏 =====
+  // ===== panels + eating the screen =====
   const hold = ramp(f, HOLD0, EXP0 - HOLD0, EASE.smooth);
   const e = edgeAt(f);
   const seamV = velocity(edgeAt, f);
@@ -364,7 +364,7 @@ export const ComicPanelSplit: React.FC = () => {
       bg: { lx: 1640, ly: 540 }, shot: <Shot id="p3" cam={cam3At(f)} focus={focus} aperture={aperture} /> },
   ];
 
-  // 一刀斜缝：3f 从上到下劈出（纸芯 + 墨边 + 一层柔影）
+  // one slanted seam: cut out top to bottom in 3f (paper core + ink edge + a soft shadow)
   const seam = (x: number, at: number, key: string) => {
     const d = ramp(f, at - 1, 3, EASE.out);
     if (d <= 0) return null;
@@ -382,7 +382,7 @@ export const ComicPanelSplit: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: C.ink, overflow: 'hidden' }}>
-      {/* 被劈开的原画面：未弹入的区域仍是压暗的开场全景，读作"一刀刀把这张图切成格" */}
+      {/* the split original picture: areas not yet popped in remain the dimmed opening wide shot, reading as "the picture is cut into panels stroke by stroke" */}
       {f < cut(2) + 2 && (
         <div style={{ position: 'absolute', inset: 0 }}>
           <PanelBg lx={1100} ly={520} />
@@ -391,7 +391,7 @@ export const ComicPanelSplit: React.FC = () => {
         </div>
       )}
       {panels.map((p, i) => {
-        if (f < cut(i)) return null; // 硬切：未到拍点不渲染
+        if (f < cut(i)) return null; // hard cut: not rendered before the beat point
         const pop = ramp(f, cut(i), POP, EASE.snappy);
         const flash = 1 - ramp(f, cut(i), 4, EASE.out);
         return (
@@ -403,7 +403,7 @@ export const ComicPanelSplit: React.FC = () => {
             {i === 2 ? <SpeedBlur vx={contentV} amount={0.14} max={20}>{p.shot}</SpeedBlur> : p.shot}
             {i === 2 && <SpeedLines f={f} at={cut(2)} cx={CAM3.cx} cy={540} />}
             {flash > 0.01 && <div style={{ position: 'absolute', inset: 0, background: C.cream, opacity: 0.55 * flash }} />}
-            {/* 旁白框活在格子里：被末格吃屏时一起被盖掉（末格自己的框在吃屏起点淡出）*/}
+            {/* the caption box lives inside the panel: it is covered together when the last panel eats the screen (the last panel's own box fades out at the start of the eating) */}
             {i === 0 && <Caption f={f} at={cut(0) + CAP} x={88} y={96} kicker="Shot 01 · Wide" text="Frame motion." tilt={-2} />}
             {i === 1 && <Caption f={f} at={cut(1) + CAP} x={800} y={810} kicker="Shot 02 · Close" text="0.3 m → ∞" tilt={1.5} />}
             {i === 2 && <div style={{ position: 'absolute', inset: 0, opacity: capOut }}>

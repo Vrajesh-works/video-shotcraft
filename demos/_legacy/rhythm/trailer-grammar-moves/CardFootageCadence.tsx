@@ -1,17 +1,17 @@
-// card-footage-cadence｜字卡穿插节奏
-// UI 镜头 ↔ 黑底字卡像对话接拍：0–14f UI A 缓推 → 硬切 8f 字卡 SHIP →
-// 硬切 12f UI B 1.6x 裁切缓移 → 8f 字卡 FASTER → 10f UI A 2x 裁切 →
-// 10f 字卡 TODAY(下划线) → 62f 硬切收尾全景定格。
-// UI 段全部带微动（推/移），字卡段除落定微缩(1.05→1, out-cubic)外全静，
-// 动↔静对比即手法本体。所有切换零过渡（条件挂载，无 crossfade）。
-// 收尾 62–105f 轻推收完，105–150f 真静止 45f ≥ 40f。帧确定，无随机。
+// card-footage-cadence: title cards interleaved with footage
+// UI shots <-> black-background title cards, like a conversation passing back and forth: 0-14f UI A slow push -> hard cut 8f title card SHIP ->
+// hard cut 12f UI B 1.6x crop with slow drift -> 8f title card FASTER -> 10f UI A 2x crop ->
+// 10f title card TODAY (underlined) -> 62f hard cut to the ending full view, frozen.
+// All UI segments carry slight motion (push/drift); title card segments are completely still apart from the landing shrink (1.05->1, out-cubic).
+// The motion <-> stillness contrast is the technique itself. Every switch has zero transition (conditional mount, no crossfade).
+// Ending: 62-105f a gentle push finishes, 105-150f fully still for 45f >= 40f. Frame-deterministic, no randomness.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 import { FakeDashboard } from '../../_fixtures/Fixtures';
 
 const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
-// 黑底白字字卡：落定微缩 1.05→1（out-cubic，段内前 5f 完成），其余全静
+// white-on-black title card: landing shrink 1.05->1 (out-cubic, done within the first 5f of the segment), everything else fully still
 const TitleCard: React.FC<{ text: string; local: number; underline?: boolean }> = ({
   text,
   local,
@@ -54,7 +54,7 @@ const TitleCard: React.FC<{ text: string; local: number; underline?: boolean }> 
   );
 };
 
-// UI 镜头：包一层 transform 做缓推/缓移，硬切由外层条件挂载保证
+// UI shot: wrapped in a transform for the slow push/drift, hard cuts guaranteed by the outer conditional mount
 const UiShot: React.FC<{
   variant: 'A' | 'B';
   transform: string;
@@ -70,21 +70,21 @@ const UiShot: React.FC<{
 export const CardFootageCadence: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // ---- 分段：切点 14 / 22 / 34 / 42 / 52 / 62，总长 150 ----
+  // ---- Segments: cut points 14 / 22 / 34 / 42 / 52 / 62, total length 150 ----
 
-  // 段1 0–14f：UI A 全景缓推 1.0→1.08
+  // Segment 1, 0-14f: UI A full view slow push 1.0->1.08
   if (frame < 14) {
     const s = interpolate(frame, [0, 14], [1, 1.08], CLAMP);
     return <UiShot variant="A" transform={`scale(${s})`} />;
   }
 
-  // 段2 14–22f：字卡 SHIP
+  // Segment 2, 14-22f: title card SHIP
   if (frame < 22) {
     return <TitleCard text="SHIP" local={frame - 14} />;
   }
 
-  // 段3 22–34f：UI B 1.6x 裁切 + 横向缓移（120px 内容位移，屏上 ~192px）。
-  // origin 偏左让列表行图标入画，读得出是 UI（QA 后调：50%→35%）
+  // Segment 3, 22-34f: UI B 1.6x crop + slow horizontal drift (120px content shift, ~192px on screen).
+  // origin shifted left so the list row icons enter frame and it reads as UI (tuned after QA: 50%->35%)
   if (frame < 34) {
     const tx = interpolate(frame - 22, [0, 12], [60, -60], CLAMP);
     return (
@@ -92,24 +92,24 @@ export const CardFootageCadence: React.FC = () => {
     );
   }
 
-  // 段4 34–42f：字卡 FASTER
+  // Segment 4, 34-42f: title card FASTER
   if (frame < 42) {
     return <TitleCard text="FASTER" local={frame - 34} />;
   }
 
-  // 段5 42–52f：UI A 另一处 2x 裁切（左上卡片区）+ 继续缓推 2.0→2.14
+  // Segment 5, 42-52f: UI A, another 2x crop (top-left card area) + continued slow push 2.0->2.14
   if (frame < 52) {
     const s = interpolate(frame - 42, [0, 10], [2, 2.14], CLAMP);
     return <UiShot variant="A" transform={`scale(${s})`} origin="32% 30%" />;
   }
 
-  // 段6 52–62f：字卡 TODAY + 下划线
+  // Segment 6, 52-62f: title card TODAY + underline
   if (frame < 62) {
     return <TitleCard text="TODAY" local={frame - 52} underline />;
   }
 
-  // 段7 62–150f：收尾全景 UI 定格。62–105f 极缓推收完（out-cubic），
-  // 105f 后 transform 值恒为 1.02，105–150f 真静止 45f。
+  // Segment 7, 62-150f: ending full-view UI frozen. 62-105f a very slow push finishes (out-cubic),
+  // after 105f the transform value is constant at 1.02, 105-150f fully still for 45f.
   const s = interpolate(frame, [62, 105], [1, 1.02], {
     ...CLAMP,
     easing: Easing.out(Easing.cubic),

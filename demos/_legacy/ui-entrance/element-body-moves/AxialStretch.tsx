@@ -1,7 +1,7 @@
-// axial-stretch —— 轴向拉伸速度感
-// 三张 Card 从右外依次横向飞入落位，飞行途中沿运动轴速度驱动拉伸
-// （scaleX 峰值 ≈2.2 / scaleY ≈0.72，糖稀拉丝感），落点 Back.out 式回弹。
-// 速度用位置差分 p(f)-p(f-1) 驱动，低于阈值不拉伸。收尾真静止 ≥35f。
+// axial-stretch: a sense of speed from axial stretching
+// Three Cards fly in horizontally one after another from off-screen right and land; in flight they stretch along the motion axis, driven by speed
+// (scaleX peak ~2.2 / scaleY ~0.72, a taffy-pull feel), with a Back.out style rebound at the landing point.
+// Speed is driven by the position difference p(f)-p(f-1); below the threshold there is no stretch. Ending fully still for at least 35f.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, Card, TitleBlock } from '../../_fixtures/Fixtures';
@@ -14,18 +14,18 @@ const ROW_W = 3 * CARD_W + 2 * GAP; // 1260
 const ROW_X0 = (W - ROW_W) / 2; // 330
 const ROW_Y = (1080 - CARD_H) / 2; // 425
 
-const START_X = 1980; // 完全在画面右外
-const FLIGHT = 36; // 飞行帧数
-const STAGGER = 12; // 错峰
-const FIRST = 10; // 首卡起飞帧
-const SQUASH = 8; // 落点回弹帧数
+const START_X = 1980; // fully off-screen to the right
+const FLIGHT = 36; // flight frames
+const STAGGER = 12; // stagger
+const FIRST = 10; // takeoff frame of the first card
+const SQUASH = 8; // landing rebound frames
 
-const VEL_MIN = 2; // px/frame，低于此不拉伸
-const VEL_REF = 140; // px/frame，达到此速度即满拉伸
-const STRETCH_X = 1.2; // scaleX 峰值 1 + 1.2 = 2.2
-const SQUISH_Y = 0.28; // scaleY 谷值 1 - 0.28 = 0.72
+const VEL_MIN = 2; // px/frame, no stretch below this
+const VEL_REF = 140; // px/frame, full stretch at this speed
+const STRETCH_X = 1.2; // scaleX peak 1 + 1.2 = 2.2
+const SQUISH_Y = 0.28; // scaleY trough 1 - 0.28 = 0.72
 
-// poly(4) in-out：中段速度峰值 ≈ 4× 平均速度，够冲
+// poly(4) in-out: mid-section peak speed ~4x average speed, enough to burst
 const flightEase = Easing.inOut(Easing.poly(4));
 
 const posAt = (f: number, start: number, targetX: number): number =>
@@ -41,14 +41,14 @@ const FlyCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
   const land = start + FLIGHT;
 
   const x = posAt(frame, start, targetX);
-  // 速度 = 位置差分（帧时间解耦，纯由位置函数决定）
+  // speed = position difference (frame-time decoupled, determined purely by the position function)
   const v = Math.abs(posAt(frame, start, targetX) - posAt(frame - 1, start, targetX));
   const s = Math.min(Math.max((v - VEL_MIN) / (VEL_REF - VEL_MIN), 0), 1);
 
   const stretchX = 1 + STRETCH_X * s;
   const stretchY = 1 - SQUISH_Y * s;
 
-  // 落点回弹：scaleX 过冲到 0.85 再回 1（横向被"撞停"压扁），8f
+  // landing rebound: scaleX overshoots to 0.85 then returns to 1 (the sideways "crash stop" squash), 8f
   const sqX = interpolate(frame, [land, land + SQUASH / 2, land + SQUASH], [1, 0.85, 1], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: 'clamp',
@@ -66,7 +66,7 @@ const FlyCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
         position: 'absolute',
         left: 0,
         top: ROW_Y,
-        // 顺序：先 translate 再 scale；transformOrigin 设运动后缘（向左飞 → 右缘）
+        // order: translate first, then scale; transformOrigin is set at the trailing edge of the motion (flying left -> right edge)
         transform: `translateX(${x}px) scaleX(${stretchX * sqX}) scaleY(${stretchY * sqY})`,
         transformOrigin: '100% 50%',
       }}
@@ -88,7 +88,7 @@ export const AxialStretch: React.FC = () => {
       <div style={{ position: 'absolute', top: 120, width: '100%', textAlign: 'center', opacity: titleOp }}>
         <TitleBlock text="AXIAL STRETCH" size={72} />
       </div>
-      {/* 落位虚线槽，标出目标位置 */}
+      {/* dashed landing slot, marking the target position */}
       {[0, 1, 2].map((i) => (
         <div
           key={`slot-${i}`}

@@ -1,62 +1,62 @@
-// overhead-tabletop-drop｜上帝视角桌面滑降（第二轮重设计）
-// 手法不变：三张页面卡平躺成桌面卡阵，相机俯拍横滑巡视（只动 translateX，角度锁死），
-// 滑过目标后一拍停顿，骤降扎入——rotateX / scale / translateX 三通道同跑，抬正成满屏。
+// overhead-tabletop-drop: god's-eye tabletop slide and drop (second-round redesign)
+// The move is unchanged: three page cards lie flat as an array on a tabletop, and the camera slides sideways in an overhead shot to survey them (only translateX moves, the angle locked),
+// after passing the target it pauses for a beat, then drops sharply and dives in: rotateX / scale / translateX run on all three channels at once, straightening up to fill the screen.
 //
-// 设计决定
-// - look：graphite（近单色暗场 · 白 · 一点香槟金）。桌面是深石墨哑光台面，三盏顶灯在台面上各打一个
-//   光池，页面像三张刚打印出来的样稿摆在评审桌上——暗桌白纸，反差即层次。台面有发丝网格 + 每张样稿下方
-//   一枚印刷标签（01 SHOTS / 02 HOME / 03 CHANGELOG），横滑时它们是"相机在动"的参照。
-// - 内容：video-shotcraft 官网的三页——镜头库、首页、更新日志。每页为镜头重新排版：大标题、少元素、
-//   真实感文案。目标是中间的首页，落版满屏时它就是一张海报：150px 两行品牌短句 + 右侧分镜板产品图。
-// - 节奏：巡视（50f 缓入缓出）→ 选定（停 8f：目标稿离桌 16px、它的顶灯更亮、另外两盏灯暗下去）→
-//   骤降（28f，零速起步的不对称曲线，scale 带 ~5% 预备回缩）→ 软回落版（8f）→ 落版后页面里的
-//   产品图完成一个小动作：金色「Hero shot」镜头块滑入分镜板空槽、轻过冲落座 → hold。
-// - Q2：卡片按落版尺寸 2× 布局栅格化、再在平面内缩回 0.5 摆上桌，扎入满屏时文字是原生分辨率。
+// Design decisions
+// - look: graphite (near-monochrome dark scene, white, a touch of champagne gold). The desk is a deep graphite matte surface, and three overhead lights each cast
+//   a pool of light on it, with the pages like three freshly printed proofs laid out on a review table: dark desk, white paper, the contrast is the layering. The surface has a hairline grid + under each proof
+//   a printed label (01 SHOTS / 02 HOME / 03 CHANGELOG), and during the sideways slide they are the reference that "the camera is moving".
+// - Content: three pages of the vmotion website: shot library, home, changelog. Each page is re-laid out for the shot: large titles, few elements,
+//   realistic copy. The target is the middle home page, and when it fills the screen it is a poster: a 150px two-line brand tagline + a storyboard product image on the right.
+// - Rhythm: survey (50f ease in and out) → selection (pause 8f: the target proof lifts 16px off the desk, its overhead light brightens, the other two lights dim) →
+//   sharp drop (28f, an asymmetric curve starting at zero speed, scale with a ~5% anticipation pull-back) → soft settle into the end card (8f) → after the end card the product image
+//   in the page completes a small action: a gold "Hero shot" shot block slides into an empty slot of the storyboard and lands with a slight overshoot → hold.
+// - Q2: the cards are rasterized laid out at 2x of the end-card size, then scaled back by 0.5 in-plane to sit on the desk, so when diving in to fill the screen the text is at native resolution.
 //
-// 时间表（30fps，共 140f）
-//   0–50    横滑巡视：translateX +760→−360（smooth，滑过目标约 1/3 身位），角度锁 62°
-//   44–60   选定：目标稿离桌 16px、影子变大变虚；左右两盏顶灯降到 35%，目标灯 +25%
-//   58–86   骤降扎入：rotateX 62→−1.6、scale 1→2.04（预备回缩 ~5%）、translateX −360→0 三通道同跑
-//   86–94   软回 0° / 2.0 正视满屏；目标稿同时落回桌面
-//   98–118  页面内：金色镜头块从右侧滑入空槽（snappy + 一次过冲），同列一块让位下移
-//   94–140  hold：极缓推近 1→1.012，尾帧是 video-shotcraft 首页海报
+// Timeline (30fps, 140f total)
+//   0-50    Sideways survey: translateX +760→−360 (smooth, passing the target by about 1/3 of a body length), angle locked at 62°
+//   44-60   Selection: the target proof lifts 16px off the desk, its shadow grows and softens; the left and right overhead lights drop to 35%, the target light +25%
+//   58-86   Sharp drop dive: rotateX 62→−1.6, scale 1→2.04 (anticipation pull-back ~5%), translateX −360→0, three channels running together
+//   86-94   Soft return to 0° / 2.0 head-on filling the screen; the target proof drops back onto the desk at the same time
+//   98-118  In the page: the gold shot block slides into the empty slot from the right (snappy + one overshoot), one block in the same column steps aside downward
+//   94-140  hold: very slow push-in 1→1.012, the last frame is the vmotion home poster
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { LOOKS, alpha, type } from '../../_fixtures/Look';
 import { EASE, FONT, Grain, Vignette, bezier, mix, ramp, softShadow } from '../../_fixtures/Polish';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const OVERHEAD_TABLETOP_DROP_DURATION = 140;
 
 const L = LOOKS.graphite;
-const PAPER = '#f4f1ea'; // 样稿纸色（暖白，不用纯白）
+const PAPER = '#f4f1ea'; // proof paper color (warm white, no pure white)
 const INK = '#141414';
 const INK2 = '#5f5c56';
 const INK3 = '#9b968c';
 const RULE = 'rgba(20,20,20,0.1)';
-const GOLD = '#b8893a'; // 纸上的金（比 look 的香槟金深一档，白底可读）
+const GOLD = '#b8893a'; // gold on paper (one notch deeper than the look's champagne gold, readable on white)
 const SERIF_STACK = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
 
 const CARD_W = 996;
 const CARD_H = 560;
 const GAP = 150;
 const PITCH = CARD_W + GAP;
-const RES = 2; // 卡片按落版倍率布局（1992×1120）后平面内缩回 0.5
-const INNER = (CARD_H * RES) / 1080; // 1.037：1920×1080 设计稿在 2x 卡内铺满
+const RES = 2; // cards laid out at the end-card scale (1992×1120), then scaled back by 0.5 in-plane
+const INNER = (CARD_H * RES) / 1080; // 1.037: the 1920×1080 design fills the 2x card
 
 const PAN_END = 50;
 const DROP = 58;
 const DROP_END = 86;
 const SETTLE_END = 94;
 
-const DIVE = bezier(0.36, 0, 0.12, 1); // 零速起步、快速加速、长减速落位
-const DIVE_SCALE = bezier(0.45, -0.18, 0.12, 1); // 先回缩 ~5%（机位微抬）再扎
+const DIVE = bezier(0.36, 0, 0.12, 1); // zero-speed start, fast acceleration, long deceleration into place
+const DIVE_SCALE = bezier(0.45, -0.18, 0.12, 1); // pulls back ~5% first (camera lifts slightly) then dives
 
-// ───────────── 三页样稿（1920×1080 设计坐标） ─────────────
+// ───────────── Three proof pages (1920×1080 design coordinates) ─────────────
 
 const Nav: React.FC<{ active: string }> = ({ active }) => (
   <div style={{ position: 'absolute', left: 150, right: 150, top: 60, height: 64, display: 'flex', alignItems: 'center', fontFamily: FONT.sans }}>
-    <ShotcraftMark size={44} tone="light" style={{ marginRight: 14, flex: 'none' }} />
+    <VmotionMark size={44} tone="light" style={{ marginRight: 14, flex: 'none' }} />
     <div style={{ ...type(32, 700), fontFamily: BRAND.font, letterSpacing: '0.03em', color: INK }}>{BRAND.name}</div>
     <div style={{ display: 'flex', gap: 46, marginLeft: 90, ...type(26, 550), color: INK2 }}>
       {['Product', 'Shots', 'Changelog', 'Docs'].map((n) => (
@@ -67,7 +67,7 @@ const Nav: React.FC<{ active: string }> = ({ active }) => (
   </div>
 );
 
-// 首页右侧产品图：一支宣传片的分镜板（五幕 × 镜头块）；slot = 金色「Hero shot」块的滑入进度
+// Product image on the right of the home page: the storyboard of a promo film (five acts × shot blocks); slot = slide-in progress of the gold "Hero shot" block
 const DAYS = ['Open', 'Hook', 'Demo', 'Proof', 'Outro'];
 const BLOCKS: { d: number; y: number; h: number; t: string }[] = [
   { d: 0, y: 40, h: 120, t: 'Tilt reveal' },
@@ -95,7 +95,7 @@ const Planner: React.FC<{ slot: number }> = ({ slot }) => {
       <div style={{ position: 'absolute', left: 40, right: 40, top: 132, height: 1, background: 'rgba(255,255,255,0.1)' }} />
       <div style={{ position: 'absolute', left: 0, top: 150, width: 700, height: 440 }}>
         {BLOCKS.map((b, i) => {
-          // Demo 列（d=2）的块在金色块落座时让位下移
+          // blocks in the Demo column (d=2) step aside downward when the gold block lands
           const push = b.d === 2 ? 150 * s : 0;
           return (
             <div key={i} style={{
@@ -105,7 +105,7 @@ const Planner: React.FC<{ slot: number }> = ({ slot }) => {
             }}>{b.t}</div>
           );
         })}
-        {/* 金色镜头块：从右侧画外滑入 Demo 列的空槽 */}
+        {/* gold shot block: slides in from off-screen right into the empty slot of the Demo column */}
         <div style={{
           position: 'absolute', left: mix(760, x0 + 2 * colW, slot), top: 60, width: colW - 12, height: 136, borderRadius: 14,
           background: 'linear-gradient(180deg, #e8c983 0%, #d4a85a 100%)', padding: '14px 14px', boxSizing: 'border-box',
@@ -139,7 +139,7 @@ const HomePage: React.FC<{ slot: number }> = ({ slot }) => (
   </div>
 );
 
-// 镜头库页：三张镜头配方卡（名字 / 时长 / 一句话），版式沿用三栏卡
+// Shot library page: three shot recipe cards (name / duration / one-line description), layout follows the three-column cards
 const PLANS = [
   { n: 'Crash zoom', p: '2s', u: '60 frames', d: 'Punch in on the one number that matters.' },
   { n: 'Drone dive', p: '4s', u: '120 frames', d: 'Fall from the overview straight into the hero.', hi: true },
@@ -171,7 +171,7 @@ const ShotsPage: React.FC = () => (
 
 const LOG = [
   { v: '2.4', d: 'Sep 12', t: 'Motion workbench', b: 'Tune every shot on a timeline, then render in one click.' },
-  { v: '2.3', d: 'Aug 28', t: 'JianYing export', b: 'Hand the finished cut to your editor as a native draft.' },
+  { v: '2.3', d: 'Aug 28', t: 'Project export', b: 'Hand the finished cut to your editor as a native draft.' },
   { v: '2.2', d: 'Aug 09', t: 'Beat-synced cuts', b: 'Every cut lands on the music, frame-accurate.' },
 ];
 const ChangelogPage: React.FC = () => (
@@ -195,9 +195,9 @@ const ChangelogPage: React.FC = () => (
   </div>
 );
 
-// ───────────── 桌面 ─────────────
+// ───────────── Desktop ─────────────
 
-// 单张样稿：平躺在桌面上；lift = 离桌高度（px，沿桌面法线）
+// A single proof: lies flat on the desk; lift = height above the desk (px, along the desk normal)
 const PageCard: React.FC<{ x: number; lift?: number; children: React.ReactNode }> = ({ x, lift = 0, children }) => (
   <div style={{
     position: 'absolute', left: x - (CARD_W * RES) / 2, top: -(CARD_H * RES) / 2, width: CARD_W * RES, height: CARD_H * RES,
@@ -209,7 +209,7 @@ const PageCard: React.FC<{ x: number; lift?: number; children: React.ReactNode }
   </div>
 );
 
-// 桌面上的印刷标签：编号 + 页名（等宽、全大写），贴在样稿下沿外
+// Printed label on the desk: number + page name (monospaced, all caps), stuck outside the proof's lower edge
 const DeskTag: React.FC<{ x: number; n: string; label: string; on: number }> = ({ x, n, label, on }) => (
   <div style={{
     position: 'absolute', left: x - CARD_W / 2, top: CARD_H / 2 + 34, width: CARD_W, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18,
@@ -224,9 +224,9 @@ const DeskTag: React.FC<{ x: number; n: string; label: string; on: number }> = (
 export const OverheadTabletopDrop: React.FC = () => {
   const f = useCurrentFrame();
 
-  // 横滑：只动 translateX（角度锁死——巡视归巡视）
+  // sideways slide: only translateX moves (angle locked: the survey is the survey)
   const panX = mix(760, -360, ramp(f, 0, PAN_END, EASE.smooth));
-  // 骤降：三通道同起同止
+  // sharp drop: three channels start and stop together
   const d = ramp(f, DROP, DROP_END - DROP, DIVE);
   const ds = ramp(f, DROP, DROP_END - DROP, DIVE_SCALE);
   const rotX = f < DROP_END
@@ -234,18 +234,18 @@ export const OverheadTabletopDrop: React.FC = () => {
     : f < 90
       ? mix(-1.6, 0.5, ramp(f, DROP_END, 4, EASE.smooth))
       : mix(0.5, 0, ramp(f, 90, 4, EASE.smooth));
-  const push = mix(1, 1.012, ramp(f, SETTLE_END, 46, EASE.smooth)); // 落版后极缓推近
+  const push = mix(1, 1.012, ramp(f, SETTLE_END, 46, EASE.smooth)); // very slow push-in after the end card
   const scale = (f < DROP_END ? mix(1, 2.04, ds) : mix(2.04, 2.0, ramp(f, DROP_END, SETTLE_END - DROP_END, EASE.smooth))) * push;
   const tx = f <= DROP ? panX : mix(-360, 0, d);
 
-  // 选定：目标稿离桌、顶灯明暗
+  // selection: the target proof lifts off the desk, overhead light brightens and dims
   const pick = ramp(f, 44, 16, EASE.out);
   const lift = 16 * (pick - ramp(f, 70, 18, EASE.smooth));
   const tilt = Math.max(0, Math.min(1, rotX / 62));
-  // 页面内的小动作：金色日程块落座（snappy 位移 + overshoot 收尾）
+  // small action in the page: the gold schedule block lands (snappy displacement + overshoot finish)
   const slot = ramp(f, 98, 20, EASE.overshoot);
 
-  // 顶灯光池（世界坐标，落在每张样稿上）：选定后左右两盏暗下去
+  // overhead light pools (world coordinates, landing on each proof): after selection the left and right ones dim
   const pool = (x: number, k: number) =>
     `radial-gradient(ellipse 820px 620px at ${2800 + x}px 3200px, ${alpha('#f2efe6', 0.2 * k)} 0%, ${alpha('#f2efe6', 0.07 * k)} 45%, ${alpha('#f2efe6', 0)} 75%)`;
   const side = 1 - 0.65 * pick;
@@ -254,12 +254,12 @@ export const OverheadTabletopDrop: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: L.bg[2], overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, perspective: 1600, perspectiveOrigin: '50% 42%' }}>
-        {/* 世界原点 = 屏心；先 in-plane scale，再 rotateX，最后 translateX */}
+        {/* world origin = screen center; first in-plane scale, then rotateX, and finally translateX */}
         <div style={{
           position: 'absolute', left: '50%', top: '50%', width: 0, height: 0, transformStyle: 'preserve-3d',
           transform: `translateX(${tx}px) rotateX(${rotX}deg) scale(${scale})`,
         }}>
-          {/* 台面：深石墨 + 三盏顶灯光池 + 发丝网格（细 80 / 粗 400） */}
+          {/* desktop: deep graphite + three overhead light pools + hairline grid (fine 80 / coarse 400) */}
           <div style={{
             position: 'absolute', left: -2800, top: -3200, width: 5600, height: 4100, backfaceVisibility: 'hidden',
             background: [
@@ -277,7 +277,7 @@ export const OverheadTabletopDrop: React.FC = () => {
           <PageCard x={-PITCH}><ShotsPage /></PageCard>
           <PageCard x={0} lift={lift}><HomePage slot={slot} /></PageCard>
           <PageCard x={PITCH}><ChangelogPage /></PageCard>
-          {/* 左右样稿随顶灯变暗：盖一层台面色 */}
+          {/* left and right proofs dim with the overhead light: overlaid with a layer of desktop color */}
           {[-PITCH, PITCH].map((x) => (
             <div key={x} style={{
               position: 'absolute', left: x - CARD_W / 2, top: -CARD_H / 2, width: CARD_W, height: CARD_H, borderRadius: 10,
@@ -286,11 +286,11 @@ export const OverheadTabletopDrop: React.FC = () => {
           ))}
         </div>
       </div>
-      {/* 顶灯光束（屏幕空间体积光）：三盏灯各一束斜落到样稿上，跟着卡阵横移；扎入时随俯角散去 */}
+      {/* overhead light beams (screen-space volumetric light): each of the three lights casts one beam slanting onto the proofs, following the card array's sideways slide; scattering away with the tilt angle on the dive */}
       {[-PITCH, 0, PITCH].map((x, i) => {
         const k = (i === 1 ? hero : side) * tilt;
         if (k < 0.02) return null;
-        const cx = 960 + tx + x * 0.92; // 卡阵中线 → 屏幕 x（透视下略收拢）
+        const cx = 960 + tx + x * 0.92; // card array centerline → screen x (slightly converging under perspective)
         return (
           <div key={x} style={{
             position: 'absolute', left: cx - 560, top: -60, width: 1120, height: 560, pointerEvents: 'none', opacity: k,
@@ -303,7 +303,7 @@ export const OverheadTabletopDrop: React.FC = () => {
           </div>
         );
       })}
-      {/* 屏幕空间：远端（画面上部）沉入夜色，随俯角收起；暗角 + 颗粒 */}
+      {/* screen space: the far end (upper part of the frame) sinks into night, retracting with the tilt angle; vignette + grain */}
       <div style={{
         position: 'absolute', inset: 0, pointerEvents: 'none',
         background: `linear-gradient(180deg, ${alpha(L.bg[2], 0.95 * tilt)} 0%, ${alpha(L.bg[2], 0.55 * tilt)} 24%, ${alpha(L.bg[2], 0)} 48%)`,

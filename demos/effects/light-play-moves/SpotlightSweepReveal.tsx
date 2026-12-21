@@ -1,51 +1,51 @@
-// spotlight-sweep-reveal —— 聚光扫字：暗场里几乎不可见的标题，被一盏摆动的追光扫亮，光到哪哪亮。
+// spotlight-sweep-reveal: spotlight sweep over text: a headline almost invisible in the dark is swept bright by a swinging follow spot, lighting up wherever the light goes.
 //
-// 第二轮重设计（剧场首演夜 · 天鹅绒幕布）：
-// - look = custom「velvet」：酒红黑天鹅绒幕布 + 钨丝暖白追光 + 香槟金点缀（库里没有的剧场色）。
-//   标题是 220px 衬线「Craft the shot.」（video-shotcraft 品牌短句，roman + italic 混排，剧院海报感），
-//   全亮后收在 video-shotcraft 字标上——一支宣传片的首映夜。
-// - 光是物理的：灯头在画外正上方；追光像钟摆——光斑沿一条下凹的弧线摆（中心最低），两个来回后阻尼收拢，
-//   x 与速度同时归零停在正中（不是纯 sin 急刹）。光斑照到哪里，哪里的字（亮版副本 + 柔晕）和
-//   幕布褶皱（亮版天鹅绒）一起被揭开——暗场里常驻的只有 0.07 的字影和几乎看不见的幕布。
-// - 开灯有"钨丝预热"闪两下（确定性闪烁表）；停稳后光圈像追光灯的 iris 一样张开铺满整行标题 =
-//   全亮定格（扩散 out-cubic、光锥消散 linear，解耦判例），之后留一层顶光暖幕 + 光束里的浮尘让 hold 活着。
-// - 空间：幕布（远景，褶皱竖纹）→ 标题（中景）→ 舞台台口地板（近景，台沿高光 + 地面光斑反射）。
+// Second-round redesign (theater opening night, velvet curtain):
+// - look = custom "velvet": wine-black velvet curtain + tungsten warm-white follow spot + champagne gold accents (a theater palette the library does not have).
+//   The headline is 220px serif "Craft the shot." (the vmotion brand phrase, roman + italic mixed, with a theater poster feel),
+//   and once fully lit it settles on the vmotion wordmark: the premiere night of a promo film.
+// - The light is physical: the lamp head is directly above, off screen; the follow spot swings like a pendulum, the light spot moves along a concave-down arc (lowest at the center), and after two swings it damps and gathers,
+//   with x and speed reaching zero together at the center (not a pure sin abrupt brake). Wherever the light spot lands, the text (bright copy + soft halo) and the
+//   curtain folds (bright velvet) are revealed together; all that stays in the dark is a 0.07 text shadow and a curtain that is almost invisible.
+// - Switching on has a "tungsten warm-up" that flickers twice (a deterministic flicker table); after it steadies, the light circle opens like a follow-spot iris to cover the whole headline line =
+//   fully lit freeze (expansion out-cubic, light cone dissipation linear, decoupled precedent), then a layer of top-light warm veil + dust floating in the beam keeps the hold alive.
+// - Space: curtain (far, vertical fold grain) -> headline (middle) -> stage apron floor (near, apron edge highlight + floor light spot reflection).
 //
-// 时间表（30fps，共 170f）：
-//   0–4     暗场：幕布与字影几乎不可见（第一帧就有台沿与顶光余光）
-//   4–10    开灯：钨丝预热闪烁两下后稳定
-//   8–121   主动作：追光从左侧起摆，两个半来回（周期 50f），后 1.5 个来回阻尼收拢，121f 停在正中
-//   121–141 iris 张开：光圈 360→1080px（out-cubic），标题全亮；光锥 20f 线性收成柔和顶光
-//   128–152 跟随：眉题字距收拢、副标题与品牌行淡入上浮
-//   152–170 hold：顶光暖幕 + 浮尘缓漂，干净海报
+// Timeline (30fps, 170f total):
+//   0-4     dark field: the curtain and text shadow almost invisible (frame 1 already has the apron edge and top-light afterglow)
+//   4-10    lights on: tungsten warm-up flickers twice then steadies
+//   8-121   main action: the follow spot starts swinging from the left, two and a half swings (period 50f), the last 1.5 swings damp and gather, stopping at the center at 121f
+//   121-141 iris opens: light circle 360->1080px (out-cubic), headline fully lit; light cone converges linearly over 20f into a soft top light
+//   128-152 follow-through: eyebrow letter spacing tightens, subtitle and brand line fade in and float up
+//   152-170 hold: top-light warm veil + dust drifting slowly, a clean poster
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, Grain, Vignette, bezier, mix, ramp } from '../../_fixtures/Polish';
 import { SERIF, alpha, type } from '../../_fixtures/Look';
-import { ShotcraftWordmark } from '../../_fixtures/Brand';
+import { VmotionWordmark } from '../../_fixtures/Brand';
 
 export const SPOTLIGHT_SWEEP_REVEAL_DURATION = 170;
 
-// 自定义 look「velvet」
+// Custom look "velvet"
 const V = {
   bg0: '#1a0a0d', bg1: '#0f0507', bg2: '#070203',
   velvet: '#5a1622', velvetDeep: '#22080c',
-  warm: '#ffe6c2', // 钨丝暖白
+  warm: '#ffe6c2', // tungsten warm white
   ink: '#f8efe2',
   gold: '#e3bd7f',
   ink2: '#c9b39d',
 };
 
 const CX = 960;
-const CY = 470; // 标题中线
-const AMP = 600; // 摆幅
+const CY = 470; // headline midline
+const AMP = 600; // swing amplitude
 const PERIOD = 50;
-const SWING0 = 8; // 起摆
-const SWING_END = SWING0 + PERIOD * 2.25; // 121：θ 从 -π/2 走到 4π，sin=0 落在正中
+const SWING0 = 8; // swing start
+const SWING_END = SWING0 + PERIOD * 2.25; // 121: theta goes from -pi/2 to 4pi, sin=0 lands at the center
 const IRIS_END = SWING_END + 20; // 141
 const LAMP_Y = -160;
-const FLOOR_Y = 868; // 台沿
-const R0 = 360; // 摆动期光圈半径
+const FLOOR_Y = 868; // apron edge
+const R0 = 360; // light circle radius during the swing
 const outCubic = bezier(0.215, 0.61, 0.355, 1);
 
 const rnd = (i: number) => {
@@ -53,16 +53,16 @@ const rnd = (i: number) => {
   return s - Math.floor(s);
 };
 
-// 光斑位置：钟摆。θ 从 -π/2（最左）起，第一来回满幅，之后包络 smooth 收到 0（x 与速度同时归零）
+// Light spot position: pendulum. theta starts from -pi/2 (far left), the first swing is full amplitude, after which the envelope smoothly goes to 0 (x and speed reach zero together)
 const spotAt = (f: number) => {
   const sf = Math.min(Math.max(f, SWING0), SWING_END);
   const th = -Math.PI / 2 + (2 * Math.PI * (sf - SWING0)) / PERIOD;
   const env = 1 - ramp(sf, SWING0 + PERIOD * 0.75, SWING_END - SWING0 - PERIOD * 0.75, EASE.smooth);
   const u = Math.sin(th) * env; // -1..1
-  return { x: CX + AMP * u, y: CY + 26 - 44 * u * u }; // 下凹弧：中心最低
+  return { x: CX + AMP * u, y: CY + 26 - 44 * u * u }; // concave arc: lowest at the center
 };
 
-// 钨丝预热闪烁（4–10f）
+// Tungsten warm-up flicker (4-10f)
 const FLICKER = [0, 0.55, 0.15, 0.8, 0.45, 1];
 const lampOn = (f: number) => (f < 4 ? 0 : f >= 10 ? 1 : FLICKER[Math.min(5, f - 4)]);
 
@@ -79,7 +79,7 @@ const Title: React.FC<{ color: string; style?: React.CSSProperties }> = ({ color
   </div>
 );
 
-// 天鹅绒幕布：不等宽竖褶（三组周期叠加）+ 顶部挂杆暗、下摆略亮
+// Velvet curtain: unequal-width vertical folds (three groups of periods superimposed) + dark hanging rail at the top, slightly brighter hem
 const CURTAIN =
   `repeating-linear-gradient(90deg, rgba(0,0,0,0.55) 0px, rgba(0,0,0,0) 46px, rgba(255,210,200,0.10) 70px, rgba(0,0,0,0) 96px, rgba(0,0,0,0.55) 132px),` +
   `repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.3) 210px, rgba(0,0,0,0) 330px),` +
@@ -94,7 +94,7 @@ export const SpotlightSweepReveal: React.FC = () => {
   const on = lampOn(f);
   const { x, y } = spotAt(f);
 
-  // iris 张开 + 全亮（扩散 out-cubic）；光锥收成柔和顶光（linear）
+  // iris opens + fully lit (expansion out-cubic); light cone converges into a soft top light (linear)
   const iris = ramp(f, SWING_END, IRIS_END - SWING_END, outCubic);
   const coneFade = 1 - 0.7 * ramp(f, SWING_END, IRIS_END - SWING_END, EASE.linear);
   const radius = mix(R0, 1080, iris);
@@ -104,13 +104,13 @@ export const SpotlightSweepReveal: React.FC = () => {
   const spotMask = `radial-gradient(ellipse ${radius.toFixed(1)}px ${ry.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, #000 0%, rgba(0,0,0,0.92) 42%, rgba(0,0,0,0.35) 72%, transparent 100%)`;
   const maskStyle: React.CSSProperties = { WebkitMaskImage: spotMask, maskImage: spotMask };
 
-  // 光锥：灯头窄口 → 光斑左右切点
+  // Light cone: lamp head narrow mouth -> left and right tangent points of the light spot
   const topHalf = 40;
   const poolHalf = mix(R0 * 1.05, 1300, iris);
   const coneBottom = y + mix(R0 * 0.8, 420, iris);
   const cone = `${CX - topHalf},${LAMP_Y} ${CX + topHalf},${LAMP_Y} ${x + poolHalf},${coneBottom} ${x - poolHalf},${coneBottom}`;
 
-  // 光束浮尘：沿光锥轴向分布，缓慢上浮 + 横漂（确定性）
+  // Beam dust: distributed along the light cone axis, slowly floating up + drifting sideways (deterministic)
   const motes = Array.from({ length: 56 }, (_, i) => {
     const u = rnd(i);
     const v = rnd(i + 100) - 0.5;
@@ -131,22 +131,22 @@ export const SpotlightSweepReveal: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${V.bg0} 0%, ${V.bg1} 60%, ${V.bg2} 100%)`, overflow: 'hidden', fontFamily: FONT.sans }}>
-      {/* 远景：幕布常驻极暗 */}
+      {/* Far: the curtain is permanently very dark */}
       <Curtain opacity={0.16} />
-      {/* 顶光余光：灯头口漏下来的一点暖光（常驻，第一帧就有） */}
+      {/* Top-light afterglow: a bit of warm light leaking from the lamp head mouth (permanent, present from frame 1) */}
       <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse 30% 22% at 50% 0%, ${alpha(V.warm, 0.1)} 0%, ${alpha(V.warm, 0)} 100%)` }} />
 
-      {/* 幕布被照亮的部分：亮版幕布，随光斑遮罩 */}
+      {/* The lit part of the curtain: bright curtain, masked by the light spot */}
       <div style={{ position: 'absolute', inset: 0, opacity: on * breathe, ...maskStyle }}>
         <Curtain opacity={0.95} />
-        {/* 暖光染色 */}
+        {/* Warm light tint */}
         <div style={{ position: 'absolute', inset: 0, background: alpha('#ff9a6a', 0.08), mixBlendMode: 'screen' }} />
       </div>
 
-      {/* 台口地板：近景 */}
+      {/* Apron floor: near */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: FLOOR_Y, bottom: 0, background: 'linear-gradient(180deg, #1c0d0c 0%, #0b0505 100%)' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: FLOOR_Y, height: 2, background: `linear-gradient(90deg, transparent, ${alpha(V.warm, 0.14)}, transparent)` }} />
-      {/* 地面光斑：追光落到台面的那一小块 */}
+      {/* Floor light spot: the small patch of the stage floor the follow spot lands on */}
       <div
         style={{
           position: 'absolute', inset: 0, opacity: on * coneFade * 0.9,
@@ -154,10 +154,10 @@ export const SpotlightSweepReveal: React.FC = () => {
         }}
       />
 
-      {/* 字影：暗场里常驻的 0.07 */}
+      {/* Text shadow: the permanent 0.07 in the dark */}
       <Title color={V.ink} style={{ opacity: 0.07 }} />
 
-      {/* 光锥：柔边体积光 + 浮尘 */}
+      {/* Light cone: soft-edged volumetric light + dust */}
       <div style={{ position: 'absolute', inset: 0, opacity: on * coneFade }}>
         <svg viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
           <defs>
@@ -182,7 +182,7 @@ export const SpotlightSweepReveal: React.FC = () => {
         </svg>
       </div>
 
-      {/* 墙上光斑：暖白椭圆，硬一点的芯 + 长软边 */}
+      {/* Wall light spot: a warm-white ellipse, a slightly harder core + a long soft edge */}
       <div
         style={{
           position: 'absolute', inset: 0, opacity: on * mix(1, 0.55, iris) * breathe,
@@ -191,13 +191,13 @@ export const SpotlightSweepReveal: React.FC = () => {
         }}
       />
 
-      {/* 亮版标题：随光斑遮罩；底下垫一层同遮罩柔晕（被照亮的字边微溢光） */}
+      {/* Bright headline: masked by the light spot; underneath it a soft halo with the same mask (the edges of the lit text spill slightly) */}
       <div style={{ position: 'absolute', inset: 0, opacity: on, ...maskStyle }}>
         <Title color={V.warm} style={{ filter: 'blur(16px)', opacity: 0.5 }} />
         <Title color={V.ink} />
       </div>
 
-      {/* 眉题 + 副标题（全亮后入场） */}
+      {/* Eyebrow + subtitle (enter after fully lit) */}
       <div
         style={{
           position: 'absolute', left: 0, right: 0, top: CY - 210, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22,
@@ -218,7 +218,7 @@ export const SpotlightSweepReveal: React.FC = () => {
           Cinematic product videos, crafted by your agent.
         </div>
         <div style={{ marginTop: 22, display: 'flex', justifyContent: 'center', opacity: ramp(f, SWING_END + 22, 18, EASE.out) }}>
-          <ShotcraftWordmark size={30} tone="dark" color={V.ink} markScale={1.7} gap={14} />
+          <VmotionWordmark size={30} tone="dark" color={V.ink} markScale={1.7} gap={14} />
         </div>
       </div>
 

@@ -1,55 +1,78 @@
 ---
 name: line-carry-transition
-一句话: 线条接力横移转场——场景 A 的进度条延伸出画，镜头跟线横移，线在移动中拐角围出场景 B 的卡框，全程无剪切
-适用: 两个有图形亲缘的场景之间（进度条→卡框、下划线→图表轴）；一支片子的招牌转场位，Catch Me If You Can 片头的图形接力
-时长: ~6.3s / 190f（进度条走满 36f + 冲出 10f + 横移 56f + 收框 24f + 框内海报 30f + 静止 24f）
-能量: 中
-标签: camera
+summary: Line-relay lateral-move transition. Scene A's progress bar extends out of frame, the camera tracks the line sideways, and as it moves the line turns corners to enclose Scene B's card frame, with no cut anywhere
+use_when: Between two scenes with a graphic kinship (progress bar -> card frame, underline -> chart axis); the signature transition slot of a video, the graphic relay from the Catch Me If You Can title sequence
+duration: ~6.3s / 190f (progress bar fills 36f + bursts out 10f + lateral move 56f + frame closes 24f + poster in frame 30f + still 24f)
+energy: medium
+tags: camera
 ---
 
-## 意图
-转场库三大族（穿越/藏切/体块）都在回答"场景怎么换"；本卡的回答是
-**根本不换——一条线牵着你走过去**。进度条走满后末端延伸成长线冲出
-卡缘，镜头跟着线横移 1920px 进入新世界，线在移动中拐直角围出 B 场景
-的卡框，框闭合、内容淡入，从头到尾观众的眼睛没离开过这条线。图形
-连续性本身就是转场。与 match-cut 的区别：那是切点两侧形状对位——
-终究还是切；这是连续绘制——**没有切**。线的身份要有叙事逻辑（进度条
-"走完了"所以延伸出去），无来由的线只是装饰。
+## Intent
+The three big families in the transition library (travel-through / hidden cut / block)
+all answer "how does the scene change". This card's answer is **it does not change at
+all: a line leads you across**. After the progress bar fills, its end extends into a
+long line that bursts out of the card edge, the camera follows the line sideways
+1920px into a new world, the line turns right angles as it moves to enclose Scene B's
+card frame, the frame closes and the content fades in, and from start to finish the
+viewer's eyes never leave this line. Graphic continuity is itself the transition.
+Difference from match-cut: that one aligns shapes on either side of a cut point, which
+is still a cut after all; this is continuous drawing, so **there is no cut**. The
+line's identity needs narrative logic (the progress bar is "done" so it extends out);
+a line with no reason is only decoration.
 
-## 动效核心
-- 3840 宽世界容器 translateX 当镜头，56–112f 移 1920px，smooth in-out（bezier .65,0,.35,1）
-- 一条手写折线 path（进度条 648 + 冲出段 + 直角 + 720×480 矩形框，总长 4944）全程
-  dasharray evolve，分段驱动 drawn 长度
-- **命门：横移段 drawn = 1144 + cam，线生长与镜头同速**——笔头钉在画面 x≈1480 偏右，
-  永不出画也永不落后；一旦失速，观众跟丢线就等于跟丢了转场
-- **交接处速度连续**：进度条 ease-out 落到零速 → 满格停 6f（状态翻成完成、对勾弹出）→
-  冲出段两端零速（swift）→ 镜头 in-out 零速起步 → 收框 in-out 零速接住镜头的落点
-- 笔头是全片唯一的强调色点（赤陶 r=14 + 晕圈），框闭合后 136–142f 消散并条件卸载（摘罩判例）
-- 横移时世界内容（卡、点阵、展签）按镜头速度做水平运动模糊（SpeedBlur，≤16px），线与笔头在模糊层外始终锐利；
-  线经过后在线下长出制图刻度，横移中段画面里只有线时给眼睛一个速度参照
-- B 的展签标题在框外，可以在镜头到位前后先升起；框内海报必须等框闭合（136f 起）才长出
+## Motion core
+- A 3840-wide world container translateX acts as the camera, moving 1920px over
+  56-112f, smooth in-out (bezier .65,0,.35,1)
+- One hand-written polyline path (progress bar 648 + burst-out segment + right angle +
+  720x480 rectangular frame, total length 4944), with dasharray evolving the whole
+  way and the drawn length driven by segment
+- **The crux: during the lateral move drawn = 1144 + cam, so the line grows at the same
+  speed as the camera**. The pen tip is pinned at about x=1480 on screen, to the right,
+  never leaving the frame and never falling behind. If the speed slips, a viewer who
+  loses the line has lost the transition
+- **Speed is continuous at every handoff**: progress bar ease-out landing at zero speed
+  -> full and held for 6f (state flips to done, checkmark pops) -> burst-out segment
+  zero speed at both ends (swift) -> camera in-out starting from zero speed -> frame
+  closing in-out catching the camera's landing point at zero speed
+- The pen tip is the only accent color dot in the whole video (terracotta r=14 + halo),
+  dissolves over 136-142f after the frame closes and is conditionally unmounted (the
+  "remove the mask" ruling)
+- During the lateral move the world content (cards, dot grid, exhibit labels) gets
+  horizontal motion blur at the camera speed (SpeedBlur, <=16px), while the line and
+  pen tip stay sharp outside the blur layer; after the line passes, drafting ticks grow
+  beneath it, giving the eye a speed reference when only the line is in the frame
+  mid-move
+- B's exhibit label title is outside the frame and may rise before or after the camera
+  arrives; the poster inside the frame must wait until the frame closes (from 136f) to grow in
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 线体 | 8px 墨色实线，方头 + 直角 miter | 太细横移中读丢；虚线读作未完成态 |
-| 横移配比 | 1920px / 56f（均速 34px/f） | 更远的横移等比拉长时长，别提速——峰速 >80px/f 笔头开始跟丢 |
-| 笔头位置 | 画面 x≈1480（约 77% 处偏右） | 居中读作"线追镜头"；贴边一颤就出画 |
-| 拐角 | 直角硬拐，不倒圆 | 圆角软拐丢掉制图感，Saul Bass 味就没了 |
-| 框闭合 | 闭合帧起框内内容再出 | 框没闭合内容先出，线的悬念白搭 |
-| 收尾 | 海报长完后 ≥24f 真静止 | 笔头墨点必须条件卸载，残留即毁静止 |
+| Line body | 8px solid ink line, square cap + right-angle miter | Too thin and it gets lost during the move; a dashed line reads as an unfinished state |
+| Lateral move ratio | 1920px / 56f (average 34px/f) | For a longer move, lengthen the duration proportionally rather than speeding up; at peak speed >80px/f the pen tip starts to lose track |
+| Pen tip position | Frame x~1480 (to the right, about 77%) | Centered reads as "line chasing the camera"; at the edge a single wobble takes it out of frame |
+| Corners | Hard right-angle turn, no rounding | A rounded soft turn loses the drafting feel and the Saul Bass flavor is gone |
+| Frame closing | Content inside the frame appears only from the closing frame | If content appears before the frame closes, the line's suspense is wasted |
+| Ending | After the poster finishes growing, truly still for >=24f | The pen tip ink dot must be conditionally unmounted, and any residue ruins the stillness |
 
-## 已知坑
-- demo 是手搓的 video-shotcraft 渲染场景（米色纸 + 墨 + 赤陶；A 渲染发布片进度卡 → B 这支片的海报）——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 draw-svg-trace 的关系：那是元素级描边点名（线属于元素），这是
-  场景级线条接力（线属于镜头）——同片可共存，但线的语义要一致：
-  同为 ink 8px 几何硬线，或同为手绘感，混用读作两套美术
-- 全片 ≤1 次——这是招牌转场不是常规转场，第二次出现魔法就穿帮
-- 起点必须是已有图形构件的自然延伸（进度条走满、下划线画完），
-  凭空起线读作屏保
-- 声音：线生长一声持续笔擦、框闭合一声轻叩（sound-design §4.5）
+## Known pitfalls
+- The demo is a hand-built vmotion render scene (beige paper + ink +
+  terracotta; A the render-and-publish progress card -> B this video's poster). The
+  parameters are a tuning starting point, not a production-final setting. The first
+  real use must be re-verified against real assets
+- Relation to draw-svg-trace: that is element-level stroke call-outs (the line belongs
+  to an element), while this is a scene-level line relay (the line belongs to the
+  camera). They can coexist in one video, but the line's semantics must be consistent:
+  either both ink 8px geometric hard lines, or both hand-drawn. Mixing them reads as
+  two art styles
+- At most 1 time in the whole video. This is a signature transition, not a routine
+  one, and on the second appearance the magic is exposed
+- The starting point must be a natural extension of an existing graphic component
+  (progress bar filling, underline finishing). A line started out of nowhere reads as a
+  screensaver
+- Sound: one sustained pen scratch as the line grows, one light tap when the frame
+  closes (sound-design section 4.5)
 
-## 参考实现
+## Reference implementation
 demos/transition/line-carry-transition/
-（LineCarryTransition.tsx）
+(LineCarryTransition.tsx)

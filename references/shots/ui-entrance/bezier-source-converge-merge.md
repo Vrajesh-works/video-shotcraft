@@ -1,67 +1,43 @@
 ---
 name: bezier-source-converge-merge
-一句话: 左侧四个来源节点各有一条细贝塞尔曲线连向右侧同一汇聚点，曲线先错峰由左向右 draw-on，节点沿自己的曲线滑向汇聚点并三段式加速缩小到消失，强调色数据包全程沿路径滑行，吞并完成后曲线从左端反向擦除只留品牌标志（demo：白瓷圆片托 video-shotcraft 镜刻标志）
-适用: "多源整合/统一接入/数据汇聚"的核心机制镜头；集成、聚合、单一入口类产品的说明段落
-时长: 约 5.6s（168f@30fps）
-能量: 中（长镜慢速推进，靠数据包滑行维持活性；吞并瞬间是唯一小高点）
+summary: Four source nodes on the left each have a thin bezier curve to one convergence point on the right. The curves draw on left to right in a stagger, each node slides along its own curve to the convergence point and shrinks to nothing in three accelerating stages, accent-colored data packets glide along the paths throughout, and once the merge completes the curves erase backward from the left end, leaving only the brand mark (demo: a white porcelain disc carrying the vmotion lens mark)
+use_when: The core mechanism shot for "many sources, one integration / unified access / data convergence"; explainer segments for integration, aggregation and single-entry-point products
+duration: about 5.6s (168f@30fps)
+energy: medium (a long shot that advances slowly and relies on gliding packets for life; the merge moment is the only small peak)
 ---
 
-## 意图
-"我们把四个来源统一了"是一句抽象话。这个动效把它变成可看的物理过程：先建立四条独立
-的通路（draw-on 是"连上了"），再让四个来源真的顺着通路走进同一个点并被吸进去（缩小
-到 0 是"被吞并"），最后擦掉通路只留品牌标志（"现在只有一个"）。三段叙事各自有明确的
-起止，观众不需要旁白就能读出因果。
+## Intent
+"We unified four sources" is an abstract sentence. This motion turns it into a visible physical process: first establish four independent paths (the draw-on reads as "connected"), then let the four sources actually travel down their paths into one point and get absorbed (shrinking to 0 reads as "merged"), and finally erase the paths and keep only the brand mark ("now there is only one"). Each of the three beats has a clear start and end, so viewers read the cause and effect without narration.
 
-## 动效核心
-- 路径几何：每条 `d = "M -22,y L 74,y C 186,y 214,120 332,120"`——起点在画框外 -22，
-  74 处是来源节点的驻留位，之后一段三次贝塞尔弯向汇聚点 (332,120)。四条只差起始 y
-  （36/92/148/204），所以它们的曲率天然不同，汇入角度也不同
-- draw-on 用 `stroke-dasharray = len` + `dashoffset = len*(1-draw)`，`seg(t, 0.04+i*0.045,
-  +0.17, E.outQuad)`——0.045 的错峰让四条线像被依次接通而不是一起亮
-- 节点定位用 `getPointAtLength`：x=74 恰是直线段终点，直接标定路径比例
-  `f0 = 96/len`（原 40 步扫描精度不足，四节点会排不成一列），运行时 `frac = f0 + (1-f0)*conv`，`conv = seg(t, 0.34, 0.74, E.inOutCubic)`——
-  节点是**沿真实曲线**走的，不是两点间插值
-- 三段式缩小：`conv < 0.75` 时 44→15px（缓慢瘦身），`conv ≥ 0.75` 时 15→0px（最后
-  1/4 行程掉光）——后段的尺寸变化率是前段的 4 倍多，这就是"被吸进去"的加速感；
-  字号跟着 `size*0.26` 同步缩，标签不会脱离节点
-- 数据包：`pkCycle = (seg(t, 0.1, 0.74, E.linear)*2) % 1` 走两个整数周期，各路加
-  `i*0.13` 相位偏移；透明度用 `1 - |cycle-0.5|*0.6` 让包在路径中段最亮、两端淡——
-  避免看到包在起点凭空出现
-- 擦除：`erase = seg(t, 0.78, 0.9, E.outQuad)` 把 dashoffset 推成负值（`-erase*len`），
-  于是虚线从**起点**方向退走，方向与 draw-on 相反，读作"通路收回"
-- 徽标：`seg(t, 0.16, 0.26)` 淡入并从 0.7 放到 1，吞并时刻（0.7→0.78 outBack 加 12%，
-  0.78→0.86 outQuad 减回）做一次接收脉冲；末尾 `endCap` 字幕在 0.84 后淡入
+## Motion core
+- Path geometry: each `d = "M -22,y L 74,y C 186,y 214,120 332,120"`. The start is -22, outside the frame; 74 is the resting position of the source node; after that a cubic bezier curves toward the convergence point (332,120). The four paths differ only in start y (36/92/148/204), so their curvature and entry angle naturally differ.
+- Draw-on uses `stroke-dasharray = len` + `dashoffset = len*(1-draw)`, with `seg(t, 0.04+i*0.045, +0.17, E.outQuad)`. The 0.045 stagger makes the four lines look connected one after another instead of lighting up together.
+- Nodes are placed with `getPointAtLength`: x=74 is exactly the end of the straight segment, so the path fraction is calibrated directly as `f0 = 96/len` (the earlier 40-step scan was too imprecise and the four nodes would not line up in a column). At runtime `frac = f0 + (1-f0)*conv`, with `conv = seg(t, 0.34, 0.74, E.inOutCubic)`. Nodes move **along the real curve**, not by interpolating between two points.
+- Three-stage shrink: when `conv < 0.75`, 44 to 15px (slow slimming); when `conv >= 0.75`, 15 to 0px (the last quarter of travel drops everything). The size change rate in the later stage is more than 4x the earlier one, which creates the "sucked in" acceleration. The font size shrinks with `size*0.26` so labels never detach from nodes.
+- Data packets: `pkCycle = (seg(t, 0.1, 0.74, E.linear)*2) % 1` runs two whole cycles, with a phase offset of `i*0.13` per path. Opacity uses `1 - |cycle-0.5|*0.6` so a packet is brightest mid-path and faint at both ends, which avoids packets popping into existence at the start.
+- Erase: `erase = seg(t, 0.78, 0.9, E.outQuad)` pushes dashoffset negative (`-erase*len`), so the dash retreats from the **start** end, opposite to the draw-on direction, and reads as "the path pulls back".
+- Badge: `seg(t, 0.16, 0.26)` fades it in while scaling from 0.7 to 1. At the merge moment it does one receive pulse (0.7 to 0.78 outBack adds 12%, 0.78 to 0.86 outQuad returns). The `endCap` caption at the end fades in after 0.84.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 来源数 | 4 条（y=36/92/148/204，间距 56） | 4 条是曲率差异明显又不打结的甜点；>6 条中间几条的贝塞尔几乎重合，汇入角读不出区别 |
-| draw-on | 起点 `0.04+i*0.045`，窗 0.17，outQuad | 0.045 的错峰约 7f；归零会读作四条线一起刷出，失去"逐路接通"的语义 |
-| 汇聚窗 | 0.34→0.74（inOutCubic） | 占全片 40%，是主段落；inOut 的缓起是"启动"、缓收是"到位"，换 linear 立刻变成匀速传送带 |
-| 三段缩小 | 44→15px（前 75%）→ 0（后 25%） | 拐点 0.75 越靠后吸入越突然；把它挪到 0.5 会变成"一路缩小"，吞并的那一下就没了 |
-| 数据包周期 | 2 个整数周期（0.1→0.74 线性） | 必须是整数周期，否则末帧包停在半路；周期加密到 4 会读作数据流很急，也更容易和节点重叠 |
-| 包相位偏移 | `i*0.13` | 错开四路的包，避免它们排成一行同时汇入；0 会看到四个包整齐并进，像一次发车 |
-| 擦除 | 0.78→0.9，dashoffset 取负 | 12f 完成；擦除必须在节点全部消失（conv=0.74 结束、节点 0.92 前淡完）之后，否则线先没了节点悬在空中 |
-| 徽标脉冲 | outBack +12%（0.7→0.78）→ 回落（0.78→0.86） | 12% 是"接收到了"的量级；>25% 会抢过汇聚本身的注意力 |
+| Source count | 4 paths (y=36/92/148/204, spacing 56) | 4 is the sweet spot with clearly different curvature and no tangles; above 6 the middle beziers nearly coincide and entry angles are indistinguishable |
+| Draw-on | start `0.04+i*0.045`, window 0.17, outQuad | A 0.045 stagger is about 7f; zero reads as four lines flashing on together and loses the "connected one by one" meaning |
+| Converge window | 0.34 to 0.74 (inOutCubic) | 40% of the whole piece, the main segment; the slow start of inOut is "launch" and the slow end is "arrival", and swapping to linear instantly becomes a constant-speed conveyor belt |
+| Three-stage shrink | 44 to 15px (first 75%), then 0 (last 25%) | The later the 0.75 break point, the more abrupt the absorption; moving it to 0.5 turns it into "shrinking all the way" and loses the gulp |
+| Packet cycle | 2 whole cycles (0.1 to 0.74 linear) | Must be whole cycles or the last frame leaves a packet mid-path; going up to 4 reads as an urgent data stream and overlaps nodes more easily |
+| Packet phase offset | `i*0.13` | Staggers the four packets so they do not line up and arrive together; 0 shows four packets merging in formation, like one departure |
+| Erase | 0.78 to 0.9, dashoffset negative | Finishes in 12f; erasing must happen after all nodes are gone (conv ends at 0.74, nodes finish fading before 0.92), otherwise the lines vanish first and the nodes hang in air |
+| Badge pulse | outBack +12% (0.7 to 0.78), then fall back (0.78 to 0.86) | 12% is the "received" magnitude; above 25% it steals attention from the convergence itself |
 
-## 已知坑
-- `getTotalLength` / `getPointAtLength` 必须在 SVG 已挂到文档且完成布局之后才有效，
-  代码用 `ready` 标志在首帧 `prime()` 里做——移植到 Remotion 时首帧渲染可能拿不到
-  长度（fallback 写了 `|| 380`）。稳妥做法是在 `useEffect`/layout 后再算，或预先算好
-  常量表，否则首帧会出现一次错位跳变
-- `f0` 直接按直线段长 96 标定（`96/len`）。旧版用 40 步线性扫描，精度只有 1/40，节点驻留位
-  会偏离 74、四个节点排不成一列——改路径（尤其直线段长度）后要同步改这个标定
-- 节点 opacity 在 `conv > 0.92` 后才开始淡出，而 conv 在 t=0.74 就到 1，所以节点是在
-  尺寸缩到 0 时消失而不是淡出消失。这是有意的（被吸进去不该淡出），但如果把三段式
-  拐点改晚，会看到节点在有尺寸时突然消失
-- 节点是灰阶线性图标（demo：页面截图/镜头卡/代码/声音四种素材）的白瓷占位圆（灰度分层仅用于区分四路），落地可换成真实来源
-  logo；强调色只留给数据包与涟漪，不要给节点上色，否则汇聚点的视觉主体被夺走。汇聚点的标志要托在一枚不透明的
-  圆片上——曲线终点与数据包都落在汇聚点中心，开口形标志（如镜刻取景框）直接放上去会从缺口里露出线头
-- 汇聚点 (332,120) 与 SVG 视口 440×240、`overflow:visible` 是绑定的一组坐标。改画布
-  比例要整套重标，路径起点 -22 依赖 `overflow:visible` 才能露出画框外的一截
-- 字幕 "From screenshot to showreel"（video-shotcraft 宣传语），出现在 0.84 之后——如果要配旁白，这句的
-  出现点应对齐旁白落词而非动画节点
+## Known pitfalls
+- `getTotalLength` / `getPointAtLength` only work after the SVG is attached to the document and laid out. The code does this in the first-frame `prime()` guarded by a `ready` flag. When ported to Remotion the first frame may not get a length (the fallback is `|| 380`). The safe approach is to compute after `useEffect`/layout, or precompute a constant table; otherwise the first frame shows a one-time misplacement jump.
+- `f0` is calibrated directly from the straight segment length 96 (`96/len`). The old version used a 40-step linear scan with only 1/40 precision, so the node rest positions drifted from 74 and the four nodes did not line up in a column. After changing the path (especially the straight segment length), update this calibration too.
+- Node opacity only starts fading after `conv > 0.92`, but conv reaches 1 at t=0.74, so nodes disappear when their size hits 0 rather than fading out. This is deliberate (something being sucked in should not fade), but if you move the three-stage break point later you will see nodes vanish abruptly while they still have size.
+- The nodes are grayscale line icons (demo: four materials: page screenshot / shot card / code / sound) on white porcelain placeholder discs (the gray layers only distinguish the four paths); in production swap in real source logos. Keep the accent color for the packets and ripples only; do not color the nodes or the visual weight of the convergence point is stolen. The convergence mark must sit on an opaque disc: path ends and packets all land at the center of the convergence point, and an open-shaped mark (such as the lens viewfinder) placed directly there would show line ends through its gap.
+- The convergence point (332,120), the SVG viewport 440x240 and `overflow:visible` are one bound set of coordinates. Changing the canvas ratio means re-measuring the whole set, and the path start of -22 relies on `overflow:visible` to show the part outside the frame.
+- The caption "From screenshot to showreel" (the vmotion tagline) appears after 0.84. If you add narration, line this caption up with the spoken word rather than with an animation node.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/bezier-source-converge-merge/
-（BezierSourceConvergeMerge.tsx）
+(BezierSourceConvergeMerge.tsx)

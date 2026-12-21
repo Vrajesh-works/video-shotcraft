@@ -1,18 +1,18 @@
-// 字形漂移合拢（letterform-drift-assembly）——Stranger Things 片头式入场。
-// 品牌名 "Shotcraft"（BRAND.short，video-shotcraft 的简称）拆 9 字符：各自从不同方向（h(i) seeded 随机向量，
-// 幅度 ±260–360px）带 blur 8px + opacity 0.35 缓慢漂入，错峰归位
-// （delay i×3f，45f 行程，Easing.out(cubic)）。每字锁定瞬间给一次
-// "加深脉冲"：字色 ink→#000→ink + 描边 0→3px→0（8f）——白底上
-// 不用发光用加深（库判例）。全部合体后整词 scale 1→1.04→1 收束呼吸
-// （判例：1.02 太弱，加码到 1.04）。
-// 关键帧：0–24 各字错峰启程 → i 字 [i*3, i*3+45] 漂入归位 →
-// 锁定帧 i*3+45 起 8f 加深脉冲（最后一字 69–77）→ 80–104 整词呼吸 →
-// 104–150 全静止（46f，无逐帧滤镜）。
+// letterform-drift-assembly: Stranger Things title-style entrance.
+// The brand name "Vmotion" (BRAND.short, the short form of vmotion) is split into 9 characters: each drifts slowly in from a different direction (h(i) seeded random vector,
+// amplitude +/-260-360px) with blur 8px + opacity 0.35, landing staggered
+// (delay i*3f, 45f travel, Easing.out(cubic)). At the moment each letter locks it gets one
+// "deepening pulse": letter color ink->#000->ink + stroke 0->3px->0 (8f); on a white ground
+// deepening is used instead of glow (library precedent). After all letters assemble the whole word does a scale 1->1.04->1 closing breath
+// (precedent: 1.02 is too weak, raised to 1.04).
+// Keyframes: 0-24 letters set off staggered -> letter i drifts in and lands over [i*3, i*3+45] ->
+// from lock frame i*3+45 an 8f deepening pulse (the last letter 69-77) -> 80-104 whole-word breath ->
+// 104-150 fully still (46f, no per-frame filters).
 //
-// 质感升级：去掉调试标题；柔光 Backdrop；系统 SF 栈 700、带色相的近黑墨色；
-// 漂入除位移/blur/opacity 外再绑同一条 p 的旋转（±24°→0）与纵深缩放（1.22→1），
-// 字是从镜头前的空间里飘回字面，而不是平面滑动；合体后字面下方浮出一层极淡的落地影。
-// 补导出时长 150f（原工作台按 56f 推断，渲染止于半空）。
+// Texture upgrade: debug title removed; soft light Backdrop; system SF stack 700, hue-tinted near-black ink;
+// besides displacement/blur/opacity, the drift-in also binds a rotation (+/-24deg->0) and depth scaling (1.22->1) to the same p,
+// so the letters float back to the page from the space in front of the lens instead of sliding flat; after assembly a very faint landing shadow appears below the letters.
+// Added export duration 150f (the original workbench inferred 56f, so rendering stopped mid-air).
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
@@ -26,9 +26,9 @@ const h = (n: number) => {
   return s - Math.floor(s);
 };
 
-const WORD = BRAND.short; // 'Shotcraft'——片头式亮相落在品牌名上
-const TRAVEL = 45; // 每字漂入行程帧数
-const STAG = 3; // 错峰间隔
+const WORD = BRAND.short; // 'Vmotion': the title-style reveal lands on the brand name
+const TRAVEL = 45; // travel frames of each letter's drift-in
+const STAG = 3; // stagger interval
 const INK = [23, 24, 28]; // G.ink1 #17181c
 
 export const LetterformDriftAssembly: React.FC = () => {
@@ -36,7 +36,7 @@ export const LetterformDriftAssembly: React.FC = () => {
   const chars = WORD.split('');
   const lastLock = (chars.length - 1) * STAG + TRAVEL; // 69
 
-  // 整词收束呼吸：80–92 放大到 1.04，92–104 回落，之后恒 1 → 帧确定
+  // Whole-word closing breath: 80-92 enlarges to 1.04, 92-104 falls back, then constantly 1 -> deterministic frames
   const breath =
     frame < 92
       ? interpolate(frame, [80, 92], [1, 1.04], {
@@ -49,13 +49,13 @@ export const LetterformDriftAssembly: React.FC = () => {
           extrapolateRight: 'clamp',
           easing: Easing.inOut(Easing.cubic),
         });
-  // 合体后落地影
+  // Landing shadow after assembly
   const ground = ramp(frame, lastLock - 6, 30, EASE.out);
 
   return (
     <div style={{ width: 1920, height: 1080, position: 'relative', overflow: 'hidden' }}>
       <Backdrop tone="light" light={{ x: 0.5, y: 0.32 }} accent="#5b63d3" grain={0.05} vignette={0.14} />
-      {/* 落地影：合体后在字面下方出现的极淡椭圆影 */}
+      {/* Landing shadow: a very faint elliptical shadow that appears below the letters after assembly */}
       <div
         style={{
           position: 'absolute',
@@ -82,13 +82,13 @@ export const LetterformDriftAssembly: React.FC = () => {
         {chars.map((c, i) => {
           const start = i * STAG;
           const lock = start + TRAVEL;
-          // 漂入进度（位移 / blur / opacity / 旋转 / 纵深 共用一条 p）
+          // Drift-in progress (displacement / blur / opacity / rotation / depth share one p)
           const p = interpolate(frame, [start, lock], [0, 1], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
             easing: Easing.out(Easing.cubic),
           });
-          // seeded 起始向量：方向 h(i)，幅度 260–360px
+          // Seeded start vector: direction h(i), amplitude 260-360px
           const ang = h(i + 1) * Math.PI * 2;
           const mag = 260 + h(i + 101) * 100;
           const dx = Math.cos(ang) * mag * (1 - p);
@@ -97,7 +97,7 @@ export const LetterformDriftAssembly: React.FC = () => {
           const depth = 1 + 0.22 * (1 - p);
           const blur = 8 * (1 - p);
           const op = interpolate(p, [0, 1], [0.35, 1]);
-          // 锁定加深脉冲：lock→lock+8，三角波 0→1→0
+          // Lock deepening pulse: lock->lock+8, triangle wave 0->1->0
           const pulse =
             frame <= lock || frame >= lock + 8
               ? 0

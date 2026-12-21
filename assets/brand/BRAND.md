@@ -1,57 +1,41 @@
-# video-shotcraft 品牌规范
+# Vmotion brand
 
-## 核心概念
+## Name
 
-标志名：**镜刻 / Frame Chisel**
+**Vmotion**, written `vmotion` (all lowercase) in the wordmark and `Vmotion` in sentences.
+Repository: `vmotion-studio`.
 
-未闭合的黑色框是一格正在被选择的镜头；琥珀斜面既是剪辑切点，也是把运动“刻”成镜头的刀口。标志不直接画摄像机、播放键或胶片，而是表现 video-shotcraft 的核心动作：**从运动中取景，以工艺完成它。**
+## Mark
 
-## 品牌色
+A "V" built from two bars, with a signal-red triangle in its counter.
+Files: `logo-mark.svg` (light backgrounds), `logo-mark-reverse.svg` (dark
+backgrounds), `logo-lockup.svg` and `logo-lockup-reverse.svg` (mark plus wordmark).
+In code use `VmotionMark` and `VmotionWordmark` from `demos/_fixtures/Brand.tsx`.
 
-| Token | 名称 | Hex | 用途 |
-|---|---|---|---|
-| `--brand-amber` | 镜琥珀 | `#D3923C` | 唯一主强调色、关键动作、选中态、标志刀口 |
-| `--brand-ink` | 片场墨 | `#171714` | 主背景、标题、标志结构 |
-| `--brand-paper` | 剪辑纸 | `#F5F3EE` | 浅色背景、深底主文字 |
-| `--brand-slate` | 场记灰 | `#B5B0A5` | 次级文字、说明信息 |
+Rules:
+- Never rotate, skew, glow, stroke, add a shadow or fill with a gradient.
+- Signal red is the only accent. The V is ink or paper, nothing else.
+- Keep clear space of at least a quarter of the mark's height on every side.
 
-推荐比例：片场墨 70% / 剪辑纸 20% / 镜琥珀 10%。在高密度界面中，镜琥珀面积应进一步压到 3–5%，只标记真正的切点或焦点。
+## Colors
 
-浅色界面沿用：
+| Token | Hex | Use |
+|---|---|---|
+| Page | `#EAE9E5` | backgrounds, the V on dark |
+| Paper | `#FFFFFF` | cards and panels |
+| Ink | `#111111` | the V on light, all text |
+| Grey | `#8A8984` | secondary text |
+| Signal | `#E30613` | the triangle, the one red thing per frame |
 
-```css
-:root {
-  --brand-amber: #D3923C;
-  --brand-ink: #171714;
-  --brand-paper: #F5F3EE;
-  --brand-slate: #716D64;
-  --brand-line: #D9D5CC;
-}
-```
+These match `/STYLE.md`, `studio/src/style/tokens.ts` and `assets/manim/vmotion_style.py`.
 
-深色界面沿用：
+## Type
 
-```css
-:root {
-  --brand-amber: #D3923C;
-  --brand-ink: #171714;
-  --brand-paper: #F0EDE5;
-  --brand-slate: #B5B0A5;
-  --brand-line: #3E3B34;
-}
-```
+Inter (400, 500, 700, 800) for everything, IBM Plex Mono for labels and notes.
+Both are SIL OFL.
 
-## 使用规则
+## Voice
 
-- 最小显示尺寸：数字界面 16px；低于 24px 时优先只用标志，不带字标。
-- 安全空间：四周至少保留标志宽度的 1/4。
-- 深底使用 `logo-mark-reverse.svg`；浅底使用 `logo-mark.svg`。
-- 单色印刷、激光雕刻和遮罩使用 `logo-mark-mono.svg`。
-- 字标默认使用 Avenir Next / Avenir / Inter，全部小写；不要改成全大写科技字标。
-- 不旋转斜切刀口，不添加发光、渐变、描边或投影，不把琥珀色替换为多个强调色。
+Plain, direct and specific. Short sentences. Say what the thing does.
 
-## 品牌语气
-
-中文短句：**把运动，刻成镜头。**
-
-英文短句：**Frame motion. Craft the shot.**
+Tagline: **Draw the idea. Cut to the point.**

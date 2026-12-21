@@ -1,51 +1,37 @@
 ---
 name: neon-frame-orbit-drop
-一句话: 霓虹框先行描框后，镜头绕页面左→右弧线旋转，页面全部组件/文字**同帧**从空中往下贴合（同形软影同步收敛）——整体登场式的框内安放
-适用: 单页 UI 的一次性隆重登场（与巡礼/逐区亮相相对）；暗场霓虹调性段落的主视觉揭幕；neon-frame-forerun 的姊妹镜
-时长: 描框 ~0.5s + 旋转&同时贴落 ~2.5s + 落定 ~1s；全段 ~4.7s（140f，旋转到 128f 收住后留落定）
-能量: 中高（一次性的大动作，落定即静）
-标签: effects、camera
+summary: After the neon frame has been drawn first, the camera orbits the page in an arc from left to right while all components / text of the page drop from the air and fit into place on the **same frame** (same-shaped soft shadows converging in sync). An all-at-once entrance placement inside the frame.
+use_when: A one-time grand entrance of a single UI page (as opposed to a tour / area-by-area reveal); the main visual unveiling of dark-field neon-toned segments; the sister shot of neon-frame-forerun
+duration: Frame draw about 0.5s + rotation & simultaneous landing about 2.5s + settling about 1s; whole segment about 4.7s (140f, rotation finishes by 128f, leaving the settle)
+energy: medium-high (a one-time big move, still once settled)
+tags: effects, camera
 ---
 
-## 意图
-neon-frame-forerun 的孪生变体：同样框先行、内容后落，但镜头
-不是固定的——从页面左侧视角连续弧线旋转到右侧视角，旋转进行
-的同时全部组件从空中贴落。命门是**同时贴合**：所有组件和文字
-同帧起落、同帧贴合、软影同步消失——这是"整体登场"的语法
-（判例：错峰版被裁"应该是所有组件和文字同时从空中往下贴合"）。
-错峰贴落属于巡礼镜（graze-face-tour），一页一次性亮相
-必须齐落，节奏语义不能混用。
+## Intent
+The twin variant of neon-frame-forerun: the same frame first, content after, but the camera is not fixed: it rotates in a continuous arc from a left-side viewpoint of the page to a right-side one, while all components land from the air during the rotation. The crux is **simultaneous fit**: all components and text rise and fall on the same frame, fit on the same frame, and their soft shadows vanish in sync. This is the grammar of an "all-at-once entrance" (precedent: the staggered version was rejected with "it should be all components and text fitting down from the air at the same time"). Staggered landing belongs to the tour shot (graze-face-tour); a one-time reveal of a single page must land together, and the rhythmic meanings must not be mixed.
 
-## 动效核心
-- 霓虹描框：渐变霓虹框 ~14f 奔画成型（同 neon-frame-forerun）
-- 视角弧线：rotateY +38° → -26° 连续弧线（透视原点 30%→64% 随动
-  近似相机环绕），贯穿全片
-- 同时贴落：全部元素统一 LAND 时刻（归一化 ~0.52）——同帧离地
-  悬空、同帧空中下降、同帧贴合；FloatWrap 同形软影（blur/offset/
-  opacity 随高度）全体同步收敛
-- 背景霓虹管框群衬场，主面板落定后让位
+## Motion core
+- Neon frame drawing: a gradient neon frame is drawn in about 14f (same as neon-frame-forerun).
+- Viewpoint arc: a continuous arc rotateY +38 degrees to -26 degrees (perspective origin following from 30% to 64%, approximating a camera orbit), running through the whole piece.
+- Simultaneous landing: all elements share one LAND moment (normalized about 0.52): they leave the ground, hover, descend through the air and fit on the same frames. The FloatWrap same-shaped soft shadow (blur / offset / opacity by height) converges for all in sync.
+- A cluster of background neon tube frames sets the scene and gives way after the main panel settles.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 贴落同时性 | 全元素同帧起落（零错峰） | **命门**；任何错峰都会读成巡礼语法（判例裁决原话见上） |
-| 视角弧线 | rotateY +38°→-26°、透视原点随动 | 弧度小读作抖动；只转不落=空转 |
-| 旋转×贴落耦合 | 贴落窗口居中于旋转行程 | 旋转完才落=两段戏；落完还在转=收不了尾 |
-| 悬浮高度/软影 | 同 graze-face-tour（100–180px、影随高度） | 影不可感=没做（累计判例） |
-| 描框 | ~14f 奔画 | 同 neon-frame-forerun |
+| Landing simultaneity | All elements rise and fall on the same frame (zero stagger) | **The crux**; any stagger reads as tour grammar (see the precedent ruling's words above) |
+| Viewpoint arc | rotateY +38 degrees to -26 degrees, perspective origin following | A small arc reads as shaking; rotating without landing is spinning in place |
+| Rotation x landing coupling | Landing window centered on the rotation travel | Landing after the rotation finishes means two separate scenes; still rotating after landing means no way to wrap up |
+| Hover height / soft shadow | Same as graze-face-tour (100-180px, shadow following height) | A shadow that cannot be perceived is not done (cumulative precedent) |
+| Frame draw | About 14f drawn | Same as neon-frame-forerun |
 
-## 已知坑
-- 参数经占位素材两轮调校通过，非实战定稿，首次实战须以真实素材回验
-- **贴落节奏语义判例**（本卡与 graze-face-tour 互为反例）：
-  巡礼镜=错开起点+重叠并行下落；整体登场镜=全体同帧。选错语法
-  两边都会被裁
-- 与 neon-frame-forerun 分工：那张镜头固定、错峰贴落+页面点亮
-  三层咬合；本卡镜头旋转+同帧齐落。同段落二选一，别连用（同框
-  语言重复）
-- 弧线旋转是透视原点近似而非真实 3D 相机环绕，极端角度下框辉光
-  形变略平——实战若需大角度环绕考虑真 3D 场景
+## Known pitfalls
+- The parameters passed two rounds of tuning on placeholder material and are not final for production; on first real use they must be re-verified with real material.
+- **Precedent on landing rhythm meaning** (this card and graze-face-tour are counterexamples of each other): the tour shot = staggered starts + overlapping parallel falls; the all-at-once entrance shot = everything on the same frame. Choosing the wrong grammar gets rejected on both sides.
+- Division of labor with neon-frame-forerun: that card has a fixed camera, with staggered landing + page lighting meshing as three layers; this card has a rotating camera + simultaneous landing. Pick one per segment and do not use them back to back (the same frame language repeats).
+- The arc rotation approximates with a perspective origin and is not a true 3D camera orbit, so at extreme angles the frame glow deforms somewhat flat. If real use needs a large-angle orbit, consider a true 3D scene.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/neon-frame-orbit-drop/
-（NeonFrameForerunOrbit.tsx）
-原片出处：无对应原段
+(NeonFrameForerunOrbit.tsx)
+Original film source: none (no corresponding original segment)

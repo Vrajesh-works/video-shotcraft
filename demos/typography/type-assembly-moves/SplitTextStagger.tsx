@@ -1,15 +1,15 @@
-// 逐字遮罩裂升（split-text-stagger）——GSAP SplitText 惯用入场。
-// 标题 "FRAME MOTION."（video-shotcraft 品牌短句前半句）按字符拆 span，每字外包 overflow:hidden 的行高盒，
-// 内层从 translateY(115%) 升到 0，各 14f Easing.out(cubic)，带 10% 过冲
-// 再 6f 回落（原案 6% 过冲，按可感性红线加码到 10%）。delay = 字符索引×2f。
-// 底部基线细线在首字起跳同帧从左向右生长，暗示裁切线存在。
-// 关键帧：0–12 空场 hold → 12 首字起跳 + 基线开始生长 → 每字 12+i*2 起跳，
-// 14f 升至 -10% 过冲 → 再 6f 回落归 0 → 末字(索引12)于 56f 落定 →
-// 56–130 全静止（74f ≥ 40f，无逐帧噪声层）。
+// split-text-stagger: GSAP SplitText-style entrance.
+// The title "FRAME MOTION." (the first half of the vmotion brand phrase) is split into character spans, each wrapped in a line-height box with overflow:hidden,
+// the inner part rises from translateY(115%) to 0, 14f Easing.out(cubic) each, with a 10% overshoot
+// then a 6f settle back (the original used a 6% overshoot, raised to 10% for the perceptibility floor). delay = character index x 2f.
+// A thin baseline at the bottom grows from left to right on the same frame the first letter takes off, hinting that a clipping line exists.
+// Keyframes: 0-12 empty hold -> 12 first letter takes off + baseline starts growing -> each letter takes off at 12+i*2,
+// rises over 14f to -10% overshoot -> 6f settle back to 0 -> the last letter (index 12) settles at 56f ->
+// 56-130 fully still (74f >= 40f, no per-frame noise layers).
 //
-// 质感升级：去掉调试标题；柔光 Backdrop；系统 SF 栈 700、字号 120→136；
-// 升起快速段按每字竖向速度加 y 向运动模糊（静止为 0）；基线改强调色、宽度与文字行严格等宽，
-// 生长用强 ease-out；补导出时长 130f（原工作台按 56f 推断，末字刚落定就切走）。
+// Texture upgrade: debug title removed; soft light Backdrop; system SF stack 700, font size 120->136;
+// the fast rising segment adds y-direction motion blur by each letter's vertical speed (0 at rest); the baseline becomes the accent color, exactly as wide as the text line,
+// grows with a strong ease-out; added export duration 130f (the original workbench inferred 56f, cutting away just as the last letter settled).
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
@@ -17,15 +17,15 @@ import { Backdrop, EASE, FONT as PFONT, ramp } from '../../_fixtures/Polish';
 
 export const SPLIT_TEXT_STAGGER_DURATION = 130;
 
-const TEXT = 'FRAME MOTION.'; // 品牌短句 Frame motion. Craft the shot. 的前半句（13 字符，与原文等长）
-const START = 12; // 首字起跳帧
-const RISE = 14; // 升起时长
-const SETTLE = 6; // 过冲回落时长
-const OVERSHOOT = -10; // 过冲到 -10%（原案 6%，加码）
+const TEXT = 'FRAME MOTION.'; // first half of the brand phrase Frame motion. Craft the shot. (13 characters, same length as the original)
+const START = 12; // first letter takeoff frame
+const RISE = 14; // rise duration
+const SETTLE = 6; // overshoot settle duration
+const OVERSHOOT = -10; // overshoot to -10% (the original used 6%, raised)
 const FONT = 136;
-const LINE_H = 1.05; // span 行高（translateY 百分比以此为基准）
+const LINE_H = 1.05; // span line height (translateY percentages are based on this)
 
-// 单字符纵向位移（%）：115 → -10（out cubic）→ 0（out quad），帧确定
+// Per-character vertical displacement (%): 115 -> -10 (out cubic) -> 0 (out quad), deterministic per frame
 const charY = (f: number, idx: number): number => {
   const t0 = START + idx * 2;
   if (f < t0 + RISE) {
@@ -45,7 +45,7 @@ const charY = (f: number, idx: number): number => {
 export const SplitTextStagger: React.FC = () => {
   const frame = useCurrentFrame();
   const chars = TEXT.split('');
-  // 基线：首字起跳同帧开始，从左向右生长到 100%
+  // Baseline: starts on the same frame the first letter takes off, grows from left to right to 100%
   const lineW = ramp(frame, START, 30, EASE.snappy) * 100;
 
   return (
@@ -60,12 +60,12 @@ export const SplitTextStagger: React.FC = () => {
           justifyContent: 'center',
         }}
       >
-        {/* 行容器：基线与文字行同宽 */}
+        {/* Line container: the baseline is as wide as the text line */}
         <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch' }}>
           <div style={{ display: 'flex' }}>
             {chars.map((c, i) => {
               const y = charY(frame, i);
-              // 竖向速度（px/帧）→ y 向模糊
+              // Vertical speed (px/frame) -> y-direction blur
               const vy = Math.abs(charY(frame + 0.5, i) - charY(frame - 0.5, i)) * FONT * LINE_H * 0.01;
               const blur = Math.min(10, vy * 0.32);
               const id = `sts-vb-${i}`;
@@ -73,7 +73,7 @@ export const SplitTextStagger: React.FC = () => {
                 <div
                   key={i}
                   style={{
-                    // 遮罩盒：上方留 0.3em 头部空间容纳过冲，底边即裁切线
+                    // Mask box: 0.3em of headroom above to accommodate the overshoot, the bottom edge is the clipping line
                     overflow: 'hidden',
                     height: FONT * 1.35,
                     display: 'flex',
@@ -106,7 +106,7 @@ export const SplitTextStagger: React.FC = () => {
               );
             })}
           </div>
-          {/* 基线细线：宽度从 0 生长到全文宽（强调色，暗示裁切线） */}
+          {/* Baseline thin line: width grows from 0 to the full text width (accent color, hinting at the clipping line) */}
           <div style={{ marginTop: 12, height: 3, display: 'flex' }}>
             <div
               style={{

@@ -1,59 +1,61 @@
 ---
 name: text-as-mask
-一句话: 文字视频遮罩——瓷白舞台上切出超粗大标题字，字内部透出缓慢平移的暗色实时产品面板，结尾吸一口气后字形指数冲入放大 46 倍溢出、内部画面接管全屏
-适用: 品牌词/口号与产品画面二合一的开场或章节卡；字是门、产品在门里
-时长: 165f（入场 18f + 字内漂移 78f + 吸气 8f + 冲入接管 24f + 落定/hold 37f）
-能量: 中高（漂移段沉稳，接管段一次爆发）
-标签: typography
+summary: Text as a video mask. Extra-bold large title letters are cut out of a porcelain-white stage, through the letters a dark live product panel is seen drifting slowly sideways, and at the end after an inhale the letterforms rush in exponentially and enlarge 46x until they overflow, the picture inside taking over the full screen.
+use_when: An opener or chapter card that merges a brand word/slogan with the product picture; the text is the door, the product is inside the door
+duration: 165f (entrance 18f + in-letter drift 78f + inhale 8f + rush-in takeover 24f + settle/hold 37f)
+energy: Medium-high (steady during the drift, one burst at the takeover)
+tags: typography
 ---
 
-## 意图
-标题和产品画面抢屏幕是老问题——先字后画慢，画上压字挤。这一式让
-两者同体：字形就是遮罩，产品只透过笔画显形，观众同时读到词和画面
-质感；结尾字形胀开溢出画幅，产品自然接管全屏——"从品牌词走进产品"
-一条镜头说完，兼任章节转场（与 transition-travel A 字腔穿越同族：
-那边是镜头钻进字腔，这边是字形自己胀开，前者相机动、后者门动）。
+## Intent
+Title and product picture competing for the screen is an old problem: text first and picture later is slow, picture over text is crowded. This form
+makes the two one body: the letterform is the mask and the product shows only through the strokes, so viewers read the word and the picture
+texture at the same time; at the end the letterforms swell and overflow the frame and the product naturally takes over the full screen, so "walking from the brand word into the product"
+is told in one shot, which doubles as a chapter transition (the same family as transition-travel form A, the letter-cavity fly-through:
+there the camera drills into the letter cavity, here the letterform swells itself; the former is camera motion, the latter is door motion).
 
-## 动效核心
-- 亮场舞台（porcelain 冷白 + 主光 + 暗角）+ SVG 白字黑底 data-URI 交给 CSS `mask-image`，遮罩层套住产品画面；
-  字形下垫一层同字形、带色相的模糊投影（同样走 data-URI 图片），字像被"挖"进舞台的窗
-- 窗里的内容要有大块饱和色与亮线：demo 是 video-shotcraft 的暗色渲染看板（钴蓝→青流式面积图持续向左流、渲染帧数计数、渲染队列柱状图呼吸；眉题是 video-shotcraft 字标，副题 From one prompt to a finished launch film.），
-  漂移期面板上移 110px 让亮线正好穿过字的腰线、面积渐变铺满字的下半截——白卡/浅色 UI 透进白底字里会读成普通字
-- 入场：遮罩从基线向上擦出（clip-path 底边收起，16f）+ 1.04→1 落定；眉题字距收拢、副题升起
-- 字内漂移：产品层 scale 1.32 + translateX +150→-150（f18–96，bezier(0.3,0,0.7,1) 两端轻缓）——
-  字形静止、内容流动，"窗外有世界"的错觉即手法本体
-- 吸气：f96–104 字 1→0.965（swift），眉题/副题 ease-in 退场——大动作前的预备
-- 冲入 24f（f104–128）：mask wrapper `scale(0.965→46)`，对数空间里按 t^1.8 插值
-  （`S = s0·(46/s0)^(t^1.8)`，每帧放大比例越来越大 = 越冲越快）；
-  **transform-origin 必须钉在实心笔画内**（demo 取 L 竖笔中线 1236,546）——钉在字腔空洞里则放大后透出的是底色；
-  冲入同时 wrapper 平移 `(960−Ox, 540−Oy)·t`，把竖笔拉回画面中线（否则偏右的竖笔要到 30× 才盖住左缘）
-- 内容层反向补偿：套一层 `scale(1/S) translate(−d)`（同一 origin）抵消 wrapper 的放大与平移，产品画面
-  不随遮罩几何畸变；面板同时 1.32→1、漂移归零（expo-out，f104–132，比冲入晚 4f 收敛 = 跟随）
-- 接管保险：另叠一个共享同一 translate/scale 变换的无遮罩全屏层，只在竖笔已撑满全屏（t^1.8 ∈ [0.86, 0.95]，S≈24×）
-  之后淡入——更早淡入会在亮底上叠出一层半透明灰纱
-- 收尾：f132–165 全屏面板 hold，流式图仍缓慢流动（产品活着，不是死帧）
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Motion core
+- A bright stage (porcelain cool white + key light + vignette) + an SVG white-on-black text data-URI handed to CSS `mask-image`, with the mask layer wrapping the product picture;
+  beneath the letterform sits a hue-tinted blurred drop shadow of the same shape (also via data-URI image), so the text looks like a window "carved" into the stage
+- The content inside the window needs large saturated color blocks and bright lines: the demo is the vmotion dark render dashboard (a cobalt->cyan streaming area chart flowing continuously left, a rendered-frames counter, a render-queue bar chart breathing; the eyebrow is the vmotion wordmark, the sub-line From one prompt to a finished launch film.),
+  during the drift the panel moves up 110px so a bright line passes exactly through the waistline of the letters and the area gradient fills the lower half of the letters; a white card / light-colored UI showing through white-base letters reads as ordinary text
+- Entrance: the mask wipes up from the baseline (clip-path bottom edge retracting, 16f) + 1.04->1 settle; the eyebrow letterspacing tightens, the sub-line rises
+- In-letter drift: product layer scale 1.32 + translateX +150->-150 (f18-96, bezier(0.3,0,0.7,1) gentle at both ends);
+  the letterform is still and the content flows, and the illusion of "a world outside the window" is the technique itself
+- Inhale: f96-104 the text 1->0.965 (swift), the eyebrow/sub-line exit with ease-in: the preparation before the big action
+- Rush-in 24f (f104-128): mask wrapper `scale(0.965->46)`, interpolated in log space as t^1.8
+  (`S = s0·(46/s0)^(t^1.8)`, the magnification ratio grows every frame = the further it rushes, the faster);
+  **transform-origin must be pinned inside a solid stroke** (the demo takes the centerline of the L's vertical stroke, 1236,546); pinned in an empty letter cavity, what shows through after enlarging is the base color;
+  during the rush-in the wrapper also translates `(960-Ox, 540-Oy)·t`, pulling the vertical stroke back to the frame's centerline (otherwise a right-of-center vertical stroke needs 30x to cover the left edge)
+- Content layer counter-compensation: wrap it in `scale(1/S) translate(-d)` (same origin) to cancel the wrapper's enlargement and translation, so the product picture
+  is not distorted with the mask geometry; the panel at the same time goes 1.32->1 with the drift zeroed (expo-out, f104-132, converging 4f later than the rush-in = following)
+- Takeover insurance: stack an unmasked full-screen layer sharing the same translate/scale transform, fading in only after the vertical stroke already fills the full screen (t^1.8 in [0.86, 0.95], S~24x);
+  fading in earlier lays a semi-transparent gray veil over the bright base
+- Ending: f132-165 hold on the full-screen panel, with the streaming chart still flowing slowly (the product is alive, not a dead frame)
+
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 字号/字重 | 470px / 900（system-ui Black，字距 −22） | 笔画就是视口——细字重等于把产品塞进门缝；字宽占画幅 ~72% |
-| 漂移速度 | ~3.8px/f（300px/78f） | 快了字内画面读不清；漂移方向选画面信息密的轴 |
-| 吸气 | 8f，1→0.965 | 没有吸气的冲入读作"突然胀开"；>0.94 读作字在缩小退场 |
-| 放大倍率 | 46×（按竖笔宽/画幅比配：88px 竖笔需 ≥24× 才撑满） | 不足则接管帧还看得到字边残影 |
-| 冲入曲线 | 对数空间 t^1.8，24f | 线性对数 = 匀速冲入；指数 >2.5 前半段几乎不动、最后 3f 猛胀 |
-| 收尾 | 接管后 hold ≥30f | R1；接管完成帧产品应落在标准构图 |
-## 已知坑
-- demo 用的是为镜头设计的 video-shotcraft 渲染看板（Render throughput，侧栏是品牌标志）——实战换真实截图时先看笔画里透出的是不是大块色与亮线，
-  浅色页面要先调暗或换暗色主题，否则字读不出"窗"
-- 别给字形做描边高光：system-ui 等可变字体的字形由重叠轮廓拼成，描边会画出 A 的横杠/顶角等内部轮廓线
-- 字内透出的产品画面全程被特写盯着看——真实素材先过
-  审美准则 Q2 的高分辨率栅格化技法，低倍截图在笔画里糊成一片
-- 换词/换字体后 origin 手推值必失效——渲后看放大方向，洞不对中就微调
-  origin（同 transition-travel A 字腔穿越的腔心漂移坑）
-- 与 transition-travel A 字腔穿越同片不并用——同为"字里长出世界"，
-  观众读作同一招使两次（P4）
-- mask 层与内容层的 transform 必须分离驱动（wrapper 放大/内容反向补偿），
-  合在一层则产品跟着字形一起胀成 26 倍废片
+| Font size / weight | 470px / 900 (system-ui Black, letterspacing -22) | The strokes are the viewport: a thin weight is like stuffing the product through a door crack; text width takes ~72% of the frame |
+| Drift speed | ~3.8px/f (300px/78f) | Faster and the picture inside the letters cannot be read; choose the drift direction along the axis where the picture is information-dense |
+| Inhale | 8f, 1->0.965 | A rush-in without an inhale reads as "suddenly swelling"; >0.94 reads as the text shrinking and exiting |
+| Magnification | 46x (matched to vertical-stroke width / frame ratio: an 88px stroke needs >=24x to fill the frame) | If insufficient, the takeover frame still shows the letter edge ghost |
+| Rush-in curve | log space t^1.8, 24f | Linear log = constant-speed rush; an exponent >2.5 barely moves in the first half and swells violently in the last 3f |
+| Ending | hold >=30f after takeover | R1; on the takeover-complete frame the product should land in the standard composition |
 
-## 参考实现
+## Known pitfalls
+- The demo uses the vmotion render dashboard designed for the shot (Render throughput, the sidebar is the brand mark). When swapping in a real screenshot in production, first check whether what shows through the strokes is large color blocks and bright lines;
+  a light-colored page must be darkened first or switched to a dark theme, otherwise the letters do not read as a "window"
+- Do not give the letterform a stroke highlight: the glyphs of variable fonts such as system-ui are assembled from overlapping outlines, and a stroke draws the interior contour lines of the A's crossbar/apex and so on
+- The product picture showing through the letters is stared at in close-up throughout; real assets must first go through
+  the high-resolution rasterization technique of aesthetic rule Q2, and a low-magnification screenshot blurs into a smear inside the strokes
+- After changing the word/font, the hand-derived origin value is bound to fail: after rendering, look at the enlargement direction, and if the hole is not centered, fine-tune
+  the origin (the same cavity-center drift pitfall as transition-travel form A)
+- Do not use it in the same piece as transition-travel form A: both are "a world grows out of the letters",
+  and viewers read it as the same trick used twice (P4)
+- The transforms of the mask layer and the content layer must be driven separately (wrapper enlarges / content counter-compensates);
+  merged into one layer the product swells 26x along with the letterform and the footage is ruined
+
+## Reference implementation
 demos/opening/text-as-mask/
-（TextAsMask.tsx）
+(TextAsMask.tsx)

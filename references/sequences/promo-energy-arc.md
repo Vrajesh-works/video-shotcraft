@@ -1,50 +1,39 @@
 ---
 name: promo-energy-arc
-一句话: 全片能量骨架——低开品牌 → 单主角立传 → 字卡呼吸间隔的功能爬升段 → 发布会峰值收场
-适用: 30–60s 多功能 web 产品宣传片的默认全片结构（分镜阶段先填骨架再挑卡）
-段数: 4 段位 + 2–4 张呼吸字卡
+summary: The whole-film energy skeleton: low-key brand opening, then a single-protagonist biography, then a feature climb with breathing title cards between, then a launch-event peak to close
+use_when: The default whole-film structure for a 30-60s multi-feature web product promo (fill the skeleton at the storyboard stage first, then pick cards)
+segments: 4 slots + 2-4 breathing title cards
 ---
 
-## 意图
+## Intent
 
-把散落在 R1–R3/Q5/Q8/P4 的节奏规则合成一条可直接填空的全片曲线。
-模板片成片（1085f）与两次独立复现（各 900f）三次成表均收敛到同一
-骨架——它是默认项，不是令：逐项目可有意识偏离，偏离写进项目 spec。
+It combines the rhythm rules scattered across R1-R3/Q5/Q8/P4 into one fill-in-the-blank whole-film curve. The finished template film (1085f) and two independent reproductions (900f each) all converged on the same skeleton across three tabulations. It is a default and not a rule: any project may deviate deliberately, and the deviation is written into the project spec.
 
-## 段位表
+## Slot table
 
-| 段位 | 时长占比 | 能量 | 职责 | 候选配方卡 |
+| Slot | Share of runtime | Energy | Job | Candidate recipe cards |
 |------|----------|------|------|------------|
-| ① 品牌开场 | 8–12%（30s 片）；开场+立传合计可达 20%（模板片） | 低 | 字标压印 + hold ≥1s（R1），交棒产品页面 | brand-ink-open |
-| ② 单主角立传 | 12–15% | 中（质感最高、节奏最慢） | 一个主角、一条完整动作弧 ≥3s（Q5/R3），立出产品原子单位 | spotlight-hero-card（+aesthetic-rules.md Q2 高清 rasterize 技法） |
-| ③ 功能爬升段 | 55–65% | 中高⇄低交替 | 每镜绑一个独特功能、一种手法只当一次主角（P4）；镜与镜之间按需插呼吸字卡 | deck-deal-flyin / type-and-filter / list-stack-press / row-embed / document-typewriter-reveal |
-| ④ 发布会收场 | 13–16% | 峰值（全片最高） | 已展示功能各出代表元素合影围住字标（Q8），sign-off hold ≥1s（R1） | outro-group-photo-launch |
+| 1 Brand opening | 8-12% (30s film); opening + biography together can reach 20% (template film) | Low | Wordmark stamp + hold of at least 1s (R1), handing off to the product page | brand-ink-open |
+| 2 Single-protagonist biography | 12-15% | Medium (highest texture, slowest pace) | One protagonist, one complete action arc of at least 3s (Q5/R3), establishing the product's atomic unit | spotlight-hero-card (+ the aesthetic-rules.md Q2 high-definition rasterize technique) |
+| 3 Feature climb | 55-65% | Medium-high alternating with low | Each shot is bound to one distinct feature, and a technique is the protagonist only once (P4); insert breathing title cards between shots as needed | deck-deal-flyin / type-and-filter / list-stack-press / row-embed / document-typewriter-reveal |
+| 4 Launch-event close | 13-16% | Peak (highest in the film) | Each feature already shown contributes a representative element to a group photo surrounding the wordmark (Q8), sign-off hold of at least 1s (R1) | outro-group-photo-launch |
 
-呼吸字卡（paper-title-card）规则：每 1–2 个功能镜头后插一张，单张
-50–55f（≈1.8s），全片 2–4 张；重要功能出场前用作引导字卡（C2）。
-模板片 10 镜里字卡占 4 席，两次复现各 2 席——密度按功能镜头数取。
+Rules for breathing title cards (paper-title-card): insert one after every 1-2 feature shots, each 50-55f (about 1.8s), 2-4 in the whole film; before an important feature appears, use one as a lead-in card (C2). In the template film's 10 shots, title cards took 4 seats, and each of the two reproductions took 2; set the density by the number of feature shots.
 
-## 填空流程（替代 ad-hoc 推导）
+## Fill-in process (replaces ad-hoc derivation)
 
-1. 列产品功能清单（P4），数出功能镜头数 N。
-2. 按段位表分配总帧数：先扣 ①②④ 与字卡的预算，剩余给 ③ 均分。
-   每镜预算内**先划走 hold/rest 帧**（R1 落定 ≥30f、批量收尾 15f，R3）
-   再排动效——不是排完动效再找空隙。
-3. ③ 段能量交替：高能量镜（发牌/堆叠）与稳节奏镜（交互/读字段）
-   间隔排列，信息密度最高的镜头（文档/报告类）放在峰值收场之前——
-   模板片与两次复现均把文档/报告类镜头排在倒数第 2–3 位。
-4. 逐槽位扫 shots/ frontmatter 挑卡，选中的卡读全文。
-5. 镜头排定后逐接缝选转场式（shot-transitions 技法卡三式选型），
-   写进分镜表"关键动效"列——转场帧从相邻镜头预算划走。
+1. List the product's features (P4) and count the number N of feature shots.
+2. Allocate total frames by the slot table: first subtract the budgets for slots 1, 2, 4 and the title cards, and split the remainder evenly across slot 3. Within each shot's budget, **set aside the hold/rest frames first** (R1 settle of at least 30f, batch ending 15f, R3) and then lay out the motion, rather than laying out the motion and then looking for gaps.
+3. Alternate energy in slot 3: interleave high-energy shots (deal / stack) with steady-rhythm shots (interaction / reading fields), and put the shot with the highest information density (document / report type) before the peak closing; the template film and both reproductions all placed the document / report shot 2nd-3rd from last.
+4. Scan the shots/ front matter slot by slot to pick cards, and read the full text of the chosen cards.
+5. Once the shots are fixed, pick a transition variant at each seam (the three-variant selection of the shot-transitions technique card) and write it into the "key motion" column of the storyboard table; the transition frames are taken from the budgets of the adjacent shots.
 
-## 已知坑
+## Known pitfalls
 
-- 骨架当风格令全局硬套：段位占比是模板片单例实证（标注：单例判例），
-  15s 短片或单功能产品应大胆合并段位，但 ①hold/④峰值两端不可省。
-- ③ 段只堆高能量镜：连续高能量读作嘈杂，交替与字卡就是节奏本身。
-- 呼吸字卡写成第二遍 tagline：字卡与 outro 文案重复即删（P4 判例：
-  outro tagline 去重）。
+- Applying the skeleton globally as a style rule: the slot shares are single-instance empirical evidence from the template film (labeled: single-instance precedent). A 15s short or a single-feature product should merge slots boldly, but the two ends, slot 1 hold and slot 4 peak, cannot be dropped.
+- Piling only high-energy shots in slot 3: consecutive high energy reads as noisy, and alternation and title cards are the rhythm itself.
+- Writing the breathing title card as a second tagline: if a title card repeats the outro copy, delete it (P4 precedent: outro tagline deduplication).
 
-## 参考实现
+## Reference implementation
 
-template/src/aifl/Main.tsx AIFL_SHOTS 段位表（sum=1085f）。
+The template/src/aifl/Main.tsx AIFL_SHOTS slot table (sum=1085f).

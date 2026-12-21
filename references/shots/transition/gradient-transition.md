@@ -1,45 +1,69 @@
 ---
 name: gradient-transition
-一句话: 背景在 linear、radial、conic 三类 CSS 渐变间平滑过渡——角度、色标、中心、半径逐参数插值，段间交叉淡化换类型
-适用: 氛围底/章节底色的连续变奏；给静态排版段落提供"活着"的背景层
-时长: 约 6.7s（200f@30fps；linear 0–2.3s · radial 1.9–4.4s · conic 3.9–6.7s）
-能量: 低（纯背景运动，为前景内容让路）
+summary: The background transitions smoothly among three types of CSS gradient (linear, radial, conic), interpolating angle, color stops, center and radius parameter by parameter, with a cross-fade between segments to switch type
+use_when: Continuous variation of an ambient base / chapter background color; gives static typography sections a "living" background layer
+duration: about 6.7s (200f@30fps; linear 0-2.3s / radial 1.9-4.4s / conic 3.9-6.7s)
+energy: low (pure background motion, yielding to the foreground content)
 ---
 
-## 意图
-渐变不是静态贴图而是可动画的参数集：同类型渐变内部任何参数都能插值出丝滑变化，跨类型则用短交叉淡化衔接。作背景层用，给"没有主体运动"的段落一层持续的低速能量。
+## Intent
+A gradient is not a static texture but a set of animatable parameters: any parameter
+inside a gradient of the same type can be interpolated into a silky change, and across
+types a short cross-fade bridges them. Used as a background layer, it gives sections
+with "no subject motion" a continuous layer of low-speed energy.
 
-## 动效核心
-- 三层各持一种渐变类型，同一时刻只有一层主导，交叉淡化窗口很窄（12–14f）且两层在窗内都在动
-- linear 段（0–68f）：角度 18°→198°（swift in-out），三档明度色标（64→40→7）在 HSL 空间三通道插值
-  （`mixH` 对 h/s/l 分别 lerp，比 RGB 不发灰）——明度拉开，亮带走向才看得出"角度在扫"
-- radial 段（56–132f）：圆心 (24%,72%)→(68%,38%) 对角迁移 + 半径 48%→80% 扩张，外圈近黑，
-  光斑像在画面里游走并聚焦
-- conic 段（118–200f）：A→B→C→A 三色环（紫 / 品红 / 冰蓝，首尾同色）`from` 0→250° 旋转，
-  慢起长尾 ease 越转越慢落定；圆心放在主体右后方 (64%,54%)，外圈与文字侧再压暗
-- **小画布作画**：三层渐变画在 480×270 上再 `transform: scale(4)` 铺满——合成期放大天然柔化，
-  conic 的 blur(9px) 在小画布上做（≈全分辨率 36px），每帧代价是全屏实时模糊的 1/16；上面叠颗粒防色带
-- demo 前景：每段一句大字（180px），动词描述该段的参数运动（Bend light. / Focus it. / video-shotcraft 字标 + 品牌短句），
-  换句与换类型同拍；底部 mono 注记实时读出正在插值的渐变参数
+## Motion core
+- Three layers each hold one gradient type, only one layer dominates at any moment, the
+  cross-fade window is very narrow (12-14f) and both layers are moving inside the window
+- linear segment (0-68f): angle 18 deg -> 198 deg (swift in-out), three lightness color
+  stops (64 -> 40 -> 7) interpolated across three channels in HSL space (`mixH` lerps
+  h/s/l separately and does not go gray the way RGB does). The lightness is spread
+  apart so that the light band's direction shows that "the angle is sweeping"
+- radial segment (56-132f): center (24%,72%) -> (68%,38%) migrating diagonally + radius
+  expanding 48% -> 80%, outer ring near-black, so the light spot looks like it wanders
+  through the frame and focuses
+- conic segment (118-200f): A -> B -> C -> A three-color ring (purple / magenta / ice
+  blue, same color at head and tail) with `from` rotating 0 -> 250 deg, slow start and
+  long tail with ease so it turns slower and slower and settles; the center sits behind
+  and to the right of the subject at (64%,54%), and the outer ring and the text side are
+  darkened further
+- **Draw on a small canvas**: the three gradient layers are drawn on 480x270 and then
+  `transform: scale(4)` to fill the frame. Upscaling at compositing time naturally
+  softens it, the conic's blur(9px) is done on the small canvas (about 36px at full
+  resolution), the per-frame cost is 1/16 of a full-screen real-time blur, and grain is
+  overlaid on top to prevent banding
+- Demo foreground: one large line (180px) per segment, with verbs describing that
+  segment's parameter motion (Bend light. / Focus it. / vmotion wordmark + a
+  brand tagline), the line change and the type change on the same beat; the mono note at
+  the bottom reads out in real time the gradient parameter being interpolated
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 段窗口重叠 | 相邻段起点比前段终点早 12f | 重叠保证淡化时两层都在动；无重叠会看到"接管瞬间静止" |
-| 交叉淡化 | 56–68f / 118–132f（smooth in-out） | 拉宽会同屏看到两种渐变结构打架；窄淡化 + 参数同动是"换类型不换气"的关键 |
-| HSL 插值 | h/s/l 三通道独立 lerp | 色相差 >180° 时会绕远路（如 340→160），需要短路径时给起点 +360 |
-| 色标明度差 | linear 亮 64 / 中 40 / 暗 7 | 明度差 <20 时角度扫过读不出来，只剩一块在变色的平底 |
-| radial 迁移 | 中心对角走位 + 半径 48%→80% | 中心不动只扩半径会读作"呼吸"不是"游走" |
-| conic 旋转 | from 0→250°（不满一圈，ease-out 长尾） | 转满 360° 收尾与开头同帧，接循环时用；单次播放留缺口避免"回到原点"感 |
-| 色标组 | 三段同一组紫 / 品红 / 冰蓝 | 换项目色时保持"亮色+暗色"配对结构，radial 外圈必须暗（光斑成立的前提） |
+| Segment window overlap | An adjacent segment starts 12f before the previous one ends | The overlap ensures both layers are moving during the fade; with no overlap you see "a still moment at the takeover" |
+| Cross-fade | 56-68f / 118-132f (smooth in-out) | Widening it shows two gradient structures fighting on screen at once; a narrow fade + parameters moving together is the key to "change the type without changing the breath" |
+| HSL interpolation | h/s/l three channels lerped independently | When the hue difference is >180 deg it takes the long way round (e.g. 340 -> 160); when you need the short path add +360 to the start |
+| Color stop lightness difference | linear light 64 / mid 40 / dark 7 | With a lightness difference <20 the angle sweep cannot be read, leaving only a flat base changing color |
+| radial migration | Center moves diagonally + radius 48% -> 80% | Expanding only the radius with a fixed center reads as "breathing", not "wandering" |
+| conic rotation | from 0 -> 250 deg (not a full turn, ease-out long tail) | A full 360 deg turn ends on the same frame as the start, use it when joining a loop; for a single playthrough leave a gap to avoid the "back to the origin" feel |
+| Color stop set | All three segments use the same purple / magenta / ice blue set | When changing to a project color, keep the "light color + dark color" pairing structure; the radial outer ring must be dark (a precondition for the light spot to work) |
 
-## 已知坑
-- 这是背景卡：前景放排版/UI 时在文字一侧叠暗色 scrim（demo 左侧线性压暗 + 外圈暗角），否则 conic 段的亮色会吃掉前景对比度
-- `radial-gradient(circle R …)` 的 R 只接受长度：写成 `circle 45%` 整条渐变失效、该段渲成纯黑——百分比半径要么换算成 px（demo 以小画布宽 480px 为 100%），要么改用 `ellipse X% Y%`
-- CSS 渐变字符串每帧重写触发 repaint 而非 composite——大画幅 + 低端设备需实测；Remotion 服务端渲染无此顾虑
-- conic 段用三色循环（A→B→C→A）；七段彩虹色环是"演出"性质，品牌化场景别用
-- 三段各自独立可拆用：只要 linear 段（0–68f 重归一化）就是一张"角度扫过"的极简底
+## Known pitfalls
+- This is a background card: when putting typography / UI in the foreground, overlay a
+  dark scrim on the text side (the demo has a linear darkening on the left + outer-ring
+  vignette), otherwise the bright colors of the conic segment eat the foreground contrast
+- The R in `radial-gradient(circle R ...)` accepts only lengths: writing `circle 45%`
+  invalidates the whole gradient and that segment renders as pure black. Either convert
+  the percentage radius to px (the demo takes the small canvas width of 480px as 100%),
+  or switch to `ellipse X% Y%`
+- Rewriting the CSS gradient string every frame triggers a repaint rather than a
+  composite. For a large frame size + low-end devices, test it for real; Remotion
+  server-side rendering has no such concern
+- The conic segment uses a three-color cycle (A -> B -> C -> A); a seven-segment rainbow
+  color ring is a "show" kind of thing, so do not use it in branded scenes
+- The three segments can each be used independently: the linear segment alone (0-68f
+  renormalized) is a minimal base with an "angle sweeping across"
 
-## 参考实现
+## Reference implementation
 demos/transition/gradient-transition/
-（GradientTransition.tsx）
+(GradientTransition.tsx)

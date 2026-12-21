@@ -1,50 +1,50 @@
-// 组合：命令面板 × 深浅涟漪（palette-theme-ripple）——第二轮重设计：video-shotcraft 样片画廊 · 关灯
+// Combo: command palette × light-dark ripple (palette-theme-ripple), second-round redesign: vmotion sample gallery, lights out
 //
-// 设计决定：
-// - 主体：满屏的 video-shotcraft 样片画廊（品牌轮由虚构音乐库 Overtone 换来，版式逐像素不变）——
-//   112px「Gallery」大标题、5 张 259px 程序化镜头缩略图（同一批缩略图在深浅两版里完全不变，只换 UI 外壳——
-//   真实产品的深色模式就是这样）、底部正在预览的样片播放条。侧栏标志 = 「镜刻」ShotcraftMark（随主题换反白版）。
-// - look = custom：浅版冷瓷灰白 + 珊瑚红强调；深版近黑石墨 + 同色相更亮的珊瑚。强调色只给选中态 / 播放进度 / 涟漪。
-// - 因果链（组合命门）：⌘K 面板落下 → 人手节奏打 "dark"（不等间隔）→ 回车 → 面板像老电视关机一样
-//   先纵向压成一条亮线、再横向收成一个亮点 → 亮点在原地钉 5f → 深色涟漪**从这个点**荡开换肤。
-//   收缩点 = 面板中心 = 涟漪圆心 ORIGIN；收缩完成帧 = 亮点帧，亮点结束帧 = 涟漪起始帧 RIPPLE。
-// - 涟漪：3px 白热环 + 珊瑚外辉 + 内侧白辉，外加一道晚 4f 的淡回声环；深版从圆心 1.035→1 收拢"坐实"。
-//   深版落定后专辑封面在暗场里各自投下一圈同色辉光（只有深色模式才看得见的光）。
-// - 相机：打字时极缓推向面板（1→1.03），涟漪荡开时顺势呼一口气退回 1，hold 段再 1→1.012 极缓推。
+// Design decisions:
+// - Subject: a full-screen vmotion sample gallery (swapped in from the fictional music library Overtone during the brand pass, layout unchanged pixel for pixel):
+//   a 112px "Gallery" large title, five 259px procedural shot thumbnails (the same thumbnails are completely unchanged between the light and dark versions, only the UI shell changes:
+//   which is just how a real product's dark mode works), and at the bottom the playback bar of the sample being previewed. Sidebar mark = the VmotionMark "Frame Chisel" (switches to the reversed version with the theme).
+// - look = custom: the light version a cool porcelain gray-white + coral red accent; the dark version near-black graphite + a brighter coral of the same hue. The accent goes only to the selected state / playback progress / ripple.
+// - Cause-and-effect chain (the combo's crux): the ⌘K palette drops in → "dark" is typed at a human rhythm (uneven intervals) → Enter → the palette, like an old TV powering off,
+//   is first squashed vertically into a bright line, then pulled horizontally into a bright dot → the dot is pinned in place for 5f → the dark ripple spreads **from this point** and changes the skin.
+//   Collapse point = palette center = ripple center ORIGIN; the frame the collapse completes = the dot frame, the frame the dot ends = the ripple start frame RIPPLE.
+// - Ripple: a 3px white-hot ring + coral outer glow + inner white glow, plus a faint echo ring 4f later; the dark version settles in from the circle center 1.035→1 as it closes in, "sitting solid".
+//   After the dark version settles, the album covers each cast a ring of same-hue glow in the dark scene (light that is only visible in dark mode).
+// - Camera: while typing it pushes very slowly toward the palette (1→1.03), when the ripple spreads it follows through with a breath out back to 1, and the hold segment pushes very slowly again 1→1.012.
 //
-// 时间表（30fps，共 156f）：
-//   0–10    静置：浅色样片画廊（播放进度在走，画面不死）
-//   10–18   压暗 + 虚化背景（8f EASE.out）；12 面板弹簧落下（damping 17，一次轻过冲）
-//   24–37   打字 d·a·r·k（24/28/31/37，人手不等间隔）；匹配字母逐个加粗，37 首行进入选中态
-//   46      回车：首行闪一下、↵ 键帽按下
-//   48–56   CRT 关机式收缩：48–52 纵向压成亮线（ease-in），52–56 横向收成亮点；背景同步去虚化
-//   56–61   亮点钉在 ORIGIN（因果钉扎）
-//   61–95   深色涟漪荡开（34f，强 ease-out：起步猛、边缘越走越缓）+ 回声环；相机 1.03→1
-//   95–156  hold：深色定格，封面辉光亮起（95–112），进度条继续走，相机 1→1.012
+// Timeline (30fps, 156f total):
+//   0-10    Rest: the light sample gallery (the playback progress is moving, so the picture is not dead)
+//   10-18   Darken + blur the background (8f EASE.out); 12 the palette drops in with a spring (damping 17, one light overshoot)
+//   24-37   Typing d·a·r·k (24/28/31/37, human uneven intervals); matching letters go bold one by one, at 37 the first row enters the selected state
+//   46      Enter: the first row flashes, the ↵ keycap presses down
+//   48-56   CRT power-off style collapse: 48-52 squashed vertically into a bright line (ease-in), 52-56 pulled horizontally into a bright dot; the background un-blurs in sync
+//   56-61   The dot is pinned at ORIGIN (causal pinning)
+//   61-95   The dark ripple spreads (34f, strong ease-out: fast start, slower toward the edge) + echo ring; camera 1.03→1
+//   95-156  hold: dark freeze frame, the cover glow lights up (95-112), the progress bar keeps going, camera 1→1.012
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, Grain, Vignette, bezier, mix, ramp } from '../../_fixtures/Polish';
 import { alpha, springAt } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const PALETTE_THEME_RIPPLE_DURATION = 156;
 
-// ───────────── 时间轴 ─────────────
+// ───────────── Timeline ─────────────
 const DIM0 = 10;
 const PANEL_IN = 12;
-const TYPE_FRAMES = [24, 28, 31, 37]; // d a r k —— 人手节奏：起手快、r→k 犹豫一下
+const TYPE_FRAMES = [24, 28, 31, 37]; // d a r k: human rhythm: quick start, a hesitation from r→k
 const ENTER = 46;
-const SQUASH = 48; // 纵向压线开始
-const LINE = 52; // 压成线 → 开始横向收点
-const DOT = 56; // 收成点（= 亮点帧）
-const RIPPLE = 61; // 亮点钉 5f 后涟漪起跳（组合命门：圆心 = 收缩点）
+const SQUASH = 48; // vertical squash starts
+const LINE = 52; // squashed into a line → horizontal collapse to a dot begins
+const DOT = 56; // collapsed into a dot (= the dot frame)
+const RIPPLE = 61; // the ripple starts 5f after the dot is pinned (combo crux: circle center = collapse point)
 const RIPPLE_END = 95;
-const ORIGIN = { x: 960, y: 452 }; // 面板中心 = 收缩点 = 涟漪圆心
-const MAX_R = 1260; // 圆心到最远角 ≈1150px，留出相机推进余量
+const ORIGIN = { x: 960, y: 452 }; // palette center = collapse point = ripple center
+const MAX_R = 1260; // center to the farthest corner ≈1150px, leaving margin for the camera push
 
 const QUERY = 'dark';
 
-// ───────────── 两套外壳（同布局，逐键映射）─────────────
+// ───────────── Two shells (same layout, key by key mapping) ─────────────
 type Theme = {
   dark: boolean; bg: string; side: string; surface: string; chip: string; line: string;
   ink: string; ink2: string; ink3: string; accent: string; bar: string;
@@ -58,7 +58,7 @@ const DARK: Theme = {
   ink: '#f3f4f6', ink2: '#939aa7', ink3: '#59606c', accent: '#ff5f48', bar: 'rgba(16,18,22,0.94)',
 };
 
-// ───────────── 程序化镜头缩略图（深浅两版共用，不随主题变）─────────────
+// ───────────── Procedural shot thumbnails (shared by light and dark versions, do not change with the theme) ─────────────
 type Album = { t: string; a: string; glow: string; Art: React.FC };
 const ArtLowTide: React.FC = () => (
   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #0f2747 0%, #1d5f74 58%, #e7a874 100%)' }}>
@@ -119,7 +119,7 @@ const ROW2: { Art: React.FC; hue: number }[] = [
   { Art: ArtNightSwim, hue: 140 }, { Art: ArtStaticBloom, hue: -60 }, { Art: ArtLowTide, hue: 40 }, { Art: ArtNeonOrchard, hue: 160 }, { Art: ArtPaperMoons, hue: 180 },
 ];
 
-// ───────────── 布局 ─────────────
+// ───────────── Layout ─────────────
 const SIDE_W = 350;
 const MAIN_X = 430;
 const MAIN_W = 1920 - MAIN_X - 112;
@@ -129,7 +129,7 @@ const ROW1_Y = 300;
 const ROW2_Y = ROW1_Y + TILE + 130;
 const BAR_H = 124;
 
-// 16 网格线性图标
+// 16-grid linear icons
 const Ic: React.FC<{ d: string[]; color: string; size?: number; w?: number }> = ({ d, color, size = 28, w = 1.6 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" style={{ display: 'block', flex: 'none' }}>
     {d.map((p, i) => <path key={i} d={p} stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />)}
@@ -150,16 +150,16 @@ const I = {
   next: ['M12 3.5v9', 'M3.5 3.5v9l6.5-4.5z'],
 };
 
-// ───────────── 整个 App（两版主题共用这一份布局）─────────────
+// ───────────── The whole App (both themes share this one layout) ─────────────
 const App: React.FC<{ th: Theme; frame: number; artGlow: number }> = ({ th, frame, artGlow }) => {
-  const prog = 0.34 + frame * 0.0009; // 播放进度一直在走
+  const prog = 0.34 + frame * 0.0009; // playback progress keeps moving
   return (
     <div style={{ position: 'absolute', inset: 0, background: th.bg, fontFamily: FONT.sans, color: th.ink, overflow: 'hidden' }}>
-      {/* 侧栏 */}
+      {/* sidebar */}
       <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_W, background: th.side, borderRight: `1px solid ${th.line}`, padding: '64px 0 0 104px', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 64 }}>
-          {/* 「镜刻」标志：亮版墨框 / 深版反白框，琥珀斜切不变（标志本身不加底块与渐变） */}
-          <ShotcraftMark size={44} tone={th.dark ? 'dark' : 'light'} />
+          {/* "Frame Chisel" mark: ink frame in the light version / reversed frame in the dark version, the amber diagonal cut unchanged (the mark itself gets no base block or gradient) */}
+          <VmotionMark size={44} tone={th.dark ? 'dark' : 'light'} />
           <span style={{ fontFamily: BRAND.font, fontSize: 34, fontWeight: 700, letterSpacing: '0.01em' }}>{BRAND.short}</span>
         </div>
         {[
@@ -180,7 +180,7 @@ const App: React.FC<{ th: Theme; frame: number; artGlow: number }> = ({ th, fram
         ))}
       </div>
 
-      {/* 标题区 */}
+      {/* title area */}
       <div style={{ position: 'absolute', left: MAIN_X, top: 70, fontSize: 112, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1 }}>Gallery</div>
       <div style={{ position: 'absolute', left: MAIN_X, top: 208, display: 'flex', gap: 12 }}>
         {['All shots', 'Camera', 'Outro', 'Made for you'].map((c, i) => (
@@ -192,7 +192,7 @@ const App: React.FC<{ th: Theme; frame: number; artGlow: number }> = ({ th, fram
       </div>
       <div style={{ position: 'absolute', right: 112, top: 222, fontSize: 26, color: th.ink3, fontWeight: 500 }}>1080p · 30fps · sorted by recent</div>
 
-      {/* 第一排封面 */}
+      {/* first row of covers */}
       {ALBUMS.map((al, i) => {
         const x = MAIN_X + i * (TILE + TILE_GAP);
         return (
@@ -214,7 +214,7 @@ const App: React.FC<{ th: Theme; frame: number; artGlow: number }> = ({ th, fram
           </React.Fragment>
         );
       })}
-      {/* 第二排封面（被播放条截断，只做纵深） */}
+      {/* second row of covers (cut off by the playback bar, only for depth) */}
       {ROW2.map((r, i) => (
         <div key={i} style={{
           position: 'absolute', left: MAIN_X + i * (TILE + TILE_GAP), top: ROW2_Y, width: TILE, height: TILE, borderRadius: 18, overflow: 'hidden',
@@ -224,7 +224,7 @@ const App: React.FC<{ th: Theme; frame: number; artGlow: number }> = ({ th, fram
         </div>
       ))}
 
-      {/* 正在播放条 */}
+      {/* now-playing bar */}
       <div style={{
         position: 'absolute', left: 0, right: 0, bottom: 0, height: BAR_H, background: th.bar, borderTop: `1px solid ${th.line}`,
         display: 'flex', alignItems: 'center', padding: '0 104px 0 104px', boxSizing: 'border-box',
@@ -264,36 +264,36 @@ const Kbd: React.FC<{ children: React.ReactNode; on?: number; press?: number }> 
   }}>{children}</span>
 );
 
-const RIPPLE_EASE = bezier(0.2, 0.55, 0.3, 1); // 强 ease-out：起步猛，边缘越走越缓（但圆形全程读得出）
+const RIPPLE_EASE = bezier(0.2, 0.55, 0.3, 1); // strong ease-out: fast start, slower toward the edge (but the circle still reads throughout)
 
 export const PaletteThemeRipple: React.FC = () => {
   const f = useCurrentFrame();
 
-  // ── 背景压暗 / 虚化：面板在时生效，收缩时同步退去 ──
+  // -- background darken / blur: in effect while the palette is up, receding in sync with the collapse --
   const dim = ramp(f, DIM0, 8, EASE.out) * (1 - ramp(f, SQUASH, DOT - SQUASH, EASE.swift));
 
-  // ── 面板：弹簧落下 → CRT 关机式收缩（先 Y 后 X）──
+  // -- palette: spring drop-in → CRT power-off style collapse (Y first, then X) --
   const drop = f < PANEL_IN ? 0 : springAt(f, PANEL_IN, { damping: 17, stiffness: 190 });
   const sy = f < SQUASH ? 1 : mix(1, 0.012, ramp(f, SQUASH, LINE - SQUASH, EASE.exit));
   const sx = f < LINE ? 1 : mix(1, 0.008, ramp(f, LINE, DOT - LINE, EASE.exit));
   const collapsing = f >= SQUASH;
-  const contentO = 1 - ramp(f, SQUASH, 3, EASE.linear); // 内容在压扁时先熄
-  const glare = ramp(f, SQUASH, LINE - SQUASH, EASE.linear); // 压扁过程面板越来越白热
+  const contentO = 1 - ramp(f, SQUASH, 3, EASE.linear); // the content goes out first as it is squashed
+  const glare = ramp(f, SQUASH, LINE - SQUASH, EASE.linear); // while being squashed the palette grows more and more white-hot
   const panelMounted = f >= PANEL_IN && f < DOT;
 
-  // ── 输入 ──
+  // -- input --
   const typed = TYPE_FRAMES.filter((t) => f >= t).length;
   const charIn = (i: number) => ramp(f, TYPE_FRAMES[i], 4, EASE.snappy);
   const selT = ramp(f, TYPE_FRAMES[3], 5, EASE.out);
   const enterPress = ramp(f, ENTER, 2, EASE.linear) * (1 - ramp(f, ENTER + 2, 4, EASE.out));
   const caretOn = f < TYPE_FRAMES[3] + 2 ? true : Math.floor((f - TYPE_FRAMES[3]) / 8) % 2 === 1 ? false : true;
 
-  // ── 亮点（钉在收缩点）──
+  // -- bright dot (pinned at the collapse point) --
   const dotOn = f >= LINE + 2 && f < RIPPLE + 4;
   const dotA = f < DOT ? ramp(f, LINE + 2, DOT - LINE - 2, EASE.linear) : 1 - ramp(f, RIPPLE, 4, EASE.linear);
   const dotPulse = 1 + 0.18 * Math.sin(Math.max(0, f - DOT) * 0.9) * (f >= DOT && f < RIPPLE ? 1 : 0);
 
-  // ── 涟漪 ──
+  // -- ripple --
   const rAt = (fr: number, start: number) => mix(6, MAX_R, ramp(fr, start, RIPPLE_END - RIPPLE, RIPPLE_EASE));
   const r = rAt(f, RIPPLE);
   const r2 = rAt(f, RIPPLE + 4) * 0.96;
@@ -304,7 +304,7 @@ export const PaletteThemeRipple: React.FC = () => {
   const darkScale = mix(1.035, 1, ramp(f, RIPPLE, 26, EASE.snappy));
   const artGlow = ramp(f, RIPPLE_END, 17, EASE.out);
 
-  // ── 相机：打字时推向面板，涟漪时呼气退回，hold 极缓推 ──
+  // -- camera: pushes toward the palette while typing, exhales back during the ripple, a very slow push in hold --
   const push = ramp(f, PANEL_IN, ENTER - PANEL_IN, EASE.swift);
   const exhale = ramp(f, RIPPLE, 30, EASE.smooth);
   const holdPush = ramp(f, RIPPLE_END, PALETTE_THEME_RIPPLE_DURATION - RIPPLE_END, EASE.swift);
@@ -336,7 +336,7 @@ export const PaletteThemeRipple: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: DARK.bg, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${ORIGIN.x}px ${ORIGIN.y}px`, transform: `scale(${z.toFixed(4)})` }}>
-        {/* 浅色层：涟漪荡完卸载 */}
+        {/* light layer: unmounted after the ripple has spread */}
         {!done && (
           <div style={{ position: 'absolute', inset: 0, filter: dim > 0.01 ? `blur(${(dim * 7).toFixed(2)}px) saturate(${(1 - 0.25 * dim).toFixed(3)})` : undefined }}>
             <App th={LIGHT} frame={f} artGlow={0} />
@@ -344,7 +344,7 @@ export const PaletteThemeRipple: React.FC = () => {
           </div>
         )}
 
-        {/* 深色层：从收缩点被圆形 clip 揭开 */}
+        {/* dark layer: revealed by a circular clip from the collapse point */}
         {darkOn && (
           <div style={{ position: 'absolute', inset: 0, clipPath: done ? undefined : `circle(${r.toFixed(1)}px at ${ORIGIN.x}px ${ORIGIN.y}px)` }}>
             <div style={{ position: 'absolute', inset: 0, transformOrigin: `${ORIGIN.x}px ${ORIGIN.y}px`, transform: darkScale !== 1 ? `scale(${darkScale.toFixed(4)})` : undefined }}>
@@ -353,7 +353,7 @@ export const PaletteThemeRipple: React.FC = () => {
           </div>
         )}
 
-        {/* 涟漪环：白热 3px + 珊瑚外辉 + 内侧白辉；晚 4f 的回声环 */}
+        {/* ripple ring: white-hot 3px + coral outer glow + inner white glow; an echo ring 4f later */}
         {rippling && (
           <>
             <div style={{
@@ -368,10 +368,10 @@ export const PaletteThemeRipple: React.FC = () => {
           </>
         )}
 
-        {/* 亮点 */}
+        {/* bright dot */}
         {dotOn && (
           <>
-            {/* 横向变形光斑：CRT 收线留下的余辉，随亮点一起衰减 */}
+            {/* horizontally stretched light spot: the afterglow left by the CRT line collapse, decaying together with the dot */}
             <div style={{
               position: 'absolute', left: ORIGIN.x - 420, top: ORIGIN.y - 3, width: 840, height: 6, borderRadius: 3, opacity: dotA * 0.8,
               background: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${alpha(DARK.accent, 0.5)} 30%, rgba(255,250,245,0.95) 50%, ${alpha(DARK.accent, 0.5)} 70%, rgba(255,255,255,0) 100%)`,
@@ -385,7 +385,7 @@ export const PaletteThemeRipple: React.FC = () => {
           </>
         )}
 
-        {/* ⌘K 命令面板 */}
+        {/* ⌘K command palette */}
         {panelMounted && (
           <div style={{
             position: 'absolute', left: ORIGIN.x - PW / 2, top: ORIGIN.y - PH / 2 + (collapsing ? 0 : panelY), width: PW, height: PH,
@@ -399,7 +399,7 @@ export const PaletteThemeRipple: React.FC = () => {
             fontFamily: FONT.sans, color: '#0f1217',
           }}>
             <div style={{ opacity: contentO }}>
-              {/* 输入行 */}
+              {/* input row */}
               <div style={{ height: 104, display: 'flex', alignItems: 'center', gap: 22, padding: '0 34px', borderBottom: '1px solid rgba(15,20,30,0.07)' }}>
                 <Ic d={I.search} color="#9aa1ad" size={34} w={1.7} />
                 <div style={{ display: 'flex', alignItems: 'center', fontSize: 46, fontWeight: 550, letterSpacing: '-0.025em' }}>
@@ -414,7 +414,7 @@ export const PaletteThemeRipple: React.FC = () => {
                 </div>
                 <span style={{ marginLeft: 'auto' }}><Kbd>esc</Kbd></span>
               </div>
-              {/* 结果 */}
+              {/* results */}
               <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {rows.map((row, i) => {
                   const on = i === 0 ? selT : 0;
@@ -442,9 +442,9 @@ export const PaletteThemeRipple: React.FC = () => {
                   );
                 })}
               </div>
-              {/* 页脚提示 */}
+              {/* footer hints */}
               <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 52, borderTop: '1px solid rgba(15,20,30,0.06)', background: '#f7f8f9', display: 'flex', alignItems: 'center', padding: '0 34px', gap: 26, fontSize: 21, color: '#9aa1ad' }}>
-                <span>↑↓ Navigate</span><span>↵ Run</span><span style={{ marginLeft: 'auto' }}>Shotcraft Commands</span>
+                <span>↑↓ Navigate</span><span>↵ Run</span><span style={{ marginLeft: 'auto' }}>Vmotion Commands</span>
               </div>
             </div>
           </div>
