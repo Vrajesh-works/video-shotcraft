@@ -1,0 +1,809 @@
+{
+  "title": "How Apps Scale From 1 User to 1 Million",
+  "series": "Vrajesh Works / Ep 01",
+  "slug": "scale-1-to-1m",
+  "language": "en",
+  "fps": 30,
+  "bgm": {
+    "track": "tonight-hiphop.mp3",
+    "volume": 0.18
+  },
+  "wipeSfx": "transition-soft.mp3",
+  "avatarRig": "auto",
+  "titles": [
+    "How Apps Scale From 1 User to 1 Million (System Design Explained Simply)",
+    "System Design Explained Simply: From 1 User to 1 Million",
+    "Why Your App Crashes When It Goes Viral (and How to Fix It)"
+  ],
+  "thumbnail": {
+    "headline": "1 to 1,000,000",
+    "kicker": "System design",
+    "accentWord": "1,000,000"
+  },
+  "youtube": {
+    "description": "Your app works for ten users. What happens at a million? This episode walks through the exact steps big apps take: splitting the database, load balancers, read replicas, caches, CDNs, stateless servers, message queues and sharding. Next episode: how DNS and HTTP get a request to your server.",
+    "tags": [
+      "system design",
+      "scalability",
+      "load balancer",
+      "caching",
+      "CDN",
+      "database sharding",
+      "read replicas",
+      "message queue",
+      "software engineering",
+      "backend"
+    ],
+    "hashtags": [
+      "systemdesign",
+      "softwareengineering",
+      "backend"
+    ],
+    "pinnedComment": "Which layer would your app need first: load balancer, cache or read replicas?",
+    "shorts": {
+      "title": "Why apps crash when they go viral",
+      "description": "The layers that take an app from one server to a million users. Full video on the channel."
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "avatar",
+      "chapter": "Hook",
+      "say": "Your app works great for ten users. Tomorrow it goes viral, and crashes in sixty seconds. Here's how big tech stops that from happening.",
+      "props": {
+        "framing": "bust",
+        "side": "right"
+      },
+      "caption": "Ten users fine. A million users, crash."
+    },
+    {
+      "id": "setup",
+      "type": "avatar",
+      "chapter": "Setup",
+      "say": "I'm Vrajesh, and on Vrajesh Works, I break down complex engineering topics so they actually make sense. Every massive app, Instagram, Uber, Netflix, started on a single computer. System design is just the blueprint for growing that one machine to handle millions of users. In the next six minutes, you'll see the exact steps that make it happen.",
+      "props": {
+        "framing": "close",
+        "side": "left"
+      },
+      "caption": "Vrajesh Works"
+    },
+    {
+      "id": "single",
+      "type": "diagram",
+      "chapter": "The single server trap",
+      "say": "Picture day one of your new app. Everything lives on one server: your website code, your backend logic, and your database.",
+      "props": {
+        "heading": "Day one",
+        "nodes": [
+          {
+            "id": "browser",
+            "label": "Browser",
+            "x": 0.15,
+            "y": 0.5
+          },
+          {
+            "id": "server",
+            "label": "One server",
+            "x": 0.68,
+            "y": 0.5,
+            "sub": "web app + database",
+            "accent": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "server"
+          }
+        ],
+        "steps": [
+          [
+            "browser"
+          ],
+          [
+            "server",
+            "browser->server"
+          ]
+        ]
+      },
+      "caption": "Everything on one server"
+    },
+    {
+      "id": "dns",
+      "type": "diagram",
+      "chapter": "The single server trap",
+      "say": "When someone types your website name, their browser asks DNS, the internet's phonebook that turns a domain name into a numeric IP address, where your server lives. The browser sends a request, your server grabs the data, and sends back the page. Clean and simple.",
+      "props": {
+        "heading": "How a page request finds your server",
+        "nodes": [
+          {
+            "id": "browser",
+            "label": "Browser",
+            "x": 0.1,
+            "y": 0.5
+          },
+          {
+            "id": "dns",
+            "label": "DNS",
+            "x": 0.5,
+            "y": 0.12,
+            "sub": "the phonebook",
+            "accent": true
+          },
+          {
+            "id": "server",
+            "label": "Server",
+            "x": 0.88,
+            "y": 0.5
+          }
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "dns",
+            "label": "where is it?"
+          },
+          {
+            "from": "dns",
+            "to": "server",
+            "label": "the IP"
+          },
+          {
+            "from": "browser",
+            "to": "server",
+            "label": "request + page"
+          }
+        ],
+        "steps": [
+          [
+            "browser"
+          ],
+          [
+            "dns",
+            "browser->dns"
+          ],
+          [
+            "server",
+            "dns->server"
+          ],
+          [
+            "browser->server"
+          ]
+        ]
+      },
+      "caption": "Browser asks DNS, then your server"
+    },
+    {
+      "id": "crawl",
+      "type": "stat",
+      "chapter": "The single server trap",
+      "say": "Now fast forward a month. Thousands of users show up. Suddenly, your web app and your database are fighting over the same CPU and memory. Everything slows to a crawl.",
+      "props": {
+        "value": 100,
+        "decimals": 0,
+        "suffix": "%",
+        "label": "CPU and memory used on one shared server"
+      },
+      "caption": "One machine, two jobs"
+    },
+    {
+      "id": "split",
+      "type": "diagram",
+      "chapter": "The single server trap",
+      "say": "Your very first upgrade? Split them up. Put your web app on one machine and your database on another. Now each tier can grow independently. That buys you time. Until a sudden traffic spike hits, and your single web server still buckles.",
+      "props": {
+        "heading": "Split the tiers",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Web server",
+            "x": 0.15,
+            "y": 0.5,
+            "sub": "still a single point",
+            "accent": true
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "x": 0.8,
+            "y": 0.5,
+            "sub": "its own machine"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "db"
+          }
+        ],
+        "steps": [
+          [
+            "web"
+          ],
+          [
+            "db",
+            "web->db"
+          ]
+        ]
+      },
+      "caption": "Split web and database"
+    },
+    {
+      "id": "vertical",
+      "type": "bullets",
+      "chapter": "Scaling out",
+      "say": "When one server isn't enough, you've got two choices. First, vertical scaling, buying a bigger, more powerful machine with more CPU and RAM. It's easy, and for small apps, it's totally fine. The catch? There's a hard ceiling on how big one machine can get, and if it crashes, your entire app goes dark.",
+      "props": {
+        "heading": "Vertical scaling: a bigger machine",
+        "items": [
+          "More CPU and RAM on one box",
+          "Easy, and fine for small apps",
+          "A hard ceiling on size",
+          "If it crashes, everything goes dark"
+        ]
+      }
+    },
+    {
+      "id": "horizontal",
+      "type": "stat",
+      "chapter": "Scaling out",
+      "say": "Second, horizontal scaling, adding more ordinary machines to share the load. But if you have three web servers, how does a user's phone know which one to talk to?",
+      "props": {
+        "value": 3,
+        "decimals": 0,
+        "suffix": "",
+        "label": "identical web servers. Which one answers?"
+      },
+      "caption": "Horizontal scaling"
+    },
+    {
+      "id": "lb",
+      "type": "diagram",
+      "chapter": "Scaling out",
+      "say": "That's where a load balancer comes in. Think of it as a traffic cop sitting in front of your servers. Every incoming request hits the load balancer first, and it routes traffic evenly to whichever server is healthy and free. If Server 2 crashes, the traffic cop stops sending requests there, and your users never even notice.",
+      "props": {
+        "heading": "Load balancer",
+        "nodes": [
+          {
+            "id": "users",
+            "label": "Users",
+            "x": 0.07,
+            "y": 0.5
+          },
+          {
+            "id": "lb",
+            "label": "Balancer",
+            "x": 0.38,
+            "y": 0.5,
+            "sub": "the traffic cop",
+            "accent": true
+          },
+          {
+            "id": "s1",
+            "label": "Server 1",
+            "x": 0.85,
+            "y": 0.1
+          },
+          {
+            "id": "s2",
+            "label": "Server 2",
+            "x": 0.85,
+            "y": 0.5,
+            "sub": "crashed"
+          },
+          {
+            "id": "s3",
+            "label": "Server 3",
+            "x": 0.85,
+            "y": 0.9
+          }
+        ],
+        "edges": [
+          {
+            "from": "users",
+            "to": "lb"
+          },
+          {
+            "from": "lb",
+            "to": "s1"
+          },
+          {
+            "from": "lb",
+            "to": "s2"
+          },
+          {
+            "from": "lb",
+            "to": "s3"
+          }
+        ],
+        "steps": [
+          [
+            "users"
+          ],
+          [
+            "lb",
+            "users->lb"
+          ],
+          [
+            "s1",
+            "s2",
+            "s3",
+            "lb->s1",
+            "lb->s2",
+            "lb->s3"
+          ]
+        ]
+      },
+      "caption": "Traffic cop in front of the servers"
+    },
+    {
+      "id": "turn1",
+      "type": "avatar",
+      "chapter": "Scaling out",
+      "say": "Great, your web tier is bulletproof. So what breaks next? Your database.",
+      "props": {
+        "framing": "close",
+        "side": "right"
+      },
+      "caption": "Next bottleneck: the database"
+    },
+    {
+      "id": "replicas",
+      "type": "diagram",
+      "chapter": "Scaling out",
+      "say": "In most apps, like social feeds or shopping sites, people read data way more often than they write it. Instead of hammering one database with everything, you add read replicas: copies of your database that only handle reads, while the primary database handles all the writes.",
+      "props": {
+        "heading": "Read replicas",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Web servers",
+            "x": 0.1,
+            "y": 0.5
+          },
+          {
+            "id": "primary",
+            "label": "Primary DB",
+            "x": 0.45,
+            "y": 0.12,
+            "sub": "all writes",
+            "accent": true
+          },
+          {
+            "id": "r1",
+            "label": "Replica 1",
+            "x": 0.88,
+            "y": 0.4,
+            "sub": "reads only"
+          },
+          {
+            "id": "r2",
+            "label": "Replica 2",
+            "x": 0.88,
+            "y": 0.88,
+            "sub": "reads only"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "primary",
+            "label": "writes"
+          },
+          {
+            "from": "primary",
+            "to": "r1"
+          },
+          {
+            "from": "primary",
+            "to": "r2"
+          },
+          {
+            "from": "web",
+            "to": "r1"
+          },
+          {
+            "from": "web",
+            "to": "r2"
+          }
+        ],
+        "steps": [
+          [
+            "web"
+          ],
+          [
+            "primary",
+            "web->primary"
+          ],
+          [
+            "r1",
+            "r2",
+            "primary->r1",
+            "primary->r2"
+          ],
+          [
+            "web->r1",
+            "web->r2"
+          ]
+        ]
+      },
+      "caption": "Writes to one, reads from copies"
+    },
+    {
+      "id": "cache",
+      "type": "diagram",
+      "chapter": "Caches and CDNs",
+      "say": "Even with read replicas, fetching the exact same popular data from a database disk thousands of times a second is slow and expensive. So you drop a cache in front of your database. A cache is fast, short-term memory, tools like Redis, that stores frequently requested data in RAM. When a user asks for a trending post, your server checks the cache first. If it's there, you answer in milliseconds without ever bothering the database.",
+      "props": {
+        "heading": "Cache in front of the database",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Web server",
+            "x": 0.1,
+            "y": 0.5
+          },
+          {
+            "id": "cache",
+            "label": "Cache (RAM)",
+            "x": 0.52,
+            "y": 0.5,
+            "sub": "answers in milliseconds",
+            "accent": true
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "x": 0.9,
+            "y": 0.5,
+            "sub": "only on a miss"
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "cache",
+            "label": "check first"
+          },
+          {
+            "from": "cache",
+            "to": "db",
+            "label": "miss"
+          }
+        ],
+        "steps": [
+          [
+            "web"
+          ],
+          [
+            "cache",
+            "web->cache"
+          ],
+          [
+            "db",
+            "cache->db"
+          ]
+        ]
+      },
+      "caption": "Check the cache first"
+    },
+    {
+      "id": "cdn",
+      "type": "diagram",
+      "chapter": "Caches and CDNs",
+      "say": "Okay, your data is fast now. But what about heavy files, photos, videos, and stylesheets, for a user halfway across the world? Sending a video from a server in Virginia to a phone in Tokyo takes real travel time. That's why apps use a CDN, a Content Delivery Network. It's a global network of edge servers that stores copies of your static files physically close to your users, so images and videos load almost instantly.",
+      "props": {
+        "heading": "CDN",
+        "nodes": [
+          {
+            "id": "user",
+            "label": "User",
+            "x": 0.1,
+            "y": 0.5,
+            "sub": "in Tokyo"
+          },
+          {
+            "id": "edge",
+            "label": "CDN edge",
+            "x": 0.5,
+            "y": 0.5,
+            "sub": "nearby copies",
+            "accent": true
+          },
+          {
+            "id": "origin",
+            "label": "Origin",
+            "x": 0.9,
+            "y": 0.5,
+            "sub": "server in Virginia"
+          }
+        ],
+        "edges": [
+          {
+            "from": "user",
+            "to": "edge",
+            "label": "fast"
+          },
+          {
+            "from": "edge",
+            "to": "origin",
+            "label": "only if missing"
+          }
+        ],
+        "steps": [
+          [
+            "user"
+          ],
+          [
+            "edge",
+            "user->edge"
+          ],
+          [
+            "origin",
+            "edge->origin"
+          ]
+        ]
+      },
+      "caption": "Files served from a nearby edge"
+    },
+    {
+      "id": "turn2",
+      "type": "avatar",
+      "chapter": "Going massive",
+      "say": "At this point, your app can easily handle hundreds of thousands of users. To cross a million, you need three final shifts.",
+      "props": {
+        "framing": "bust",
+        "side": "left"
+      },
+      "caption": "Three final shifts"
+    },
+    {
+      "id": "stateless",
+      "type": "diagram",
+      "chapter": "Going massive",
+      "say": "First, make your web servers stateless. Don't store user login sessions on the web server itself, otherwise that user is stuck talking to that exact machine. Move session data into a shared store like your cache or database so any server can handle any user.",
+      "props": {
+        "heading": "Stateless servers",
+        "nodes": [
+          {
+            "id": "user",
+            "label": "User A",
+            "x": 0.07,
+            "y": 0.5
+          },
+          {
+            "id": "s1",
+            "label": "Server 1",
+            "x": 0.45,
+            "y": 0.12
+          },
+          {
+            "id": "s2",
+            "label": "Server 2",
+            "x": 0.45,
+            "y": 0.5
+          },
+          {
+            "id": "s3",
+            "label": "Server 3",
+            "x": 0.45,
+            "y": 0.88
+          },
+          {
+            "id": "store",
+            "label": "Sessions",
+            "x": 0.9,
+            "y": 0.5,
+            "sub": "shared store",
+            "accent": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "user",
+            "to": "s1"
+          },
+          {
+            "from": "user",
+            "to": "s2"
+          },
+          {
+            "from": "user",
+            "to": "s3"
+          },
+          {
+            "from": "s1",
+            "to": "store"
+          },
+          {
+            "from": "s2",
+            "to": "store"
+          },
+          {
+            "from": "s3",
+            "to": "store"
+          }
+        ],
+        "steps": [
+          [
+            "user"
+          ],
+          [
+            "s1",
+            "s2",
+            "s3",
+            "user->s1",
+            "user->s2",
+            "user->s3"
+          ],
+          [
+            "store",
+            "s1->store",
+            "s2->store",
+            "s3->store"
+          ]
+        ]
+      },
+      "caption": "Any server can serve any user"
+    },
+    {
+      "id": "queue",
+      "type": "diagram",
+      "chapter": "Going massive",
+      "say": "Second, what happens when a user uploads a big video or triggers a thousand emails? If your web server tries to finish that work while the user waits, the request times out. Instead, you add a message queue, a waiting line that lets your server say got it right away, while separate background workers pull jobs off the line and process them at their own pace.",
+      "props": {
+        "heading": "Message queue",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Web server",
+            "x": 0.08,
+            "y": 0.5,
+            "sub": "says got it"
+          },
+          {
+            "id": "queue",
+            "label": "Queue",
+            "x": 0.45,
+            "y": 0.5,
+            "sub": "a waiting line",
+            "accent": true
+          },
+          {
+            "id": "w1",
+            "label": "Worker 1",
+            "x": 0.9,
+            "y": 0.2
+          },
+          {
+            "id": "w2",
+            "label": "Worker 2",
+            "x": 0.9,
+            "y": 0.8
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "queue",
+            "label": "job"
+          },
+          {
+            "from": "queue",
+            "to": "w1"
+          },
+          {
+            "from": "queue",
+            "to": "w2"
+          }
+        ],
+        "steps": [
+          [
+            "web"
+          ],
+          [
+            "queue",
+            "web->queue"
+          ],
+          [
+            "w1",
+            "w2",
+            "queue->w1",
+            "queue->w2"
+          ]
+        ]
+      },
+      "caption": "Say got it, work in the background"
+    },
+    {
+      "id": "shard",
+      "type": "diagram",
+      "chapter": "Going massive",
+      "say": "Finally, what if your primary database gets so huge that one machine can't even store the data or keep up with writes? You use sharding, splitting your database into smaller pieces across multiple machines. Think of dividing a giant phonebook into A through M on one server, and N through Z on another. Each shard only holds a slice of your users, so your writes scale right alongside your traffic.",
+      "props": {
+        "heading": "Sharding",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Web servers",
+            "x": 0.1,
+            "y": 0.5,
+            "sub": "route by user ID"
+          },
+          {
+            "id": "s1",
+            "label": "Shard 1",
+            "x": 0.8,
+            "y": 0.2,
+            "sub": "users A to M",
+            "accent": true
+          },
+          {
+            "id": "s2",
+            "label": "Shard 2",
+            "x": 0.8,
+            "y": 0.8,
+            "sub": "users N to Z"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "s1"
+          },
+          {
+            "from": "app",
+            "to": "s2"
+          }
+        ],
+        "steps": [
+          [
+            "app"
+          ],
+          [
+            "s1",
+            "app->s1"
+          ],
+          [
+            "s2",
+            "app->s2"
+          ]
+        ]
+      },
+      "caption": "Split the database by user"
+    },
+    {
+      "id": "payoff",
+      "type": "avatar",
+      "chapter": "Payoff",
+      "say": "That's how you go from a single crashing server to an architecture built for a million users, without magic. Here's the one rule to remember for this entire series.",
+      "props": {
+        "framing": "close",
+        "side": "right"
+      },
+      "caption": "No magic, just layers"
+    },
+    {
+      "id": "rule",
+      "type": "quote",
+      "chapter": "Payoff",
+      "say": "System design isn't about memorizing buzzwords; it's about spotting the next bottleneck and adding the simplest layer that removes it.",
+      "props": {
+        "quote": "System design isn't about memorizing buzzwords; it's about spotting the next bottleneck and adding the simplest layer that removes it.",
+        "attribution": "Vrajesh Works"
+      }
+    },
+    {
+      "id": "cta",
+      "type": "avatar",
+      "chapter": "Next episode",
+      "say": "In Episode 2, we're zooming right into that very first arrow, how IP addresses, DNS, and HTTP actually get a request to your server in milliseconds. Click the video on screen to watch it next, and I'll see you there.",
+      "props": {
+        "framing": "close",
+        "side": "left"
+      },
+      "caption": "Next: DNS and HTTP"
+    }
+  ]
+}
