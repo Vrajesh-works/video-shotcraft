@@ -1,0 +1,15 @@
+Every time you open a website, your computer asks a question it has never heard the answer to. Where does this name live? In about twenty milliseconds, a chain of servers you have never heard of finds the answer. That chain is DNS, and here is how it works.
+The phone book.
+Computers find each other by number, not by name. DNS is the system that turns a name like example dot com into an address like ninety three dot one eight four dot two one six dot thirty four. Think of it as a phone book for the whole internet, except no single server holds the whole book.
+The book is split by the name itself. Read a domain from right to left. The last part, com, belongs to a top level domain. Under it sits example. Under that sits www. Each level is run by someone different, and each one only knows who runs the level below.
+There are thirteen root server names at the very top. They are copies of the same few answers, spread over hundreds of machines around the world.
+So what actually happens when you type a name? Your computer asks one helper, the resolver. Usually that is run by your internet provider or a public service. The resolver does the legwork for you, and you only ever talk to it.
+Watch the walk. The resolver asks a root server where com lives, and gets back the address of a com server. It asks the com server where example lives, and gets the address of example's own server. Then it asks that server, the authoritative one, for the final address. The answer comes back, and your page starts loading.
+That is four stops, and it happens in a blink. But here is the trick: it almost never happens at all.
+Every answer comes with a timer called a time to live. While the timer runs, the answer is kept in a cache, first in your browser, then in your computer, then in the resolver. Most of the time your question is answered one step away, without leaving the building.
+The answer travels back the same way it came, and each layer keeps a copy for as long as the timer allows.
+What does a name point to? That depends on the record type.
+An A record maps a name to an address. A quad A record does the same for the newer, longer addresses. A CNAME says this name is just another name for that one. An MX record says where the email goes. And a TXT record holds notes, like proof that you own the domain.
+This is also why DNS changes feel slow. If you change a record, every cache that still has the old answer keeps serving it until its timer runs out. Lower the timer a day before a move, not after.
+So when a site works for your friend but not for you, think cache. And when a whole region goes dark, think DNS.
+Names are for people. DNS is the quiet system that makes them work.
