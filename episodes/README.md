@@ -9,7 +9,7 @@ episodes/<slug>/
   storyboard.json   scenes + packaging, written by Claude
   manim/*.py        optional Manim scenes
   media/            optional images / clips you provide
-  voice.mp3         you upload this (or voice.wav); it starts the render
+  voice.mp3         you upload this (or voice.m4a or voice.wav); it starts the render
   out/              generated, never committed
 ```
 
@@ -20,7 +20,7 @@ episodes/<slug>/
    removed.
 2. In the GitHub app or website open `episodes/<slug>/`, choose
    "Add file", "Upload files", and upload the recording named `voice.mp3`
-   (or `voice.wav`). Commit.
+   (or `voice.m4a` or `voice.wav`). Commit.
 3. Open the Actions tab, "Render video". When it finishes, download the
    `vmotion-<slug>` artifact: `final-16x9.mp4`, `final-9x16.mp4`,
    `thumb-16x9.png`, `metadata.md`.

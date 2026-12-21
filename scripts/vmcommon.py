@@ -62,7 +62,7 @@ def find_voice(ep: Path) -> Path:
     for name in ("voice.wav", "voice.mp3", "voice.m4a", "voice.flac"):
         if (ep / name).is_file():
             return ep / name
-    die(f"no voice.wav / voice.mp3 in {ep}")
+    die(f"no voice.wav / voice.mp3 / voice.m4a in {ep}")
     raise SystemExit  # for type checkers
 
 
