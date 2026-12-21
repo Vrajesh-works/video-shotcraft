@@ -1,43 +1,43 @@
 ---
 name: list-stack-press
-一句话: 列表卡从画面底部逐张飞上摞起，每张落地压弹整摞、计数器同步跳一格
-适用: feed/雷达/收件箱类"每天有新东西"的镜头；强调持续积累的资产列表
-时长: 约 3s（18–88f）
-能量: 中
+summary: List cards fly up from the bottom of the frame one by one and pile up. Each landing presses and rebounds the whole pile, and a counter ticks up one notch in sync.
+use_when: "Something new every day" shots such as feeds / radar / inboxes; asset lists that emphasize continuous accumulation
+duration: about 3s (18-88f)
+energy: medium
 ---
 
-## 意图
-"堆叠有重量"：每张新卡落上来，已落定的整摞被压下再弹回——观众从物理反馈里读出"这是实打实攒下来的东西"。计数器同步跳格把数量感钉死。
+## Intent
+"A stack has weight": each time a new card lands, the pile already settled is pressed down and rebounds, and the viewer reads from the physical feedback that "this was really piled up". The counter ticking up in sync pins down the sense of quantity.
 
-## 动效核心
-- **预备拍（anticipation，借鉴迪士尼法则 2）**：首张升入前给一拍段落级预备——计数器先于首卡 4–6f 亮起归零/微缩 scale(0.96)→1，把视线引到堆叠区，再让首卡入画。只做段落级一次，不逐卡加
-- 卡从画面下方升入，交替微倾斜收平，等距节拍逐张摞起
-- 每张到场压下整摞 6px、8f 弹回（stackPress 脉冲——即法则 5 的 follow-through：新卡的动能传给整摞再缓冲耗散，这一笔就是"有重量"的来源）
-- 落地后按拖拽层级依次收尾（法则 5）：卡体先停 → 整摞弹回 → 高亮条再长出（滞后 2–4f）——三者同帧发生读作贴图切换
-- 收尾一道 glaze 扫光掠过整摞
-- 屏幕空间 DigitRoll 计数器落一张滚一格；相机跟随堆叠向下
+## Motion core
+- **Anticipation (Disney principle 2)**: before the first card rises in, give one section-level beat of anticipation: the counter lights up 4-6f ahead of the first card, resetting to zero / shrinking slightly scale(0.96) to 1, leading the eye to the stack area before the first card enters. Done once at section level, not added per card.
+- Cards rise in from below the frame, tilting slightly in alternation and then leveling out, piling up one by one at an even beat.
+- Each arrival presses the whole pile down 6px and rebounds in 8f (the stackPress pulse, which is principle 5's follow-through: the new card's kinetic energy passes to the pile and then dissipates through cushioning, and this one stroke is the source of "weight").
+- After landing, things finish in drag hierarchy order (principle 5): the card body stops first, the pile rebounds next, and the highlight bar grows last (2-4f later). All three on the same frame reads as a texture swap.
+- At the end one glaze sweep of light passes over the whole pile.
+- A screen-space DigitRoll counter rolls one notch per landed card; the camera follows the pile downward.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 节拍 | CUES=[18,30,42,54,66]（12f 等距），每张飞 22f，bezier(0.45,0.05,0.25,1.12) 末端过冲 | 少量卡（5 张）可以等距；大批量入场才需要递加速（对照 deck-deal 的 R2） |
-| 入场 | 从下方 600px 升入，交替 ±2° tilt 收平，scale 1.06→1 | 交替倾斜打破对称；同向倾斜读作复制粘贴 |
-| 堆叠压感 | 后一张到场时整摞压下 6px、8f 弹回（脉冲 [cue,cue+4,cue+8]→[0,6,0]） | 这是"有重量"的关键一笔，砍掉后堆叠变成简单排版 |
-| 阴影 | 两层 softShadow 随离地高度变化：空中 elevation≈56、落定 3（被压时更贴地）；飞行段按速度加纵向运动模糊 | 阴影随高度收敛，和 deck-deal/spotlight 同一套语言 |
-| 联动高亮 | 落地后滞后 2–4f 在项目名那一行（截图实测卡内 y156–176）长出与项目名等宽的强调色（模板片为琥珀）荧光笔底色，multiply 叠在字下（7f 长 + 5f 淡）；最后一张离切点仅 ~12f，压到 5f 长 + 4f 淡 | 高亮是次级动作（法则 5/8）：在主动作（落地压弹）之后跟进，不与之同帧抢戏；末尾元素的节拍要按剩余帧预算压缩，不能照抄前面的 |
-| glaze 扫光 | 360px 宽、rotate 14°、mixBlendMode soft-light，最后一张落定后帧 74→87 从 −500 扫到 2300，裁进每张卡的圆角内 | 扫光全镜头只此一次、扫整摞不逐卡（Q4） |
-| 计数器（digit-roll 手法） | 连续里程计位置 pos：每张卡落地让 pos 沿数字带 +1 格，单格 8f 滚定，bezier(0.25,0.8,0.25,1)；滚动量=pos·lineH 沿双份 0-9 带连续下滚 | 计数与落地不同步立刻穿帮；**单格滚动必须短于落卡间距（12f）且尾格在镜头收尾前滚定**——以 count 为 key 重挂重滚的写法每次都要从 0 滚 22f，12f 节拍下前一次永远滚不完、尾帧停在 4（PR #40 判例）；数字带双份拼接+overflow hidden+tabular-nums（不开 tabular 会横向抖） |
-| 相机 | zoom 1.35→0.86 一条连续曲线跟随堆叠向下（逐帧喂给 PageCam2D，避免分段关键帧处速度归零） | 正视机位（见已知坑），相机只做纵向跟随 |
+| Beat | CUES=[18,30,42,54,66] (12f even spacing), each card flies for 22f, bezier(0.45,0.05,0.25,1.12) with end overshoot | A small number of cards (5) can use even spacing; only a large batch entrance needs increasing acceleration (compare deck-deal's R2) |
+| Entrance | Rises 600px from below, alternating +-2 degree tilt leveling out, scale 1.06 to 1 | Alternating tilt breaks symmetry; same-direction tilt reads as copy and paste |
+| Stack press | When the next card arrives the whole pile presses 6px and rebounds in 8f (pulse [cue,cue+4,cue+8] to [0,6,0]) | This is the key stroke of "weight"; cut it and the stack becomes simple layout |
+| Shadow | Two softShadow layers change with height off the ground: in the air elevation about 56, settled 3 (hugging the ground more when pressed); the flight section adds vertical motion blur by speed | The shadow converges with height, the same language as deck-deal / spotlight |
+| Linked highlight | 2-4f after landing, on the project name line (measured on the screenshot, y156-176 inside the card) an accent-colored highlighter underlay of the same width as the project name grows (amber in the template film), multiply-blended under the text (7f growth + 5f fade); the last card is only about 12f from the cut point, so compress to 5f growth + 4f fade | The highlight is a secondary action (principles 5/8): it follows after the main action (landing press) and does not compete on the same frame; the beat of the final element is compressed by the remaining frame budget and must not copy the earlier ones |
+| glaze sweep | 360px wide, rotate 14 degrees, mixBlendMode soft-light, after the last card settles it sweeps from -500 to 2300 over frames 74 to 87, clipped inside each card's rounded corners | The sweep happens only once in the whole shot, sweeping the pile and not each card (Q4) |
+| Counter (digit-roll technique) | A continuous odometer position pos: each card landing advances pos 1 notch along the digit strip, each notch rolls to rest in 8f, bezier(0.25,0.8,0.25,1); roll amount = pos*lineH, scrolling down continuously along a doubled 0-9 strip | A counter out of sync with the landing breaks the illusion immediately; **a single notch roll must be shorter than the card spacing (12f), and the last notch must settle before the shot ends**: a pattern that remounts with count as the key rolls from 0 for 22f each time, and at a 12f beat the previous roll never finishes and the last frame stops at 4 (PR #40 precedent); the digit strip is doubled and concatenated with overflow hidden + tabular-nums (without tabular it jitters horizontally) |
+| Camera | zoom 1.35 to 0.86 as one continuous curve following the pile downward (fed frame by frame to PageCam2D, avoiding zero velocity at segmented keyframes) | Head-on camera position (see known pitfalls); the camera only follows vertically |
 
-## 声音
-每张落地不逐张配长音；计数落定钉 click-camera（模板片钉在 f648）、段落切入钉 transition-soft（f623）。若逐张配 pop 参照 S2 三招防机枪。
+## Sound
+Do not give each landing a long sound; the count settle pins click-camera (pinned at f648 in the template film) and the section entry pins transition-soft (f623). If you add pop per card, follow S2's three tricks against machine-gun feel.
 
-## 已知坑
-- 堆叠/列表信息镜头必须正视（Q6）——全片倾斜化时本镜头曾被单独回滚回正视；风格化机位逐镜头验证，不全局套用
-- 逐卡 glint 高亮扫过被否两次（Q4），高亮用静态强调色底色条即可，动感交给压弹
-- 与 history-list-stack（document-typewriter-reveal 卡尾段）是同一动作词汇——全片同一手法只当一次主角（P4），两处并用时一处必须降为配角
-- anticipation/拖拽层级参数借鉴自迪士尼 12 法则（pixel2motion skill 内置提炼版），非用户判例——是默认建议不是令；与判例冲突时判例优先
-- 预备动作幅度必须过肉眼阈值（deck-deal 判例 2026-07-09：小幅度用户完全无感，放大 12 倍才通过）——渲染后自查"不逐帧能否看出蓄力"
+## Known pitfalls
+- Stack / list information shots must be head-on (Q6): when the whole film was tilted, this shot was rolled back to head-on on its own. Verify stylized camera positions shot by shot, not globally.
+- A per-card glint highlight sweep was rejected twice (Q4); a static accent-colored underlay bar is enough for the highlight, and the motion goes to the press and rebound.
+- It is the same action vocabulary as history-list-stack (the tail section of the document-typewriter-reveal card): the same technique is the protagonist only once per film (P4), and when both are used, one must be demoted to a supporting role.
+- The anticipation / drag hierarchy parameters are borrowed from Disney's 12 principles (the distilled version built into the pixel2motion skill), not user precedent: a default recommendation, not a rule. When it conflicts with precedent, precedent wins.
+- The anticipation amplitude must clear the naked-eye threshold (deck-deal precedent 2026-07-09: a small amplitude was entirely unnoticed by the user, and only 12x passed). After rendering, self-check "can you see the wind-up without stepping frame by frame".
 
-## 参考实现
-demos/ui-entrance/list-stack-press/ListStackPress.tsx（原 template/src/aifl/live/ScenePapers.tsx）
+## Reference implementation
+demos/ui-entrance/list-stack-press/ListStackPress.tsx (originally template/src/aifl/live/ScenePapers.tsx)

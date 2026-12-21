@@ -1,14 +1,14 @@
-// PageCam2D —— 供"真实纹理"类 demo 复用的 2.5D 页面相机。
-// 把整页截图当 3D 平面相机巡游：(cx, cy) 是页面空间对准视口中心 (960,540)
-// 的点，zoom 是放大倍率，可选 rotX/rotY/rotZ/persp 做斜侧机位。
-// 与 template 的 PageCam 同款坐标数学，但自包含（仅依赖 remotion），
-// demo 复制进项目即可跑，不 import 本库。
-// 用法：
+// PageCam2D: a 2.5D page camera reused by the "real texture" demos.
+// Treats a whole-page screenshot as a 3D plane and tours it with the camera: (cx, cy) is the point in page space aimed at
+// the viewport center (960,540), zoom is the magnification, and optional rotX/rotY/rotZ/persp give an oblique camera position.
+// Same coordinate math as the template's PageCam, but self-contained (depends only on remotion),
+// so a demo can be copied into a project and run, without importing this library.
+// Usage:
 //   <PageCam2D src="textures/live/projects-full.png" pageH={PAGE_H} keys={[
 //     { frame: 0, cx: 960, cy: 540, zoom: 1 },
 //     { frame: 30, cx: 800, cy: 400, zoom: 1.6, rotY: 34, persp: 1200 },
 //   ]}>
-//     {/* 页面空间子元素：CSS px 定位 */}
+//     {/* page-space children: positioned in CSS px */}
 //   </PageCam2D>
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
@@ -19,7 +19,7 @@ export type CamKey2D = {
   cy: number;
   zoom: number;
   rotX?: number; // deg
-  rotY?: number; // deg（正 = 右缘后缩，即左机位）
+  rotY?: number; // deg (positive = right edge recedes, i.e. camera on the left)
   rotZ?: number; // deg
   persp?: number; // px
 };
@@ -27,12 +27,12 @@ export type CamKey2D = {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const PageCam2D: React.FC<{
-  src: string; // staticFile 路径（如 textures/live/projects-full.png）
+  src: string; // staticFile path (e.g. textures/live/projects-full.png)
   pageH: number;
   keys: CamKey2D[];
   children?: React.ReactNode;
   bg?: string;
-  blur?: number; // px, 应用到整页（背景页 blur 化景深）
+  blur?: number; // px, applied to the whole page (background page blurred for depth of field)
   ease?: (t: number) => number;
 }> = ({ src, pageH, keys, children, bg = '#faf7f2', blur = 0, ease = Easing.bezier(0.33, 0, 0.15, 1) }) => {
   const frame = useCurrentFrame();

@@ -6,7 +6,6 @@ import { LEGACY_DEMO_MODULES } from "./legacy-index";
 export const LEGACY_CARDS: CardDef[] = LEGACY_DEMO_MODULES.map((m) => ({
   id: `demo:${m.stem}`,
   name: m.name,
-  nameEn: m.nameEn,
   category: m.category,
   durationInFrames: m.duration,
   component: m.component,

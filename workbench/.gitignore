@@ -7,23 +7,23 @@ exports/
 .dev.log
 .public-copies.json
 
-# 按本机链接生成（scripts/gen-index.mjs：prepare / predev / prebuild / prestudio 都会跑）
+# Generated from local links (scripts/gen-index.mjs: runs on prepare / predev / prebuild / prestudio)
 src/cards/demo-index.ts
 src/cards/legacy-index.ts
 src/cards/demoMeta.ts
 src/mediaManifest.ts
 src/projMeta.ts
 
-# 机器本地符号链接：指向外部成片工程的 src/（绝对路径，不进库）。
-# 链接方法见 README「接入成片工程」；未链接时自动使用 proj-stub 降级。
+# Machine-local symlink: points at the src/ of an external film project (absolute path, not committed).
+# See "Connecting a film project" in the README for how to link; with no link the proj-stub fallback is used.
 proj
 
-# public/ 全部由 scripts/open.mjs / gen-index.mjs 按本机链接生成
+# public/ is generated entirely by scripts/open.mjs / gen-index.mjs from local links
 public/*
 !public/.gitkeep
 
-# 导入 vs 原片逐帧对照产物（scripts/parity.mjs）
+# Frame-by-frame comparison output of import vs original (scripts/parity.mjs)
 .parity/
 
-# scripts/check-demo.mjs 单卡自检的临时入口
+# Temporary entry files of the single-card self-check in scripts/check-demo.mjs
 .check/

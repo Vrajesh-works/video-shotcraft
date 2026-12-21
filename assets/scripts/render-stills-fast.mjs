@@ -1,15 +1,15 @@
-// render-stills-fast.mjs — 单浏览器复用批量抽取预览静帧（~1.8s / 5 帧）
-// 替代并发多条 `npx remotion still` CLI（每次单独拉起完整 Chrome + HTTP 服务会抢占 CPU）。
+// render-stills-fast.mjs: batch-extract preview stills by reusing a single browser (~1.8s / 5 frames)
+// Replaces running several `npx remotion still` CLIs in parallel (each one launches a full Chrome + HTTP server and competes for CPU).
 //
-// 用法（在 Remotion 工程根目录执行）：
+// Usage (run from the Remotion project root):
 //   node render-stills-fast.mjs <entryOrBuildDir> <compositionId> <outDir> [options] <frame>:<file.png> [...]
 //
-// 选项：
-//   --bundle-dir=<dir>         传入源码入口时全量刷新到此目录，默认 build；只能替换空目录或 Remotion bundle
-//   --props=<pathOrJson>       JSON 文件路径或内联 JSON 字符串，作为 inputProps（跨平台推荐写 .json 文件）
-//   --browser-executable=<p>   指定 Chrome / chrome-headless-shell 可执行文件路径（也可设 REMOTION_BROWSER_EXECUTABLE）
+// Options:
+//   --bundle-dir=<dir>         fully refreshed into this directory when a source entry is passed, default build; can only replace an empty directory or a Remotion bundle
+//   --props=<pathOrJson>       JSON file path or inline JSON string, used as inputProps (a .json file is recommended for cross-platform use)
+//   --browser-executable=<p>   path to the Chrome / chrome-headless-shell executable (can also be set with REMOTION_BROWSER_EXECUTABLE)
 //
-// 示例：
+// Example:
 //   node render-stills-fast.mjs src/index.ts AiflPromo out/qa 30:hook.png 120:cta.png
 //   node render-stills-fast.mjs build AiflPromo out/qa --props=props-en.json 30:hook-en.png 120:cta-en.png
 

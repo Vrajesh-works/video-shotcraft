@@ -1,60 +1,60 @@
 ---
 name: icon-field-colorize
-一句话: 灰阶小图标点阵错峰浮现铺满全屏，停一拍后多道品牌色横带波纹极快向下扫翻全场——"功能全景先摆满，品牌一瞬间点亮"的开场/收束卡
-适用: 开场铺陈产品能力面（图标=功能宇宙）再一举打上品牌色；功能集合页、生态/集成规模展示、片头 logo 前垫场
-时长: 浮现 ~45f 错峰 + 静置 ~10f + 翻色 12–45f + 终态静置；全段 3–6s（demo 170f：翻色走 30f 档 + 标题落版 + 终态 hold 1s）
-能量: 中（浮现是铺垫，翻色瞬间是唯一爆点）
-标签: ui-entrance、outro
+summary: A dot-matrix of grayscale small icons surfaces staggered to fill the whole screen, holds one beat, then several brand-color horizontal bands sweep very fast down across the whole field in ripples. An opener/closer card of "lay out the full feature panorama first, light up the brand in an instant".
+use_when: An opener that lays out the breadth of product capability (icon = feature universe) and then stamps the brand color on it in one stroke; feature-collection pages, ecosystem/integration scale showcases, a pad before the title logo
+duration: surfacing ~45f staggered + rest ~10f + recolor 12-45f + final rest; the whole passage 3-6s (demo 170f: recolor on the 30f setting + title landing + final hold 1s)
+energy: Medium (the surfacing is the setup, the recolor instant is the only burst)
+tags: ui-entrance, outro
 ---
 
-## 意图
-先用灰阶把"多"摆足——上百个小图标错峰浮进来铺满画面，灰阶保证
-读作背景纹理不抢戏；停一拍让观众意识到"摆满了"，然后品牌色以
-横带波纹形式极快扫过全场，灰世界一瞬间被点亮。命门在**翻色不是
-同帧硬翻**：原片实测是 ~0.5s 内多道色波依次向下快扫（蓝先覆盖全场，
-橙/绿/红依次覆盖更低行带），终态呈四色横带分层——波纹感让"点亮"
-有方向和速度，硬翻只读作换了张图。
+## Intent
+First use grayscale to lay out "many" in full: over a hundred small icons float in staggered to fill the frame, with grayscale guaranteeing
+they read as background texture and do not steal the scene; hold one beat so viewers realize "it's all laid out", then the brand color
+sweeps across the whole field very fast in the form of horizontal band ripples, and the gray world is lit up in an instant. The lifeline is that **the recolor is not
+a same-frame hard flip**: measured on the source clip, several color waves sweep down in order within ~0.5s (blue first covers the whole field,
+then orange/green/red in turn cover lower row bands), and the final state is four-color horizontal bands in layers. The ripple feel gives the "lighting up"
+a direction and a speed, while a hard flip just reads as swapping in another picture.
 
-## 动效核心
-- 图标场：150–200 个小图标网格排布（行间半格错位），灰阶 3–4 档
-  随机；mulberry32 定分组/灰度/形状；demo 把图标装进键帽式圆角方块——暗场里
-  灰阶 = "还没通电"的深色键帽（暖黑底、发丝边、顶沿受光、暗灰字形），
-  翻色 = 通电：整块变成发光色块 + 深色字形 + 同色泛光
-- 浮现批次按离画面中心距离（75%）+ 噪声分组，读作从中心向外铺开
-- 浮现：分 10 批错峰淡入（批间 4.4f + 批内 ≤3f 抖动），每个带
-  0.6→1.06→1 微弹（overshoot 一次过冲回落）+ 上浮 10px
-- 静置一拍（~18f）：让"铺满"被读到；最后 10f 整场压暗 12% 作蓄力（吸气），第一道波到达时回满
-- 翻色：多道色波按行推进，行差 ~1.4f + 列微倾 0.25f + 每图标 ≤1.5f
-  抖动（斜切波前沿，不是整行同帧）；每道波从自己的起始行向下覆盖，
-  后波覆盖更低行带 → 终态多色横带
-- 单枚翻色 4f：新色**自上而下 clip 灌满**键帽（与波方向一致，不做透明度混合）+ 1.22x 正弦 pop，
-  灌满后一记 5f 的 screen 白闪 + 泛光过冲，给波前沿"通电"的质感
-- 光溢出：每行亮起后身后舞台染上同色横向光带（强度 = 该行已亮比例），整片原野真的亮起来
-- 落版：光稳定后中心起一层径向暗幕（只压中心，四周光保留），video-shotcraft 字标（眉题位）+ 两行 132px 标题「Every shot, / one place.」逐词升起；第二行别超过暗幕宽度，否则字边压在亮键帽上
+## Motion core
+- Icon field: 150-200 small icons laid out on a grid (rows offset by half a cell), grayscale in 3-4 levels
+  randomized; mulberry32 decides grouping/gray level/shape; the demo puts the icons into keycap-style rounded squares. On a dark stage
+  grayscale = a dark keycap that is "not yet powered" (warm black base, hairline edge, lit top rim, dark gray glyph),
+  and the recolor = powering on: the whole block becomes a glowing color block + dark glyph + same-color bloom
+- Surfacing batches are grouped by distance from the frame center (75%) + noise, reading as spreading outward from the center
+- Surfacing: fades in over 10 staggered batches (4.4f between batches + <=3f jitter within a batch), each carrying
+  a 0.6->1.06->1 micro bounce (overshoot once and fall back) + 10px float up
+- One rest beat (~18f): lets "it's all laid out" be read; during the last 10f the whole field dims 12% as a wind-up (an inhale) and returns to full when the first wave arrives
+- Recolor: several color waves advance by row, row offset ~1.4f + column slight tilt 0.25f + per-icon <=1.5f
+  jitter (a slanted wavefront, not a whole row on the same frame); each wave covers downward from its own start row,
+  and later waves cover lower row bands -> a multi-color horizontal band final state
+- Single-icon recolor 4f: the new color **fills the keycap top-down by clip** (consistent with the wave direction, no opacity blending) + a 1.22x sine pop,
+  after filling a 5f screen white flash + bloom overshoot gives the wavefront the "powered on" texture
+- Light spill: after each row lights up, the stage behind it is tinted with a horizontal band of the same-color light (intensity = the fraction of that row already lit), so the whole field really lights up
+- Landing: once the light stabilizes a radial dark scrim rises at the center (it presses only the center, light around the edges is kept), the vmotion wordmark (eyebrow position) + two lines of 132px title "Every shot, / one place." rise word by word; the second line must not exceed the scrim's width, otherwise the text edge lands on lit keycaps
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 图标数 | 170（17×10 @1080p，格距 108×106，键帽 66px） | <100 读不出"原野"；>250 单个太小翻色 pop 看不见 |
-| 浮现总长 | ~48f（10 批 × 4.4f + 尾批淡入 7f） | 太快读作闪现；>60f 观众等不及爆点 |
-| 翻色总长 | 原片 ~12f 全场完成；demo ~30f | 越快越爆；教学/慢节奏场合才拉长 |
-| 波数与色 | 4 道，同色系日出渐变（金 → 琥珀 → 橙 → 珊瑚红） | 1 道=单色点亮也成立；四色跨色相（蓝/橙/绿/红）读作彩虹，同色系分段更像品牌 |
-| 行差 | 1.4f/行 + 列 0.25f 微倾 | 行差 >3f 波读作逐行扫描仪；0 = 硬翻 |
-| 翻色 pop | 1.22x 正弦 4f + clip 灌满 | 无 pop 波前沿读不出来；>1.4x 图标互相打架 |
+| Icon count | 170 (17x10 @1080p, cell pitch 108x106, keycap 66px) | <100 does not read as a "field"; >250 and individual icons are too small for the recolor pop to be seen |
+| Total surfacing length | ~48f (10 batches x 4.4f + last batch fade-in 7f) | Too fast reads as a flash-in; >60f and viewers cannot wait for the burst |
+| Total recolor length | source clip ~12f for the whole field; demo ~30f | The faster the bigger the burst; only stretch it for teaching / slow-paced occasions |
+| Wave count and colors | 4 waves, a same-hue sunrise gradient (gold -> amber -> orange -> coral red) | 1 wave = a single-color light-up also works; four colors spanning hues (blue/orange/green/red) read as a rainbow, while same-hue segments look more like a brand |
+| Row offset | 1.4f/row + column 0.25f slight tilt | A row offset >3f makes the wave read as a row-by-row scanner; 0 = hard flip |
+| Recolor pop | 1.22x sine 4f + clip fill | Without the pop the wavefront cannot be read; >1.4x and the icons collide with each other |
 
-## 已知坑
-- demo 在手绘简笔图标上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 翻色别用透明度交叉淡入：暖色半透明叠在暗底上会过一段橄榄/灰泥色（判例），用 clip 擦入；
-  白闪也要等新色盖满后再起，否则半透明叠层上的白闪发灰
-- **翻色不许同帧硬翻**——原片密帧核实为多道波纹快扫（bear-app
-  25fps 密帧：蓝→橙/绿/红约 0.5s 内完成），硬翻读作换图无"点亮"感
-- 图标需可辨认的实心简笔形（心/星/闪电/对勾…）；抽象色块读不出
-  "功能宇宙"语义
-- 与 theme-switch-moves 分工：那张是 UI 界面明暗主题切换；本卡
-  是装饰性图标场的品牌色点亮，不承载界面语义
+## Known pitfalls
+- The demo was tuned on hand-drawn stick icons. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- Do not recolor with an opacity cross-fade: a warm semi-transparent color over a dark base passes through an olive/plaster tone (precedent), so wipe in with a clip;
+  the white flash must also start only after the new color has fully covered, otherwise a white flash on a semi-transparent overlay turns gray
+- **The recolor must not be a same-frame hard flip**: dense-frame verification of the source clip shows several fast-sweeping ripples (bear-app
+  25fps dense frames: blue -> orange/green/red completed within about 0.5s), and a hard flip reads as swapping the picture with no "light-up" feel
+- Icons need recognizable solid stick shapes (heart/star/lightning/check...); abstract color blocks cannot read
+  the "feature universe" semantics
+- Division of labor with theme-switch-moves: that card is a light/dark theme switch of a UI interface; this card
+  is a brand-color light-up of a decorative icon field, carrying no interface semantics
 
-## 参考实现
+## Reference implementation
 demos/opening/icon-field-colorize/
-（IconFieldColorize.tsx）
-原片出处：bear-app.mp4 ≈0.0–3.0s
+(IconFieldColorize.tsx)
+Source clip: bear-app.mp4 ~0.0-3.0s

@@ -1,5 +1,5 @@
 {
-  "name": "video-shotcraft-tests",
+  "name": "vmotion-tests",
   "private": true,
   "description": "Unit tests for assets/lib/helpers pure functions",
   "scripts": {

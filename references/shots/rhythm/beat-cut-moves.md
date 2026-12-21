@@ -1,50 +1,50 @@
 ---
 name: beat-cut-moves
-一句话: 硬切当节拍乐器——连闪定格：三次白闪各硬切同一画面的一个裁切（全景→卡片→特写），快门余韵沉降后停在特写收束
-适用: 高光段落把"切"本身打成鼓点；颁奖连拍式的仪式感、关键信息的加冕
-时长: 全程 140f ≈4.7s（活素材 30f + 三闪 + hold 70f）
-能量: 高
-标签: transition
+summary: Hard cuts as a percussion instrument. A burst-flash freeze: three white flashes each hard-cut to a different crop of the same picture (wide -> card -> close-up), the shutter afterglow settles, and it comes to rest on the close-up.
+use_when: Highlight passages where the "cut" itself is played as a drumbeat; the ceremony of an awards-style burst, the coronation of key information
+duration: whole piece 140f ~4.7s (live footage 30f + three flashes + hold 70f)
+energy: High
+tags: transition
 ---
 
-## 意图
-库内节奏词汇一直只管"一条运动内"的速率（speed-ramp-freeze 是同一条 take
-里定格再解冻）和"落定后停多久"（R 系呼吸判例），没有词管**多镜之间切点
-怎么排**。本卡补这一块：硬切不做任何过渡，切点间隔本身就是乐谱——
-三次白闪、间隔渐紧（22f→18f），读作快门连拍（A）。与 R 系不
-冲突：R 管落定后的停，本卡管切点排布，切串结束必须接足量 hold 把
-呼吸还回去。注意这是刻意的例外——节奏偏好判例是单向"放慢"，硬切
-串切得越狠，切完的 hold 要比平常更长。
+## Intent
+The library's rhythm vocabulary has only ever covered the rate "within a single motion" (speed-ramp-freeze freezes and then unfreezes within the same take)
+and "how long to stay after settling" (the R-series breathing precedent); no word covers **how to arrange the cut points between multiple shots**.
+This card fills that gap: a hard cut has no transition at all, and the interval between cut points is itself the score:
+three white flashes with a tightening interval (22f->18f), reading as a shutter burst (A). It does not conflict with the R series:
+R governs the stay after settling, this card governs the arrangement of cut points, and when the cut string ends it must be followed by a sufficient hold to
+give the breathing back. Note that this is a deliberate exception: the rhythm preference precedent is one-way "slow down", and the harder
+the cut string cuts, the longer the hold after the cuts must be than usual.
 
-## 选型
-| 式 | 做法 | 适用 |
+## Choosing a form
+| Form | Approach | Use for |
 |----|------|------|
-| A paparazzi-flash 连闪定格 | 三次白闪各硬切同素材不同裁切（全景→卡片特写→「Take 1」特写），闪前对焦框锁定下一张裁切，快门余韵沉降，第三闪停在特写收束（demo：video-shotcraft 的「Shot of the Year」奖牌卡，背板是 video-shotcraft 标志 / 字标平铺） | 高光时刻仪式感：颁奖连拍、关键数字 / 关键句的加冕 |
+| A paparazzi-flash burst freeze | Three white flashes each hard-cut to a different crop of the same footage (wide -> card close-up -> "Take 1" close-up); before each flash a focus frame locks onto the next crop, the shutter afterglow settles, and the third flash rests on the close-up (demo: the vmotion "Shot of the Year" award card, with a backdrop of tiled vmotion marks / wordmarks) | The ceremony of a highlight moment: an awards burst, the coronation of a key number / key sentence |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 三闪切点 | 30/52/70（间隔 22f→18f 渐紧），闪前 30f 慢推"活素材"（背板上别家相机的小闪光）衬托闪后定格 | 闪前必须是活的，全片死素材三闪读不出"定格" |
-| 白闪层 | 每闪 opacity 0.95→0 走 4f ease-out 衰减；闪帧 ±2px seed 哈希全屏抖动 | 0.95 起步才有闪光灯的爆点；衰减 >6f 变柔光转场，失去快门感 |
-| 快门余韵 | 切入视图 scale 1.03→1 走 6f ease-out 回落 + −16px 沉降归零 | 余韵是"被拍到晃了一下"；去掉后三闪读作幻灯片翻页 |
-| 三裁切 | 同一画面换 CSS zoom 焦点：1.0 全景 / 1.6 卡片 / 2.8 特写（「Take 1」） | 层层逼近有叙事方向；乱序（特写→全景→特写）读作剪错；裁切边缘别切到半行字 |
-| 对焦预备 | 下一闪前 8f 对焦框从 1.3 倍收到下一张裁切范围（屏幕坐标投影），闪前 3f 转香槟色锁定 | 这是"预备拍"：观众提前知道下一张拍哪里，闪光才像被按下的快门 |
-| 末段收束 | 第三闪后特写 hold 70f，只有 1→1.015 极缓推近 + HUD「SAVED」淡入 | 三闪是重击，hold 要给足平常两倍以上；定格是照片，不加画内运动 |
+| Three flash cut points | 30/52/70 (interval 22f->18f tightening), before the flash a 30f slow push on "live footage" (small flashes of other cameras on the backdrop) sets off the post-flash freeze | The part before the flash must be alive; three flashes over dead footage the whole piece cannot read as a "freeze" |
+| White flash layer | each flash opacity 0.95->0 decaying over 4f ease-out; on the flash frame +-2px seed-hash full-screen jitter | Starting at 0.95 gives the burst of a flash bulb; a decay >6f becomes a soft-light transition and loses the shutter feel |
+| Shutter afterglow | the cut-in view scale 1.03->1 settles back over 6f ease-out + a -16px sink to zero | The afterglow is "got shaken when photographed"; remove it and the three flashes read as slideshow page turns |
+| Three crops | the same picture with a CSS zoom focus change: 1.0 wide / 1.6 card / 2.8 close-up ("Take 1") | Closing in layer by layer has a narrative direction; out of order (close-up -> wide -> close-up) reads as a cutting error; crop edges must not slice a line of text in half |
+| Focus preparation | 8f before the next flash the focus frame tightens from 1.3x to the next crop range (screen-coordinate projection), turning champagne color and locking 3f before the flash | This is the "get ready to shoot": viewers know in advance where the next shot is taken, so the flash feels like a pressed shutter |
+| Final-segment settle | after the third flash the close-up holds 70f, with only a very slow push 1->1.015 + the HUD "SAVED" fading in | The three flashes are heavy blows, so the hold must be at least twice the usual; the freeze is a photograph, so add no in-picture motion |
 
-## 已知坑
-- **demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验**
-- **声音强依赖**手法：切点必须钉在音轨拍点上，每闪一声快门咔嚓，
-  无声版只剩画面乱跳；钉帧走 sound-design.md §4.5 相对 shot 起点，不钉绝对帧
-- 三个裁切要是"同一画面的层层逼近"而非三个无关画面——观众要在连闪
-  中始终认得这是谁；跨产品/跨场景的素材别用这式
-- 切串全片 ≤1 次（P4 克制原则）：这是全片最响的一记，第二次出现
-  第一次就白打了
-- 节奏偏好判例是单向"放慢"，本卡是刻意例外——切完的 hold（70f）
-  是底线不是建议，宁多勿少
-- 真硬切 = frame 落区间渲染对应视图，无任何过渡帧；手滑加 2f 交叉
-  淡化就不是硬切了，节拍感立即糊掉
+## Known pitfalls
+- **The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production**
+- This technique is **strongly dependent on sound**: the cut points must be pinned to the beat points of the audio track, one shutter click per flash,
+  and a silent version is just the picture jumping around; pin frames relative to the shot start per sound-design.md section 4.5, not to absolute frames
+- The three crops must be "the same picture closing in layer by layer", not three unrelated pictures: viewers must always recognize
+  who this is throughout the burst; do not use this form with footage across products/scenes
+- At most 1 cut string per piece (P4 restraint principle): this is the loudest hit of the piece, and when it appears a second time
+  the first was wasted
+- The rhythm preference precedent is one-way "slow down", and this card is a deliberate exception: the hold after the cuts (70f)
+  is a floor, not a suggestion, so err on the side of more
+- A true hard cut = the frame falls in an interval and renders the corresponding view, with no transition frames at all; if you slip in a 2f cross-
+  fade it is no longer a hard cut and the beat feel blurs immediately
 
-## 参考实现
+## Reference implementation
 demos/rhythm/beat-cut-moves/
-（PaparazziFlash.tsx）
+(PaparazziFlash.tsx)

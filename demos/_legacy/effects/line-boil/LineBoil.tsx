@@ -1,19 +1,19 @@
-// 线条沸腾（line-boil）——手绘动画 line boil 质感：静止线稿在"沸腾段"
-// 边缘逐帧微颤，像手绘逐帧描线的抖动。SVG filter feTurbulence(baseFrequency
-// 0.015, numOctaves 2, seed = Math.floor(f/3) 每 3 帧阶梯换) + feDisplacementMap
-// scale=8（原案 3–6 已按可感性加码）作用于大标题 "ALIVE" 与描边卡整层。
-// 结构靠"对比"可感：先静止（干净版）→ 沸腾 → 摘罩回静止；判例：feTurbulence
-// 收尾必须整个 filter 移除（沸腾段外根本不渲染 filter 与 SVG def），
-// 105f 起逐帧完全相同，真静止 ≥35f。
-// 关键帧：0–35 完全静止(boil off) → 35–105 沸腾(boil on, seed 每 3 帧一换)
-// → 105 摘罩 → 105–140 真静止(boil off)。
+// Line boil (line-boil): the hand-drawn animation "line boil" texture: still line art jitters slightly at the edges
+// every frame during the "boil" section, like the wobble of hand-traced frames. SVG filter feTurbulence (baseFrequency
+// 0.015, numOctaves 2, seed = Math.floor(f/3), stepping every 3 frames) + feDisplacementMap
+// scale=8 (the original 3-6 was boosted so it is noticeable) applies to the big "ALIVE" title and the whole outlined card layer.
+// The structure reads through contrast: still (clean) first -> boil -> remove the filter and return to still. Precedent: feTurbulence
+// must be removed entirely at the end (outside the boil section the filter and the SVG def are not rendered at all),
+// identical frame by frame from 105f on, fully still for at least 35f.
+// Keyframes: 0-35 fully still (boil off) -> 35-105 boil (boil on, seed changes every 3 frames)
+// -> 105 remove the filter -> 105-140 fully still (boil off).
 import React, { useId } from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { G, TitleBlock } from '../../_fixtures/Fixtures';
 
 const BOIL_START = 35;
 const BOIL_END = 105;
-const BOIL_SCALE = 8; // 原案 3–6 已按可感性加码；QA 看不出再加到 12
+const BOIL_SCALE = 8; // the original 3-6 was boosted for visibility; raise to 12 if QA cannot see it
 
 const CornerTag: React.FC<{ text: string; opacity: number }> = ({ text, opacity }) => (
   <div
@@ -39,14 +39,14 @@ const CornerTag: React.FC<{ text: string; opacity: number }> = ({ text, opacity 
 
 export const LineBoil: React.FC = () => {
   const f = useCurrentFrame();
-  // 滤镜 ID 按实例生成，多实例同场不串引（useId 的 «:» 在 url() 里非法，需清洗）
+  // filter ID is generated per instance so multiple instances on stage do not collide (the ":" from useId is illegal in url() and must be sanitized)
   const boilId = `boil-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const boiling = f >= BOIL_START && f < BOIL_END;
-  // seed 每 3 帧阶梯换 → 8~10Hz 的手绘颤动感；帧确定，无随机源
+  // seed steps every 3 frames -> an 8-10Hz hand-drawn jitter feel; frame-deterministic, no random source
   const seed = Math.floor(f / 3);
 
-  // 角标：boil on 只在沸腾段淡入淡出；boil off 与之互补。
-  // 全部过渡在 105f 前完成 → 105–140 逐帧完全相同
+  // corner badge: "boil on" fades in and out only during the boil section; "boil off" is its complement.
+  // all transitions finish before 105f -> 105-140 is identical frame by frame
   const onOp = interpolate(f, [35, 40, 100, 105], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -55,7 +55,7 @@ export const LineBoil: React.FC = () => {
 
   return (
     <div style={{ width: 1920, height: 1080, background: G.bg, position: 'relative', overflow: 'hidden' }}>
-      {/* 沸腾段才渲染 filter 定义——摘罩即整个 SVG def 消失，收尾天然真静止 */}
+      {/* render the filter definition only during the boil section: removing the filter removes the whole SVG def, so the ending is naturally fully still */}
       {boiling && (
         <svg width={0} height={0} style={{ position: 'absolute' }}>
           <defs>
@@ -79,12 +79,12 @@ export const LineBoil: React.FC = () => {
         </svg>
       )}
 
-      {/* 手法名标签：不入滤镜层，作为静止参照物 */}
+      {/* technique name label: kept out of the filter layer as a still reference */}
       <div style={{ position: 'absolute', left: 120, top: 96 }}>
         <TitleBlock text="LINE BOIL" size={54} />
       </div>
 
-      {/* 被沸腾的整层：大标题 + 描边卡 */}
+      {/* the layer that boils: big title + outlined card */}
       <div
         style={{
           position: 'absolute',
@@ -109,7 +109,7 @@ export const LineBoil: React.FC = () => {
         >
           ALIVE
         </div>
-        {/* 描边卡：透明底 3px ink 描边 520×300 圆角框 + 几条灰线 */}
+        {/* outlined card: transparent fill, 3px ink outline, 520x300 rounded frame + a few gray lines */}
         <div
           style={{
             width: 520,
@@ -134,7 +134,7 @@ export const LineBoil: React.FC = () => {
         </div>
       </div>
 
-      {/* 状态角标：沸腾段 boil on，静止段 boil off */}
+      {/* status badge: "boil on" during the boil section, "boil off" during the still sections */}
       <CornerTag text="boil on" opacity={onOp} />
       <CornerTag text="boil off" opacity={offOp} />
     </div>

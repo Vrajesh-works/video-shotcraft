@@ -1,11 +1,11 @@
-// 目录链接：Windows 用 junction（无需管理员 / 开发者模式），其他平台照旧符号链接。
+// Directory links: Windows uses a junction (no admin rights or developer mode needed); other platforms use a plain symlink.
 import { existsSync, lstatSync, readFileSync, statSync, symlinkSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const linkDir = (target, linkPath) =>
   symlinkSync(target, linkPath, process.platform === "win32" ? "junction" : undefined);
 
-// core.symlinks=false 时 git 把符号链接签出成写着目标路径的普通文件：换回目录链接
+// With core.symlinks=false git checks a symlink out as a plain file holding the target path: turn it back into a directory link
 export const restoreGitSymlink = (linkPath) => {
   if (!lstatSync(linkPath).isFile()) return false;
   const target = readFileSync(linkPath, "utf8").trim();

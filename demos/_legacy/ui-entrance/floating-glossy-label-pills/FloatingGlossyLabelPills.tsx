@@ -1,36 +1,36 @@
-// floating-glossy-label-pills — Glossy Pills Carousel 高光胶囊横滑走廊（motion-lab 定稿转原生 Remotion）
-// 白底四角强调色雾霭，四块浅灰 dashboard 占位 mockup（三栏卡片 / 折线图仪表盘 /
-// 列表表格 / 表单+开关列表）横向排队，各顶一枚高光强调色胶囊标签（Feature A–D）；
-// 轨道环形循环，任一拍居中面板左右都露出相邻面板边缘。开场有上一拍收尾余量
-// （偏左 11px 缓归位），随后轨道三拍向右换位（t≈0.20/0.483/0.688，inOutCubic，
-// 第一拍带长尾）——居中者放大清晰，两侧缩至 0.62、下沉变淡微模糊；t≈0.717 黑色
-// 描白边光标右上硬现，减速斜滑向左下，t≈0.90 停在末位胶囊右端。
-// 整卡唯一色相来源是 ACCENT 及其深浅档，按项目品牌色替换即换肤。
-// 设计坐标 480×270（DesignStage 等比放大），参数表数值以此坐标系标定。
+// floating-glossy-label-pills: Glossy Pills Carousel, a corridor of glossy pills sliding sideways (motion-lab final, ported to native Remotion)
+// White background with accent-color haze in the four corners; four light-gray dashboard placeholder mockups (three-column cards / line-chart dashboard /
+// list table / form + switch list) queue horizontally, each topped with a glossy accent-color pill label (Feature A-D);
+// they cycle on a ring orbit, so at any beat the centered panel shows the edges of its neighbors on both sides. The opening has leftover motion from the previous beat
+// (11px to the left, easing into place), then the orbit steps right three times (t~0.20/0.483/0.688, inOutCubic,
+// the first beat with a long tail): the centered panel is enlarged and sharp, the side ones shrink to 0.62, sink, fade and blur slightly; at t~0.717 a black
+// cursor with a white outline hard-appears at the top right, decelerates while sliding diagonally to the bottom left, and at t~0.90 stops at the right end of the last pill.
+// The only hue source of the whole card is ACCENT and its tints and shades; replace it with the project's brand color to re-skin.
+// Design coordinates 480x270 (DesignStage scales proportionally); the parameter table values are calibrated in this coordinate system.
 import React from 'react';
 import { DesignStage, E, lerp, rand, seg, useT } from '../../_fixtures/Motion';
 
 export const FLOATING_GLOSSY_LABEL_PILLS_DURATION = 120; // 4000ms @30fps
 
-// ── 模板强调色：实际使用时按项目品牌色替换这一组变量 ──
-const ACCENT = '#7a8699'; // 中性蓝灰做默认演示色
+// -- Template accent color: when used for real, replace this group of variables with the project's brand color --
+const ACCENT = '#7a8699'; // neutral blue-gray as the default demo color
 const ACCENT_LIGHT = '#a8b2c0', ACCENT_DEEP = '#4c5666';
 const A_RGB = '122,134,153', AL_RGB = '168,178,192', AD_RGB = '76,86,102';
 const F = '-apple-system,BlinkMacSystemFont,sans-serif';
 
-// 逐帧实测（480×270 裁切系）：
-//   居中面板 x 105-357（W≈252）、top=75，下缘正好压住画面底 → 真高 H≈195
-//   邻位（静止）面板 x -70..86（缩到 0.62）、top=126 → 缩放 + 下沉 51px
-//   相邻两块中心距 SP≈232
-// 内部 UI 按 330×255 的内容坐标书写，再整体等比 scale 到 252×195
+// Measured frame by frame (480x270 crop system):
+//   centered panel x 105-357 (W~252), top=75, bottom edge exactly presses the bottom of the frame -> true height H~195
+//   neighbor (resting) panel x -70..86 (scaled to 0.62), top=126 -> scale + sink of 51px
+//   center distance between two adjacent panels SP~232
+// inner UI is written in 330x255 content coordinates, then uniformly scaled to 252x195
 const CW = 330, CH = 255, CS = 252 / CW;
 const W = Math.round(CW * CS), H = Math.round(CH * CS), SP = 232;
 const PANEL_TOP = 75;
 
-// ── 通用占位（wireframe / skeleton）零件：全部只用灰条 + 色块，不写具体文案 ──
+// -- Generic placeholder (wireframe / skeleton) parts: only gray bars + color blocks, no specific copy --
 const TITLE = '#a8adb5', TEXT = '#d4d7dd', FAINT = '#e3e5ea', LINE = '#eceef1';
 
-// 骨架条：默认圆角 min(h/2, 3)
+// skeleton bar: default corner radius min(h/2, 3)
 const Skel: React.FC<{ x: number; y: number; w: number; h: number; col: string; r?: number }> = ({ x, y, w, h, col, r }) => (
   <div
     style={{
@@ -45,7 +45,7 @@ const Skel: React.FC<{ x: number; y: number; w: number; h: number; col: string; 
   />
 );
 
-// 窗口顶栏：强调色方块 + 字标灰条 + 右侧两枚圆点（各页面通用 chrome）
+// window top bar: accent square + wordmark gray bar + two dots on the right (generic chrome shared by all pages)
 const Topbar: React.FC = () => (
   <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: 16, background: '#fff', borderBottom: '1px solid #eceef1', zIndex: 1 }}>
     <Skel x={8} y={4} w={8} h={8} col={ACCENT} r={2} />
@@ -55,7 +55,7 @@ const Topbar: React.FC = () => (
   </div>
 );
 
-// 左侧导航：一条高亮项 + 若干灰条
+// left navigation: one highlighted item + several gray bars
 const Sidebar: React.FC = () => (
   <div style={{ position: 'absolute', left: 0, top: 16, width: 70, height: 'calc(100% - 16px)', background: '#f7f8f9', borderRight: '1px solid #eceef1' }}>
     <Skel x={8} y={8} w={36} h={8} col={ACCENT} />
@@ -65,7 +65,7 @@ const Sidebar: React.FC = () => (
   </div>
 );
 
-// 1) 三栏卡片占位（居中标题 + 三张卡：标题条/大字块/文本骨架/按钮块）
+// 1) Three-column card placeholder (centered title + three cards: title bar / big text block / text skeleton / button block)
 const BCards: React.FC = () => (
   <>
     <Topbar />
@@ -84,7 +84,7 @@ const BCards: React.FC = () => (
   </>
 );
 
-// 2) 仪表盘占位（四枚数值卡 + 折线图占位）
+// 2) Dashboard placeholder (four metric cards + line chart placeholder)
 const BDash: React.FC = () => (
   <>
     <Topbar />
@@ -109,7 +109,7 @@ const BDash: React.FC = () => (
   </>
 );
 
-// 3) 列表 / 表格占位（小统计条 + 多行骨架 + 状态色块）
+// 3) List / table placeholder (small stat bar + multiple skeleton rows + status color blocks)
 const BTable: React.FC = () => (
   <>
     <Topbar />
@@ -123,7 +123,7 @@ const BTable: React.FC = () => (
     {Array.from({ length: 7 }, (_, i) => (
       <div key={i} style={{ position: 'absolute', left: 84, top: 78 + i * 22, width: 232, height: 18, borderBottom: '1px solid #f0f1f4' }}>
         <Skel x={0} y={6} w={70 + rand(i + 21) * 60} h={5} col={TEXT} />
-        {/* 状态色块保留功能色（异常淡红 / 正常淡绿） */}
+        {/* status color blocks keep functional colors (error light red / normal light green) */}
         <Skel x={172} y={4} w={26} h={9} col={i % 2 ? '#f2d6d6' : '#cdeccf'} r={4} />
         <div style={{ position: 'absolute', left: 226, top: 6, width: 6, height: 6, borderRadius: '50%', background: '#28c06a' }} />
       </div>
@@ -131,7 +131,7 @@ const BTable: React.FC = () => (
   </>
 );
 
-// 4) 表单 + 开关列表占位（左侧字段框，右侧头像色块行 + 开关）
+// 4) Form + switch list placeholder (field boxes on the left, avatar color-block rows + switches on the right)
 const BForm: React.FC = () => (
   <>
     <Topbar />
@@ -156,7 +156,7 @@ const BForm: React.FC = () => (
         <div style={{ position: 'absolute', left: 0, top: 3, width: 13, height: 13, borderRadius: '50%', background: `hsl(${212 + i * 4},14%,${56 + i * 5}%)` }} />
         <Skel x={19} y={3} w={48} h={4} col="#c2c6cc" />
         <Skel x={19} y={11} w={32} h={4} col={FAINT} />
-        {/* 开关保留功能色（开=蓝 / 关=灰） */}
+        {/* switches keep functional colors (on = blue / off = gray) */}
         <div style={{ position: 'absolute', right: 0, top: 4, width: 18, height: 10, borderRadius: 6, background: i % 2 ? '#d6d9de' : '#2f7de1' }}>
           <div style={{ position: 'absolute', top: 1.5, ...(i % 2 ? { left: 1.5 } : { right: 1.5 }), width: 7, height: 7, borderRadius: '50%', background: '#fff' }} />
         </div>
@@ -165,7 +165,7 @@ const BForm: React.FC = () => (
   </>
 );
 
-// 四组：胶囊 + 占位 mockup 横向排队（i 越大越靠左，滑入中央越晚），轨道循环
+// four groups: pill + placeholder mockup queued horizontally (the larger i is, the further left, and the later it slides to the center), orbit cycles
 const GROUPS: { txt: string; Body: React.FC }[] = [
   { txt: 'Feature A', Body: BCards },
   { txt: 'Feature B', Body: BDash },
@@ -173,24 +173,24 @@ const GROUPS: { txt: string; Body: React.FC }[] = [
   { txt: 'Feature D', Body: BForm },
 ];
 
-// 雾块静态参数（位置 / 颜色）
+// static haze parameters (position / color)
 const FOGS = [
   { left: '68%', top: '8%', rgb: AD_RGB },
   { left: '4%', top: '60%', rgb: A_RGB },
   { left: '40%', top: '82%', rgb: AL_RGB },
 ];
 
-// 轨道三拍：起点 t≈0.20 / 0.483 / 0.688，inOutCubic 缓起→中段冲→缓收；
-// 第一拍明显更慢且带长尾（到 t≈0.48 才完全收住），后两拍干脆些。
+// orbit three beats: start at t~0.20 / 0.483 / 0.688, inOutCubic slow start -> mid-section burst -> slow settle;
+// the first beat is clearly slower with a long tail (fully settled only at t~0.48), the last two are crisper.
 const BEATS = [
-  { b: 0.200, d: 0.185, tail: 0.28 }, // 第 1 位 → 第 2 位
-  { b: 0.483, d: 0.150, tail: 0 },    // 第 2 位 → 第 3 位
-  { b: 0.688, d: 0.150, tail: 0 },    // 第 3 位 → 第 4 位
+  { b: 0.200, d: 0.185, tail: 0.28 }, // slot 1 -> slot 2
+  { b: 0.483, d: 0.150, tail: 0 },    // slot 2 -> slot 3
+  { b: 0.688, d: 0.150, tail: 0 },    // slot 3 -> slot 4
 ];
 
 export const FloatingGlossyLabelPills: React.FC = () => {
   const t = useT();
-  // 开场有上一拍的收尾余量：t=0 时轨道偏左 11px，t≈0.19 归位
+  // the opening has leftover motion from the previous beat: at t=0 the orbit is 11px to the left, back in place at t~0.19
   let trackX = -11 * (1 - seg(t, 0, 0.19, E.outQuart));
   for (const B of BEATS) {
     const p = B.tail
@@ -199,8 +199,8 @@ export const FloatingGlossyLabelPills: React.FC = () => {
     trackX += p * SP;
   }
   const N = GROUPS.length, RING = N * SP;
-  // 光标：t≈0.717 于右上（x≈403,y≈36）一帧硬现，减速斜滑向左下，
-  // t≈0.90 抵达末位胶囊右端附近（x≈281,y≈56）后几乎静止
+  // cursor: at t~0.717 hard-appears for one frame at the top right (x~403,y~36), decelerates while sliding diagonally to the bottom left,
+  // at t~0.90 reaches the area near the right end of the last pill (x~281,y~56) and is almost still
   const cp = seg(t, 0.717, 0.90, E.outQuart);
   return (
     <DesignStage bg="#fbfbfc">
@@ -215,7 +215,7 @@ export const FloatingGlossyLabelPills: React.FC = () => {
       #fbfbfc`,
         }}
       >
-        {/* 漂移雾块 */}
+        {/* drifting haze blocks */}
         {FOGS.map(({ left, top, rgb }, i) => (
           <div
             key={i}
@@ -234,12 +234,12 @@ export const FloatingGlossyLabelPills: React.FC = () => {
         ))}
 
         {GROUPS.map(({ txt, Body }, i) => {
-          // 环形轨道：面板绕 4 位循环，保证任一拍都有左右邻居各露一截在画面边缘
+          // ring orbit: panels cycle through 4 slots, guaranteeing that at any beat a neighbor on each side shows a sliver at the frame edge
           let wx = trackX - i * SP;
           wx = ((wx % RING) + RING * 1.5) % RING - RING / 2;
-          const d = Math.min(1, Math.abs(wx) / SP); // 0=正居中，1=已到邻位
+          const d = Math.min(1, Math.abs(wx) / SP); // 0 = exactly centered, 1 = already at the neighbor slot
           const close = 1 - d;
-          const sc = lerp(close, 0.62, 1);          // 邻位实测缩到 0.62
+          const sc = lerp(close, 0.62, 1);          // measured: neighbors shrink to 0.62
           return (
             <div
               key={i}
@@ -251,13 +251,13 @@ export const FloatingGlossyLabelPills: React.FC = () => {
                 height: 270,
                 marginLeft: -W / 2,
                 transform: `translateX(${wx}px)`,
-                // 邻位（d=1）必须仍清楚可见 —— 原片左右两侧始终露出相邻面板边缘
+                // the neighbor (d=1) must still be clearly visible: the original always shows the edges of adjacent panels on both sides
                 opacity: lerp(Math.min(1, close * 2.4), 0.78, 1),
                 filter: `blur(${d * 1.3}px)`,
                 zIndex: close > 0.5 ? 2 : 1,
               }}
             >
-              {/* 面板：等比缩小 + 顶边随 d 线性下沉（斜率 ≈80px） */}
+              {/* panel: uniform shrink + top edge sinks linearly with d (slope ~80px) */}
               <div
                 style={{
                   position: 'absolute',
@@ -289,8 +289,8 @@ export const FloatingGlossyLabelPills: React.FC = () => {
                   <Body />
                 </div>
               </div>
-              {/* 胶囊：实测中心 y 从 45（居中）沉到 102（邻位），比面板沉得更多，
-                  离心时贴近面板顶边 —— 单独一条更陡的下沉曲线 */}
+              {/* pill: measured center y sinks from 45 (centered) to 102 (neighbor), sinking more than the panel,
+                  staying close to the panel's top edge when off-center: a separate, steeper sink curve */}
               <div
                 style={{
                   position: 'absolute',
@@ -300,7 +300,7 @@ export const FloatingGlossyLabelPills: React.FC = () => {
                   padding: '4px 13px',
                   borderRadius: 999,
                   whiteSpace: 'nowrap',
-                  // 原 cssText 中 font 简写在 line-height:1 之后，实际生效行高为 normal
+                  // in the original cssText the font shorthand comes after line-height:1, so the effective line height is normal
                   font: `700 14px ${F}`,
                   color: '#fff',
                   background: `linear-gradient(180deg,${ACCENT_LIGHT} 0%,${ACCENT} 45%,${ACCENT_DEEP} 100%)`,
@@ -327,7 +327,7 @@ export const FloatingGlossyLabelPills: React.FC = () => {
           );
         })}
 
-        {/* 黑色描白边光标（结尾划向末位胶囊，macOS 指针样式） */}
+        {/* black cursor with a white outline (swipes toward the last pill at the end, macOS pointer style) */}
         <div
           style={{
             position: 'absolute',

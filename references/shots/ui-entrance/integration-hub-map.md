@@ -1,55 +1,40 @@
 ---
 name: integration-hub-map
-一句话: 旧页面一次性快翻 180°（侧棱瞬间亮闪）落成新中枢页，五个集成 app 图标同帧弹现、随即五条彩虹光管同帧齐连，光管内输送脉冲持续流动——"翻开新一页，生态一齐接入"
-适用: 集成/生态能力段（一个产品连一切）；版本翻新叙事（旧页翻成新页）；暗场霓虹调性的功能高潮
-时长: 前摇 ~0.5s + 快翻 ~1.2s + 图标齐现 → 光管齐连两拍 ~0.7s + 输送呼吸 ≥1.5s；全段 4.5–5s
-能量: 中高（翻面是爆点，输送段是余韵）
-标签: effects
+summary: The old page flips 180 degrees in one fast turn (the side edge flashes bright for an instant) and lands as the new hub page. Five integration app icons pop in on the same frame, then five rainbow light pipes connect on the same frame, and delivery pulses keep flowing inside the pipes: "turn to a new page, and the whole ecosystem plugs in together".
+use_when: Integration / ecosystem capability segments (one product connects everything); version-refresh narratives (the old page turns into the new page); feature climaxes with a dark neon tone
+duration: Wind-up about 0.5s + fast flip about 1.2s + two beats of icons appearing together then pipes connecting together about 0.7s + delivery breathing at least 1.5s; whole segment 4.5-5s
+energy: medium-high (the flip is the burst, the delivery section is the afterglow)
+tags: effects
 ---
 
-## 意图
-翻面是"换时代"：旧文档页整个翻转 180° 得到新中枢页——必须是
-完整翻面不是转个角度（判例），翻的动作**快翻+尾段减速**、一口气
-完成无分段停顿（"匀速"判例：用户说的匀速=无停顿，不是字面
-linear；90° 侧棱停顿版被裁）。侧棱时刻只"闪一下"（1–3f 脉冲，
-长光晕平台被裁）。接入是**两拍制**：五图标同帧弹现（第一拍）→
-五管同帧起画齐连（第二拍）——齐，才读作"生态一次到位"；错峰
-逐个连读作逐个谈判（两轮被裁）。连通后光管内亮脉冲沿图标→中枢
-方向持续循环，"输送感"是终态的生命。
+## Intent
+The flip means "changing era": the old document page turns a full 180 degrees to get the new hub page. It must be a complete flip and not a partial angle (precedent), and the flip motion is **a fast turn with a decelerating tail**, done in one breath with no pause between segments (the "constant speed" precedent: when the user says constant speed they mean no pauses, not literally linear; a version with a pause at 90 degrees on the side edge was rejected). At the side-edge moment it only "flashes once" (a 1-3f pulse; a long glow plateau was rejected). The connection is a **two-beat structure**: five icons pop in on the same frame (first beat), then five pipes start drawing and connect on the same frame (second beat). Only together does it read as "the ecosystem arrives all at once"; connecting one by one in a stagger reads as negotiating one by one (rejected in two rounds). Once connected, bright pulses cycle inside the pipes in the icon-to-hub direction, and the "feeling of delivery" is the life of the end state.
 
-## 动效核心
-- 翻面：rotateY 0→180°，35f，Easing.out(cubic)（前 41% 时间完成
-  80% 角度，尾段长减速缓着陆），双面卡（正面旧页/背面新页）
-- 侧棱瞬闪：~90° 时刻 2f 脉冲 bloom（0→1→0.25→0，4f 内归零）
-- 两拍制接入：五图标 tIcon 同帧（翻面落定 +3f）弹现；+10f 五管
-  tPipe 同帧起画，9f 齐长全亮
-- 输送脉冲：光管 dash 亮斑沿图标→中枢方向循环（速度 ~4.6px/f，
-  各管相位错开），全连通后中枢页轻呼吸
-- 背景：暗紫底噪 + 霓虹矩形浮现衬场
+## Motion core
+- Flip: rotateY 0 to 180 degrees, 35f, Easing.out(cubic) (80% of the angle done in the first 41% of the time, then a long decelerating soft landing), a double-sided card (front the old page, back the new page).
+- Side-edge flash: at about 90 degrees, a 2f pulse bloom (0 to 1 to 0.25 to 0, back to zero within 4f).
+- Two-beat connection: the five icons pop in on the same frame tIcon (flip settles + 3f); at +10f the five pipes start drawing on the same frame tPipe, growing together in 9f and fully lit.
+- Delivery pulse: bright dashes in the light pipes cycle in the icon-to-hub direction (speed about 4.6px/f, phases offset per pipe), and once everything is connected the hub page breathes lightly.
+- Background: a dark purple base with noise, with neon rectangles surfacing to set the scene.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 翻面时长 | 35f（曾 70f 被裁"再快1倍"） | <24f 读不出双面；尾段减速比例 ~60% 时间走 20% 角度 |
-| 翻面曲线 | ease-out 单调无停顿 | 侧棱停顿/分段被裁；严格 linear 起停生硬也被裁——快翻尾缓 |
-| 侧棱闪 | 2f 脉冲、4f 归零 | 长光晕平台被裁"闪一下就行" |
-| 接入节奏 | 两拍制：图标同帧 → +10f 光管同帧 | 错峰逐连两轮被裁"同时出现，然后同时连接"；两拍间隔 <6f 读作一拍 |
-| 光管生长 | 9f 齐长 | 18f 版偏慢；各管长度不同但同帧到达（按各自 len 归一） |
-| 输送脉冲 | ~4.6px/f 循环、相位错开 | 静态连线=没有"输送的感觉"（判例）；同相位读作闪烁 |
+| Flip duration | 35f (it was 70f and was rejected with "twice as fast") | Under 24f the double-sided card does not read; decelerating tail: about 60% of the time covers 20% of the angle |
+| Flip curve | ease-out, monotone, no pauses | Pauses or segments at the side edge were rejected; strict linear with a hard start and stop was also rejected: fast turn, slow tail |
+| Side-edge flash | 2f pulse, back to zero in 4f | A long glow plateau was rejected with "just flash once" |
+| Connection rhythm | Two beats: icons on the same frame, then +10f pipes on the same frame | Staggered one-by-one connection was rejected in two rounds with "appear at the same time, then connect at the same time"; a gap under 6f between the two beats reads as one beat |
+| Pipe growth | 9f growing together | The 18f version is slow; pipes differ in length but arrive on the same frame (normalized by each one's len) |
+| Delivery pulse | About 4.6px/f cycling, phases offset | A static connector line means no "feeling of delivery" (precedent); the same phase reads as flickering |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 时序判例链完整记录在案：错峰连入 ×2 被裁 → 管齐图标错峰被裁 →
-  两拍制过关。"同时"是这张卡的节奏身份
-- 与 glow-flyline-moves 分工：那张是飞线本身的光效戏；本卡是
-  翻面+两拍接入+输送的叙事结构，光管只是元素
-- 与 canvas-materialize-moves 分工：那张是画布元素实体化；本卡
-  核心是"旧页翻成新页"的换代语义
-- 双面卡实现：水平/垂直线 bbox=0 会使 SVG filter/渐变失效（三管
-  消失判例），管线渐变用 userSpaceOnUse 每管独立定义
+## Known pitfalls
+- The demo passed tuning on grayscale / placeholder material; the parameters are a starting point, not final for production, and on first real use must be re-verified with real material.
+- The full chain of timing precedents is on record: staggered connection rejected twice, then pipes together with staggered icons rejected, then the two-beat structure passed. "At the same time" is the rhythmic identity of this card.
+- Division of labor with glow-flyline-moves: that card is the lighting show of the flylines themselves; this card is the narrative structure of flip + two-beat connection + delivery, and the light pipes are just an element.
+- Division of labor with canvas-materialize-moves: that card is canvas elements becoming solid; the core of this card is the generational meaning of "the old page turns into the new page".
+- Double-sided card implementation: a horizontal or vertical line has bbox=0, which breaks SVG filters / gradients (the precedent of three pipes vanishing). Pipe gradients use userSpaceOnUse, defined separately for each pipe.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/integration-hub-map/
-（IntegrationHubMap.tsx）
-原片出处：clickup-30.mp4
+(IntegrationHubMap.tsx)
+Original film source: clickup-30.mp4

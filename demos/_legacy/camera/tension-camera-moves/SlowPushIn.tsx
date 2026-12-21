@@ -1,31 +1,31 @@
-// 慢推压迫（slow-push-in）——studiobinder camera movements。
-// 景 A（帧 0–120）：深色底 + 白色大数字 "10x"，scale 用 Easing.in(Easing.quad)
-// 从 1.00 匀加速推到 1.14——前 2 秒几乎不可察，后段明显可感；同时四角径向
-// 暗角 opacity 0→0.5 同步加深，构成压迫感的第二来源。
-// 帧 120 无任何过渡硬切景 B：满屏亮色 FakeDashboard(A) 真静止 30f——
-// 暗→亮的大反差让"切"这一拍才响。
+// slow-push-in: a slow push-in for oppressive tension (studiobinder camera movements).
+// Scene A (frames 0-120): dark base + a big white number "10x", scale goes from 1.00 to 1.14 with Easing.in(Easing.quad)
+// uniform acceleration. Nearly imperceptible for the first 2 seconds, clearly felt in the later part; at the same time the four-corner radial
+// vignette opacity deepens 0->0.5 in sync, forming the second source of the oppressive feeling.
+// At frame 120 it hard cuts with no transition to scene B: a bright full-screen FakeDashboard(A) truly still for 30f.
+// The big dark -> bright contrast makes the beat of the "cut" ring out.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, FakeDashboard } from '../../_fixtures/Fixtures';
 
-const CUT = 120; // 硬切帧
+const CUT = 120; // hard cut frame
 
 export const SlowPushIn: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // ---- 景 B：帧 120 起，满屏亮面板，完全静止 ----
+  // ---- Scene B: from frame 120, a bright full-screen panel, completely still ----
   if (frame >= CUT) {
     return <FakeDashboard variant="A" />;
   }
 
-  // ---- 景 A：0–120f 慢推 ----
-  // 匀加速推近：Easing.in(quad)——前段几乎不可察，后段可感
+  // ---- Scene A: 0-120f slow push ----
+  // uniform acceleration push-in: Easing.in(quad), nearly imperceptible early on, felt later
   const scale = interpolate(frame, [0, CUT], [1.0, 1.14], {
     easing: Easing.in(Easing.quad),
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  // 暗角同步加深：压迫感的第二来源
+  // vignette deepens in sync: the second source of the oppressive feeling
   const vignette = interpolate(frame, [0, CUT], [0, 0.5], {
     easing: Easing.in(Easing.quad),
     extrapolateLeft: 'clamp',
@@ -43,7 +43,7 @@ export const SlowPushIn: React.FC = () => {
         fontFamily: 'Helvetica, Arial, sans-serif',
       }}
     >
-      {/* 被推近的内容层：整体 scale */}
+      {/* content layer being pushed in: scale as a whole */}
       <div
         style={{
           position: 'absolute',
@@ -80,7 +80,7 @@ export const SlowPushIn: React.FC = () => {
         </div>
       </div>
 
-      {/* 暗角层：四角径向渐变，随推近同步加深 */}
+      {/* vignette layer: four-corner radial gradient, deepening in sync with the push-in */}
       <div
         style={{
           position: 'absolute',

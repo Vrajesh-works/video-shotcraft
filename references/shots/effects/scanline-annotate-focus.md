@@ -1,53 +1,41 @@
 ---
 name: scanline-annotate-focus
-一句话: 一条扫描线自上而下匀速掠过已存在的页面，越过哪块区块的下缘，哪块就被四角取景框从外扩处弹簧收拢对准（一次过冲），随后贴出一枚逐字打出的机器标签，顶部状态行同步计数 00/06→06/06
-适用: "AI 正在读你的页面/品牌"的分析镜头；设计系统/品牌规范的拆解介绍；产品能力的自我说明段
-时长: 约5s（150f@30fps）
-能量: 中（机械冷静，节奏由扫描线匀速推动，标注是节拍点）
+summary: a scan line sweeps at constant speed from top to bottom over an already-existing page; whichever block's lower edge it crosses, that block is snapped to by four corner viewfinder brackets springing in from outside (one overshoot), after which a machine label typed out character by character is pasted on, while the status row at the top counts in sync 00/06 -> 06/06
+Use for: analysis shots of "the AI is reading your page / brand"; teardown introductions of design systems / brand guidelines; self-explanation sections of product capabilities
+duration: about 5s (150f@30fps)
+energy: medium (mechanically calm, with the rhythm driven by the constant-speed scan line and the annotations as beat points)
 ---
 
-## 意图
-把"分析"这件抽象事做成可见的因果链：扫描线走到哪，那块就被框住、被
-命名。观众读的是"机器的视线"，所以扫描线必须匀速、标注必须严格滞后于
-扫描线过境——**先扫到再弹框**，顺序一旦错乱就变成了预先编排的动画。
+## Intent
+Make the abstract act of "analysis" a visible chain of cause and effect: wherever the scan line goes, that block is framed and named. The viewer reads "the machine's line of sight", so the scan line must be constant speed and the annotation must strictly lag the scan line's passage: **scan first, then snap the frame**; once the order is confused it becomes a pre-choreographed animation.
 
-## 动效核心
-- 两套颜色严格分工：**品牌色**（demo 为赤陶 `#C4552D`）只在页面内容里，**机器色**（钴蓝 `#2B4FD8`）
-  只给扫描线 / 角标 / 标签 / 状态行——观众一眼分得清"页面本身"和"机器的视线"
-- 页面（demo 为 video-shotcraft 官网：镜刻标志 + 字标、H1、样片封面、CTA、色板）装在 1560×840 浏览器窗里（两层软阴影），状态行在窗外上方；全程 1.000→1.035 极缓推镜
-- 扫描线 6→80f **严格匀速**走窗内 y −20→860：3px 光芯 + 身后 140px 渐隐淡蓝洗色与 18px 点阵余晖；
-  窗框两侧各一枚随线滑动的三角游标，左侧读出当前 `Y 0412`
-- 触发帧由 bbox 反算：`ft = frameAtY(y + h)`（扫描线越过 bbox **下缘**那一帧），按下缘排序后钳制
-  最小间隔 4f；demo 实测 LOGO 19f · NAV 23f · H1 48f · CTA 68f · HERO 72f · PALETTE 77f
-- 取景框：四个 L 角（3.5px 圆头）从外扩 76px 处按 `spring(damping 15, stiffness 210)` 收拢到 bbox
-  （一次可见过冲，略收进 bbox 再回）；臂长 40→26px 晚 3f 收一档（跟随）；`ft+3→+6` 框内钴蓝对焦闪
-  （填充 0.075 + 2px 内描边）`+6→+18` 落
-- 标签 `ft+5` 出现：设计工具式钴蓝底白字小签（高 50、32px 等宽、类目 750 亮 / 细项 500 · 78% 白），
-  文字 ~2.2 字/帧逐字打出、签条宽度随字长出（右缘略领先）+ 白色块光标，8px→0 上浮
-- 状态行实时数已触发数 `SIGNALS 0n / 06` + 扫描进度条；最后一块触发后 8f 切 `BRAND READ`（转机器色），
-  之后 ~60f hold 是完整海报
+## Motion core
+- Two colors strictly divided in labor: the **brand color** (demo: terracotta `#C4552D`) only inside the page content, and the **machine color** (cobalt blue `#2B4FD8`) only for the scan line / corner marks / labels / status row: the viewer can tell at a glance "the page itself" from "the machine's line of sight"
+- The page (demo: the vmotion website: shot-engraving mark + wordmark, H1, sample film cover, CTA, color swatches) sits in a 1560×840 browser window (two layers of soft shadow), with the status row above the window; the camera pushes in very slowly 1.000 -> 1.035 throughout
+- The scan line runs **strictly at constant speed** over 6 -> 80f through the window y −20 -> 860: a 3px light core + a 140px fading light blue wash behind it and an 18px dot-matrix afterglow; on both sides of the window frame a triangular marker slides with the line, and the left one reads out the current `Y 0412`
+- Trigger frames are computed backwards from the bbox: `ft = frameAtY(y + h)` (the frame the scan line crosses the bbox **lower edge**), sorted by lower edge and clamped to a minimum spacing of 4f; the demo measured LOGO 19f · NAV 23f · H1 48f · CTA 68f · HERO 72f · PALETTE 77f
+- Viewfinder: four L corners (3.5px round caps) close in from 76px outside to the bbox with `spring(damping 15, stiffness 210)` (one visible overshoot, going slightly inside the bbox and then back); the arm length steps from 40 -> 26px 3f later (following); from `ft+3→+6` a cobalt focus flash inside the box (fill 0.075 + 2px inner stroke), falling off over `+6→+18`
+- The label appears at `ft+5`: a design-tool-style small tag with a cobalt background and white text (height 50, 32px monospaced, category 750 bright / detail 500 · 78% white), the text typed at ~2.2 characters per frame, the tag width growing with the text length (right edge slightly ahead) + a white block cursor, rising 8px -> 0
+- The status row counts the number already triggered in real time, `SIGNALS 0n / 06` + a scan progress bar; 8f after the last block triggers it switches to `BRAND READ` (turning machine color), and the ~60f hold after that is a complete poster
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 扫描线 | 74f 匀速，窗内 y −20→860 | **零缓动**：加 ease 就读作"有人在拖进度条"；60f 以下标签来不及打完就扎堆 |
-| 触发换算 | ft = SCAN0 + (y+h−Y0)/(Y1−Y0)·(SCAN1−SCAN0) | 改扫描窗口只改 SCAN0/SCAN1/Y0/Y1 四个常量，触发自动跟随 |
-| 最小间隔 | prev + 4f | 同一行的 LOGO / NAV 会同帧弹；钳制后才逐个读得清 |
-| 取景框收拢 | 外扩 76px → 0，spring damping 15 | 按像素外扩而非按比例缩放：大小目标收拢量一致；外扩 <40px 看不出"对准"动作 |
-| 角标 | 臂长 40→26px、描边 3.5px | 臂长超过目标短边 1/3 就变成完整边框，丢掉"取景"语义 |
-| 对焦闪 | 填充峰值 0.075 | 超过 0.12 在亮底上成一块灰盒，读作"选中高亮"而非对焦确认 |
-| 标签 | ft+5 起、~2.2 字/帧、32px 等宽 | 滞后 5f 是"框稳了才命名"的因果；签条一次性画满宽再打字会露出空蓝条 |
-| 计数行 | 按 fired 实时统计，30px 等宽 | 写死时间轴的计数一改 bbox 就对不上；必须实时数 |
+| Scan line | 74f constant speed, window y −20 -> 860 | **Zero easing**: adding an ease reads as "someone dragging a progress bar"; under 60f the labels cannot finish typing and pile up |
+| Trigger conversion | ft = SCAN0 + (y+h−Y0)/(Y1−Y0)·(SCAN1−SCAN0) | To change the scan window only change the four constants SCAN0/SCAN1/Y0/Y1, and the triggers follow automatically |
+| Minimum spacing | prev + 4f | LOGO / NAV in the same row would pop on the same frame; only after clamping can they be read one by one |
+| Viewfinder closing | expand outward 76px -> 0, spring damping 15 | Expand by pixels rather than scaling by ratio: targets of any size close in by the same amount; an expansion under 40px does not show the "aiming" action |
+| Corner marks | arm length 40 -> 26px, stroke 3.5px | An arm longer than 1/3 of the target's short side becomes a full border and loses the "viewfinder" semantics |
+| Focus flash | fill peak 0.075 | Above 0.12 on a light base it becomes a gray box and reads as "selection highlight" rather than focus confirmation |
+| Label | from ft+5, ~2.2 characters per frame, 32px monospaced | The 5f lag is the cause and effect of "the frame is steady and only then named"; drawing the tag to full width at once and then typing reveals an empty blue bar |
+| Counter row | counted in real time from fired, 30px monospaced | A count hard-wired to the timeline stops matching as soon as a bbox changes; it must be counted in real time |
 
-## 已知坑
-- **扫描线触发时刻与目标 bbox 强绑定**：换页面内容后 targets 的 `x/y/w/h` 要重测，
-  bbox 是手动量的（不是自动量元素），留边约 12–16px
-- 标签放置四选一（`right / above / below / belowRight`），宽度按等宽字数估算 `CHAR_W = 0.6em`；
-  词变长先查会不会压到相邻模块或顶出窗外——H1 这类宽目标标签放上方，右上角目标的标签右对齐放下方
-- 亮场页面上扫描线和角标要用深而饱和的机器色；浅色辉光线在亮底上几乎不可见
-- 与 `scanline-assemble-flyin` 分工：那张是"扫到即装配"（页面从空到有），
-  本卡是"扫到即标注"（页面已存在，只做分析）
+## Known pitfalls
+- **The scan line trigger moments are strongly bound to the target bbox**: after changing the page content, re-measure the targets' `x/y/w/h`; the bbox is measured by hand (elements are not auto-measured), with about 12-16px of margin
+- Label placement is a choice of four (`right / above / below / belowRight`), with width estimated by monospaced character count `CHAR_W = 0.6em`; when a word gets longer, first check that it does not press on an adjacent module or poke out of the window: labels for wide targets like H1 go above, and for a target in the top right the label is right-aligned below
+- On a light-field page the scan line and corner marks should use a dark, saturated machine color; a light glow line is almost invisible on a light base
+- Division of labor with `scanline-assemble-flyin`: that card is "assemble when scanned" (the page goes from empty to full), while this card is "annotate when scanned" (the page already exists and only analysis is done)
 
-## 参考实现
+## Reference implementation
 demos/effects/scanline-annotate-focus/
-（ScanlineAnnotateFocus.tsx）
+(ScanlineAnnotateFocus.tsx)

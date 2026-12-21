@@ -1,45 +1,36 @@
 ---
 name: gauge-readout-moves
-一句话: 仪表读数两式——needle-sweep-selftest 满弧扫针（点火自检指针甩满全弧再回落真值）与 tape-scroll-fixed-pointer 滚带定针（针不动刻度带滚过+冲刺刹车）
-适用: dashboard 开场仪式/性能指标揭晓；A 多表盘开机感，B 单指标大跳变
-时长: A 140f（4.7s）/ B 150f（5s）
-能量: 中高（机械仪式型）
+summary: two gauge-readout forms: needle-sweep-selftest (ignition self-test: the needle whips through the full arc and then falls back to the true value) and tape-scroll-fixed-pointer (the pointer stays still while the scale tape scrolls past, with a sprint and braking)
+Use for: dashboard opening rituals / performance metric reveals; A has a multi-gauge power-on feel, B is a single metric with a big jump
+duration: A 140f (4.7s) / B 150f (5s)
+energy: medium-high (a mechanical ritual type)
 ---
 
-## 意图
-把"报数值"做成仪表的身体动作：A 是汽车点火自检——卡片里三个并排表盘
-指针先"唰"地甩满全弧（270°）、扫过的刻度依次点亮，再弹簧回落定格真实值，
-多表错峰成波浪，落定同帧盘下数值弹出，先亮量程再报数，开场宣誓感；
-B 是飞机空速带语法——读数窗 + 指针钉死画面中线，贯穿全画高的刻度带整体从窗后滚过，先顶着旧上限慢爬、升级后冲刺
-（峰值 ~100px/f）、末尾 spring 刹车带回摆过冲，"世界动、针不动"，
-数值大小变成看得见的位移距离。
+## Intent
+Turn "reporting a value" into a physical action of an instrument: A is a car's ignition self-test: three side-by-side gauges in a card, the needles first whip through the full arc (270 degrees) with a "swoosh", the ticks they sweep past light up in turn, and then spring back to settle on the real value; multiple gauges stagger into a wave, and on the settling frame the values under the dials pop out: first the range lights up, then the value is reported, a sense of an opening oath; B is the grammar of an aircraft airspeed tape: a readout window + a pointer pinned at the vertical center line of the frame, and a scale tape running the full height of the picture scrolls past behind the window as a whole, first creeping against the old upper limit, then sprinting once upgraded (peak ~100px/f), with a spring brake at the end swinging back with overshoot: "the world moves, the needle does not", turning the size of the value into a visible displacement distance.
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Choosing between the two forms
+| Form | Method | Use for |
 |----|------|------|
-| A needle-sweep-selftest | 表面与外环点亮 → 指针去程 12f ease-out 甩满弧（扫过的刻度依次点亮、24f 内回落）→ 弹簧回程 ~8° 过冲回摆落真值；三表错峰 4f；落定同帧盘下数值 overshoot 弹出、指标名淡入，全部落定后自检胶囊 Running self-test… → Ready to render | dashboard 开场/系统就绪仪式 |
-| B tape-scroll-fixed-pointer | 全画高刻度带 translate：慢爬顶住旧上限线→上限线断开→预备回拉 5→冲刺 22f（峰值 ~100px/f，纵向运动模糊）→spring 刹车过冲回摆停位，新上限 bug 停进指针；窗内读数同步刷新 | 单指标大跳变（性能翻倍/配额提升） |
+| A needle-sweep-selftest | Dial face and outer ring light up -> needle outbound 12f ease-out whips through the full arc (swept ticks light up in turn, falling back within 24f) -> spring return with ~8 degrees of overshoot swinging back to the true value; three gauges staggered by 4f; on the settling frame the values under the dials pop with overshoot and the metric names fade in, and after all have settled a self-test capsule Running self-test… -> Ready to render | Dashboard opening / system-ready ritual |
+| B tape-scroll-fixed-pointer | The full-height scale tape translates: slow creep against the old upper limit line -> the limit line breaks -> wind-up pull-back 5 -> sprint 22f (peak ~100px/f, vertical motion blur) -> spring brake overshoot swinging back to a stop, the new upper limit badge stops into the pointer; the readout in the window refreshes in sync | A single metric with a big jump (performance doubled / quota raised) |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 甩弧幅度 | 满量程 270°，到顶即回程 | 只甩到真值=没有自检仪式感；满弧再回落才是"先亮量程"；去程扫过的刻度（含红区）依次点亮 |
-| A 过冲 | 回落带 ~8° 回摆（按行程反算弹簧阻尼） | 无过冲读作电子表；过冲=机械指针的质量 |
-| A 错峰 | 4f/表（左→中→右） | 齐甩读作复制粘贴；错峰成波浪 |
-| B 冲刺速度 | 5px/单位、峰值 ~100px/f（大跳变段） | 慢了读作匀速爬升，"世界动"不成立；带子越长越大，越要配纵向运动模糊 |
-| B 刹车 | spring 过冲（冲过头再弹回停位） | 词汇原案的回摆是"哐"的来源，直停可惜 |
-| 真静止 | 停位后 ≥30f 全锁死（A 末表落定 ~66f、B 110f 锁常数） | 指针类最忌尾漂 |
+| A whip amplitude | full scale 270 degrees, return as soon as it reaches the top | Whipping only to the true value = no self-test ritual feel; the full arc and then falling back is the "first light the range"; the ticks swept on the outbound trip (including the red zone) light up in turn |
+| A overshoot | ~8 degrees of swing-back on the fall (spring damping solved backwards from the travel) | No overshoot reads as a digital watch; overshoot is the mass of a mechanical needle |
+| A stagger | 4f per gauge (left -> center -> right) | Whipping together reads as copy-paste; staggering forms a wave |
+| B sprint speed | 5px per unit, peak ~100px/f (the big-jump segment) | Too slow reads as a constant-speed climb and "the world moves" does not hold; the longer the tape, the more it needs vertical motion blur |
+| B brake | spring overshoot (overshoot and bounce back to the stopping position) | The swing-back in the original vocabulary is the source of the "clunk", and a straight stop would be a waste |
+| Truly still | after stopping, lock everything for >=30f (A's last gauge settles ~66f, B locks constants for 110f) | Pointer types most abhor end drift |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 同批 ring-close-overfill（合环过盈）改改再看无附言——环形进度类
-  待重做，别急着当第三式并入
-- A 的表盘是自绘 SVG（弧刻度+指针），实战贴真 dashboard 时优先找
-  页面里现成的 gauge 组件特写，没有再造
-- 声音：A 甩针一声"唰"+落定"嗒"（多表错峰各一声）；B 冲刺段
-  低频滚动声、刹车一声闷"哐"
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- The ring-close-overfill (ring closing overfill) from the same batch was reworked and viewed again with no note: ring progress types are to be redone, and should not rush in as a third form
+- A's dials are hand-drawn SVG (arc ticks + needle); when pasting onto a real dashboard in real use, first look for an existing gauge component on the page to close-up, and only build one if there is none
+- Sound: A a "swoosh" on the needle whip + a "tick" on settling (one each per gauge, staggered); B low-frequency rolling sound in the sprint, one dull "clunk" on the brake
 
-## 参考实现
+## Reference implementation
 demos/data/gauge-readout-moves/
-（NeedleSweepSelftest.tsx / TapeScrollFixedPointer.tsx）
+(NeedleSweepSelftest.tsx / TapeScrollFixedPointer.tsx)

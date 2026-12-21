@@ -1,42 +1,43 @@
 ---
 name: typewriter-moves
-一句话: 打字机 error-retype——误删重打的"改口"三幕剧：打出平庸词 → 犹豫 → 退格删掉 → 更快打出卖点词
-适用: slogan/卖点字卡、否定式文案；文字自带时间性的入场
-时长: ~5.3s（160f）
-能量: 中低
-标签: opening
+summary: Typewriter error-retype, a three-act drama of "correcting yourself" by deleting and retyping: type a mediocre word -> hesitate -> backspace to delete it -> type the selling-point word faster
+use_when: Slogan / selling-point title cards, negation-style copy; text entrances with built-in temporality
+duration: ~5.3s (160f)
+energy: medium-low
+tags: opening
 ---
 
-## 意图
-打字是唯一自带时间性的文字入场——字符一个个到来本身就是节奏，
-不需要额外动效。A 式把打字当**独白**：逐字打出平庸词
-（demo 眉题 Introducing video-shotcraft 下的 "just a slideshow"）→ 停顿犹豫
-→ 退格删掉 → 更快打出卖点词（"your cinematic crew"），犹豫-否定-宣言的
-三幕剧，戏全在三档速度差里。
+## Intent
+Typing is the only text entrance with built-in temporality: characters arriving one by one is itself the rhythm,
+with no extra motion needed. Style A treats typing as a **monologue**: type the mediocre word character by character
+(in the demo "just a slideshow" under the eyebrow Introducing vmotion) -> pause and hesitate
+-> backspace to delete it -> type the selling-point word faster ("your cinematic crew"), a three-act drama of
+hesitation, negation and declaration, with all the drama in the difference among three speeds.
 
-## 式
-| 式 | 做法 | 适用 |
-|----|------|------|
-| A error-retype | 打 2f/字符 → 停顿 16f 光标闪两下 → 退 1.5f/字符 → 重打 1.5f/字符无犹豫；光标打删常亮、停顿才闪 | slogan 字卡的"改口"戏；否定式文案 |
+## Styles
+| Style | Approach | Use |
+|----|------|----|
+| A error-retype | Type at 2f/character -> pause 16f with the cursor blinking twice -> delete at 1.5f/character -> retype at 1.5f/character with no hesitation; the cursor stays solid while typing and deleting and blinks only during the pause | The "correcting yourself" drama on a slogan title card; negation-style copy |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 字符节奏 | substring(0, floor((f-起点)/步长))，帧确定无插值 | 任何缓动打字都读作加载动画 |
-| 三档速度 | 打 2f/字符、删 1.5f、重打 1.5f 且零犹豫 | 三档差必须可感——等速改口读作 bug 不是戏，命门 |
-| 光标三态 | 打删常亮＝果断；停顿 4f 半周期闪两下＝犹豫；完稿闪两下后条件摘除 | 光标就是演员的脸，全程等速闪就没有"犹豫" |
-| 排版 | 逐字符固定宽 span（60px 等宽槽），左缘锚定 | 变宽字体/整串测宽会逐帧重排抖动 |
-| 收尾 | 静止 ≥50f | 光标残留 0.05 opacity 都毁真静止 |
+| Character rhythm | substring(0, floor((f-start)/step)), frame-deterministic with no interpolation | Any eased typing reads as a loading animation |
+| Three speeds | Type 2f/character, delete 1.5f, retype 1.5f with zero hesitation | The difference among the three speeds must be perceptible: a correction at constant speed reads as a bug rather than drama, the crux |
+| Cursor three states | Solid while typing / deleting = decisive; blinking twice at a 4f half-period during the pause = hesitant; after the finished text blinks twice it is conditionally removed | The cursor is the actor's face; blinking at constant speed throughout has no "hesitation" |
+| Layout | Per-character fixed-width spans (60px monospace slots), anchored on the left edge | Variable-width fonts / measuring the whole string reflows and jitters frame by frame |
+| Ending | Still >=50f | Even a cursor remnant at 0.05 opacity ruins true stillness |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 声音强依赖：键击声逐字符对齐、退格音调更低（sound-design
-  §4.5）——无声打字机只剩字幕机
-- 全片 ≤1 次——改口是一次性的戏剧转折，改两次口是口吃
-- 等宽字体或逐字符 span 二选一必须占一个，否则字符到来时
-  整行重排，打字变成抽搐
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- Heavily sound-dependent: keystroke sounds aligned character by character, with a lower pitch for the backspace (sound-design
+  section 4.5); a silent typewriter is only a subtitle machine
+- At most 1 time in the whole video: a correction is a one-off dramatic turn, and correcting yourself twice is stuttering
+- Either a monospace font or per-character spans must be used, one of the two, otherwise when a character arrives
+  the whole line reflows and the typing becomes a twitch
 
-## 参考实现
+## Reference implementation
 demos/typography/typewriter-moves/
-（TypewriterErrorRetype.tsx）
+(TypewriterErrorRetype.tsx)

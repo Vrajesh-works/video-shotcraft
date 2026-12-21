@@ -1,10 +1,10 @@
-// 多米诺连锁入场（domino-cascade）——Rube Goldberg / OK Go MV。
-// 三级动量链，每级 startFrame = 上一级 impact 帧：
-// ① 帧 36–51 标题 "CHAIN REACTION" 从画外顶 ease-in(cubic) 砸落上半屏，
-//    impact 帧 51 全画面竖向震一拍（4f 衰减）；
-// ② 帧 51 起下方 4 张卡片被震得依次（隔 5f）向上弹 60px 抛物线落回（12f），
-//    末卡落地帧 78 = 第二次撞击（再震一拍 + 末卡向左歪 3° 给出横向动量）；
-// ③ 帧 78–100 左侧深色侧边栏被横向撞滑进场，Easing.out(cubic) 带过冲回弹；帧 100–150 全体真静止。
+// Domino cascade entrance (domino-cascade): Rube Goldberg / OK Go MV.
+// A three-stage momentum chain, where each stage's startFrame = the previous stage's impact frame:
+// (1) frames 36-51: the title "CHAIN REACTION" slams down from above the frame into the upper half with ease-in(cubic),
+//    at impact frame 51 the whole frame shakes vertically for one beat (4f decay);
+// (2) from frame 51, the 4 cards below are jolted and bounce up 60px one after another (5f apart), landing back on a parabola (12f),
+//    the last card landing at frame 78 = the second impact (another shake + the last card tilts 3 degrees left to give lateral momentum);
+// (3) frames 78-100: the dark left sidebar is knocked in sideways, Easing.out(cubic) with overshoot and rebound; frames 100-150 everything fully still.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { G, Card, TitleBlock } from '../../_fixtures/Fixtures';
@@ -12,50 +12,50 @@ import { G, Card, TitleBlock } from '../../_fixtures/Fixtures';
 const easeInCubic = Easing.in(Easing.cubic);
 const easeOutCubic = Easing.out(Easing.cubic);
 
-// —— 关键帧 ——
-const TITLE_START = 36; // 砸落开始（前 36f hold 读布景）
-const IMPACT_1 = 51; // 标题落地 = 第一次撞击
+// -- Keyframes --
+const TITLE_START = 36; // slam begins (hold the first 36f to read the set)
+const IMPACT_1 = 51; // title lands = first impact
 const CARD_STAGGER = 5;
 const CARD_DUR = 12;
-const IMPACT_2 = IMPACT_1 + 3 * CARD_STAGGER + CARD_DUR; // 78，末卡落地
-const SIDE_END = IMPACT_2 + 14; // 92 侧边栏到位（过冲点）
-const SIDE_SETTLE = SIDE_END + 8; // 100 回弹结束，此后真静止
+const IMPACT_2 = IMPACT_1 + 3 * CARD_STAGGER + CARD_DUR; // 78, last card lands
+const SIDE_END = IMPACT_2 + 14; // 92, sidebar in place (overshoot point)
+const SIDE_SETTLE = SIDE_END + 8; // 100, rebound ends, fully still after this
 
-// 撞击震动：一拍，4f 内衰减归零
+// impact shake: one beat, decaying to zero within 4f
 const shake = (f: number, at: number, amp: number) => {
   if (f < at || f > at + 4) return 0;
   const seq = [amp, -amp * 0.6, amp * 0.3, -amp * 0.12, 0];
   return seq[f - at];
 };
 
-// 卡片行几何：内容中心 1080（给左侧 240 侧边栏留出位置）
+// card row geometry: content center 1080 (leaving room for the 240 sidebar on the left)
 const CARD_W = 340;
 const CARD_H = 220;
 const GAP = 40;
 const ROW_W = 4 * CARD_W + 3 * GAP; // 1480
 const ROW_LEFT = 1080 - ROW_W / 2; // 340
-const CARD_TOP = 700; // 卡片底边 920，落在地板线上
+const CARD_TOP = 700; // card bottom edge 920, resting on the floor line
 
 export const DominoCascade: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // ① 标题砸落：画外顶 → 上半屏，ease-in 加速读作"砸"
+  // (1) title slam: from above the frame -> upper half, ease-in acceleration reads as a "slam"
   const titleTop = interpolate(frame, [TITLE_START, IMPACT_1], [-260, 240], {
     easing: easeInCubic,
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // 两次撞击的全画面竖向震动
+  // full-frame vertical shake for both impacts
   const shakeY = shake(frame, IMPACT_1, 10) + shake(frame, IMPACT_2, 6);
 
-  // ② 卡片弹跳：抛物线 4t(1-t)，依次隔 5f
+  // (2) card bounce: parabola 4t(1-t), 5f apart in turn
   const cardDy = (i: number) => {
     const s = IMPACT_1 + i * CARD_STAGGER;
     const t = Math.min(1, Math.max(0, (frame - s) / CARD_DUR));
     return -60 * 4 * t * (1 - t);
   };
-  // 末卡落地时向左歪 3°（横向动量的可见出处），随后回正
+  // when the last card lands it tilts 3 degrees left (the visible source of the lateral momentum), then levels out
   const lastCardRot = interpolate(
     frame,
     [IMPACT_2 - 9, IMPACT_2, SIDE_END],
@@ -63,13 +63,13 @@ export const DominoCascade: React.FC = () => {
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
   );
 
-  // ③ 侧边栏横向撞滑：带初速滑入 + 过冲回弹
+  // (3) sidebar knocked in sideways: slides in with initial velocity + overshoot rebound
   let sideX: number;
   if (frame < IMPACT_2) {
     sideX = -260;
   } else if (frame < SIDE_END) {
     const t = (frame - IMPACT_2) / (SIDE_END - IMPACT_2);
-    sideX = -260 + 272 * easeOutCubic(t); // 冲到 +12（约 5% 过冲）
+    sideX = -260 + 272 * easeOutCubic(t); // surges to +12 (about 5% overshoot)
   } else if (frame < SIDE_SETTLE) {
     const t = (frame - SIDE_END) / (SIDE_SETTLE - SIDE_END);
     sideX = 12 * (1 - Easing.inOut(Easing.quad)(t));
@@ -79,17 +79,17 @@ export const DominoCascade: React.FC = () => {
 
   return (
     <div style={{ width: 1920, height: 1080, background: G.bg, overflow: 'hidden', position: 'relative' }}>
-      {/* 全画面震动容器 */}
+      {/* full-frame shake container */}
       <div style={{ position: 'absolute', inset: 0, transform: `translateY(${shakeY}px)` }}>
-        {/* 地板线：卡片落点 */}
+        {/* floor line: where the cards land */}
         <div style={{ position: 'absolute', left: ROW_LEFT - 30, top: 928, width: ROW_W + 60, height: 6, background: G.bar, borderRadius: 3 }} />
 
-        {/* ① 砸落的标题 */}
+        {/* (1) slamming title */}
         <div style={{ position: 'absolute', left: 240, width: 1680, top: titleTop, display: 'flex', justifyContent: 'center' }}>
           <TitleBlock text="CHAIN REACTION" size={120} />
         </div>
 
-        {/* ② 被震弹起的 4 张卡片 */}
+        {/* (2) the 4 cards jolted upward */}
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
@@ -105,7 +105,7 @@ export const DominoCascade: React.FC = () => {
           </div>
         ))}
 
-        {/* ③ 被撞滑进场的侧边栏 */}
+        {/* (3) sidebar knocked in sideways */}
         <div
           style={{
             position: 'absolute', left: 0, top: 0, width: 240, height: 1080,

@@ -7,9 +7,9 @@ import type { ClipCutPhase } from "../cutTransitions";
 import { MANIFEST } from '../cards/projectCards';
 import { themedProps, themedBackground } from '../theme';
 
-/** 时间重映射：clip 本地帧 → 卡片源帧（inOffset + f × speed）。
- *  卡片全部是 frame 的纯函数（tween 均 clamp），因此变速/裁入/超时长定格都安全。
- *  不变速且不裁入时直通不包 Freeze——含 Audio/Video 的卡需要原生播放（Freeze 会掐掉声音）。 */
+/** Time remap: clip-local frame -> card source frame (inOffset + f * speed).
+ *  Every card is a pure function of frame (tweens are all clamped), so speed changes, trimming and holding past the end are all safe.
+ *  With no speed change and no trim it passes straight through without Freeze, because cards containing Audio/Video need native playback (Freeze would cut the sound). */
 const TimeRemap: React.FC<{
   inOffset: number;
   speed: number;
@@ -56,7 +56,7 @@ const ClipWithCut: React.FC<{
 };
 
 export const MainComposition: React.FC<{ project: ProjectData }> = ({ project }) => {
-  // UI 中 tracks[0] 是最上层轨 → 最后渲染（覆盖在上）
+  // In the UI tracks[0] is the top track, so it renders last (on top)
   const ordered = [...project.tracks].reverse().filter((track) => !track.hidden);
   return (
     <AbsoluteFill style={{ background: themedBackground(project, MANIFEST) ?? "#0e0e10" }}>
@@ -68,11 +68,11 @@ export const MainComposition: React.FC<{ project: ProjectData }> = ({ project })
           const Comp = card.component;
           const duration = Math.max(1, Math.round(clip.duration));
           const props: Record<string, unknown> = themedProps(MANIFEST, card, project.themeId, clip.props, project.themeColors);
-          // 成片组件按 `duration`/`dur` 算出场淡出：注入 clip 的源时长，拉长/裁短后淡出跟着挪
+          // Film components compute their fade-out from `duration`/`dur`: inject the clip source length so the fade moves when the clip is stretched or trimmed
           if (card.durationProp)
             props[card.durationProp] = Math.max(1, Math.round(clip.inOffset + duration * clip.speed));
-          // 音频卡：裁入/变速交给卡内 <Audio trimBefore playbackRate>，
-          // 不能包 Freeze（会掐死原生播放），也无需图层包裹
+          // Audio card: trim and speed are handled inside the card by <Audio trimBefore playbackRate>,
+          // it cannot be wrapped in Freeze (that kills native playback) and needs no layer wrapper
           if (card.kind === "audio") {
             return (
               <Sequence key={clip.id} from={clip.start} durationInFrames={duration}>
@@ -85,7 +85,7 @@ export const MainComposition: React.FC<{ project: ProjectData }> = ({ project })
             transform: `translate(${clip.x}px, ${clip.y}px) scale(${clip.scale})`,
           };
           const content = card.kind === "video" ? (
-            // 视频卡：同音频卡走原生播放通道，保留图层包裹
+            // Video card: like the audio card it uses the native playback path, and keeps the layer wrapper
             <Comp {...props} inOffset={clip.inOffset} speed={clip.speed} />
           ) : (
             <TimeRemap inOffset={clip.inOffset} speed={clip.speed}>

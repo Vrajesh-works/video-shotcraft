@@ -1,121 +1,119 @@
-# final-review — 成片独立终检
+# final-review: independent final review of the finished film
 
-独立审查 Agent 使用本清单验证“成片是否符合当前创作模式的制作基准”，并结合
-`aesthetic-rules.md` 检查视觉技术质量。审查 Agent 必须处于干净上下文，不参与
-制作；不要给它制作过程中的理由、辩解、修改历史或预期结论。
+The independent review Agent uses this checklist to verify "whether the finished film meets the production baseline of the current creation mode", and combines it with
+`aesthetic-rules.md` to check visual technical quality. The review Agent must be in a clean context and take no part in
+production; do not give it reasons from the production process, excuses, edit history or expected conclusions.
 
-## 审查输入
+## Review inputs
 
-- 最新成片 MP4 和每镜头关键帧；
-- 创作模式：直接使用模板、自主自由创作或共同创作；
-- 产品视频简报与必须展示的功能；
-- 需求到执行决策表；
-- 共同创作中用户确认、自主自由创作中 Agent 记录的视觉方向、品牌 tokens、
-  styleframe（或跳过理由）和禁用风格；模板模式则提供原模板结构与实际替换记录；
-- 功能到镜头映射；
-- 用户指定或 Agent 在设计 spec 中记录的 Gallery 卡名与具体变体；
-- `gallery/api/library.json` 中对应卡片与 `style-key` 记录；
-- 卡片文档定位到的准确 demo TSX 源码；
-- 对应 Gallery 参考样片，或从参考样片抽出的关键帧/contact sheet；
-- 最终分镜、字幕、页面状态和 SFX 计划；
-- 选中的 `references/shots/*.md`；
-- `aesthetic-rules.md`；
-- 数据合规口径。
+- The latest finished film MP4 and keyframes for each shot;
+- The creation mode: direct template use, autonomous free creation or co-creation;
+- The product video brief and the must-show features;
+- The requirements-to-execution decision table;
+- The visual direction, brand tokens, styleframe (or the reason it was skipped) and banned styles, confirmed by the user in co-creation or recorded by the Agent in autonomous free creation;
+  in template mode, provide the original template structure and the actual replacement record;
+- The feature-to-shot mapping;
+- The shot card names and specific variants specified by the user or recorded by the Agent in the design spec;
+- The exact demo TSX source located by the card documents;
+- The final storyboard, captions, page states and SFX plan;
+- The chosen `references/shots/*.md`;
+- `aesthetic-rules.md`;
+- The data compliance policy.
 
-缺少某项输入时标记“无法验证”，不要自行猜测制作基准。索引、卡片文档、
-demo 源码与 Gallery 参考样片互相冲突时，明确报告冲突来源，不自行挑一个当真相。
+When an input is missing, mark it "cannot verify" and do not guess the production baseline yourself. When card documents and
+demo source conflict with each other, report the source of the conflict explicitly and do not pick one as the truth yourself.
 
-## 检查项
+## Checklist
 
-### P — 产品目标
+### P - Product goals
 
-- P1：产品定位、目标用户和核心卖点是否清楚；
-- P2：成片是否把注意力放在当前模式确认或记录的功能优先级上；
-- P3：是否出现项目不存在、未经确认或容易误导的功能宣称。
-- P4：需求到执行决策表中的执行选择，是否能在分镜、文案、页面状态、音频和素材中
-  找到对应落地；不得用固定的“受众/用途→风格”刻板映射替代项目依据。
+- P1: Are the product positioning, target users and core selling points clear;
+- P2: Does the finished film put its attention on the feature priorities confirmed or recorded in the current mode;
+- P3: Are there feature claims that do not exist in the project, are unconfirmed or easy to mislead.
+- P4: Can the execution choices in the requirements-to-execution decision table be found landed
+  in the storyboard, copy, page states, audio and assets; a fixed stereotype mapping of "audience / purpose to style" must not replace project evidence.
 
-### F — 功能完整性
+### F - Feature completeness
 
-- F1：每个“必须展示的功能”是否至少有一个清楚可辨的镜头；
-- F2：每镜头是否提供新信息，是否存在重复功能或重复 tagline；
-- F3：页面状态是否能让观众理解功能，而不只是装饰性运动。
+- F1: Does every "must-show feature" have at least one clearly recognizable shot;
+- F2: Does each shot provide new information, and are there repeated features or repeated taglines;
+- F3: Do the page states let the viewer understand the feature, and not only be decorative motion.
 
-### V — 视觉方向
+### V - Visual direction
 
-- V1：字体、色板、材质、圆角、光感和信息密度是否符合确认或记录的视觉方向；
-- V2：动效速度、过冲、停留和能量曲线是否符合确认或记录的动效性格；
-- V3：是否偏离制作基准，漂移到 Ink Press、赛博霓虹或其他无关风格；
-- V4：禁用的颜色、效果或品牌特征是否被使用。
+- V1: Do typography, palette, material, corner radius, lighting and information density match the confirmed or recorded visual direction;
+- V2: Do motion speed, overshoot, dwell and the energy curve match the confirmed or recorded motion personality;
+- V3: Has it deviated from the production baseline and drifted into Ink Press, cyber neon or another unrelated style;
+- V4: Were banned colors, effects or brand traits used.
 
-### S — 镜头卡与 Gallery 变体
+### S - Shot cards and variants
 
-- S1：功能映射中的镜头卡是否实际出现在对应镜头；
-- S2：用户点名 `卡名 · 样式名` 时，`style-key`、准确 demo TSX 和 Gallery
-  参考样片是否指向同一变体，成片是否使用该变体；
-- S3：对照准确 demo TSX 与 Gallery 参考样片，是否保留配方卡/demo 的动作
-  语法、关键时值、缓动关系和遮罩时机；
-- S4：是否违反卡片标注的“已知坑/命门”；
-- S5：适配后的产品截图、坐标和品牌 token 是否自然。
-- S6：标为“仅供参考，需要自定义实现”的样式是否得到用户明确点名，并在报告中标注
-  其实现风险；标为“缺少预览”的样式是否避免声称与动态样片一致。
+- S1: Do the shot cards in the feature mapping actually appear in the corresponding shots;
+- S2: When the user named `card-name · variant-name`, do the variant and the exact demo TSX point to the same variant,
+  and does the finished film use that variant;
+- S3: Against the exact demo TSX, does it keep the recipe card / demo's motion
+  grammar, key durations, easing relationships and mask timing;
+- S4: Does it violate the "known pitfalls / crux" marked on the card;
+- S5: Do the adapted product screenshots, coordinates and brand tokens feel natural.
+- S6: For styles marked "reference only, needs custom implementation", did the user name them explicitly, and is their
+  implementation risk noted in the report.
 
-不要求和 Gallery 样片像素级一致。检查的是运动语法和关键参数是否忠实，同时
-允许为目标产品调整截图、坐标、文案、品牌视觉和必要构图。
+Pixel-level identity with the card's demo is not required. What is checked is whether the motion grammar and key parameters are faithful, while
+adjusting screenshots, coordinates, copy, brand visuals and necessary composition for the target product is allowed.
 
-### B — 分镜一致性
+### B - Storyboard consistency
 
-- B1：镜头顺序、时长和功能信息是否符合确认或记录的最终分镜；
-- B2：主动作、页面状态、素材来源、字幕、转场和 SFX 是否一致；
-- B3：品牌字标 hold 是否至少 1 秒，批量动效收尾是否至少静止 0.5 秒；
-- B4：是否在最终分镜放行后，无依据地删除、替换或增加关键镜头。
+- B1: Do shot order, duration and feature information match the confirmed or recorded final storyboard;
+- B2: Are the main action, page states, asset sources, captions, transitions and SFX consistent;
+- B3: Does the brand wordmark hold for at least 1 second, and does batch motion end with at least 0.5 seconds of stillness;
+- B4: After the final storyboard was released, were key shots deleted, replaced or added without basis.
 
-### D — 数据与素材安全
+### D - Data and asset safety
 
-- D1：是否遵守真实数据、虚构数据或脱敏口径；
-- D2：是否暴露客户、个人、密钥、内部地址或其他敏感信息；
-- D3：表现真实产品页面时是否使用真实截图，而非低质量手搓复刻；
-- D4：截图状态、字体、图片和动态数据是否完整加载。
-- D5：公开演示数据是否有可复核的公开属性；客户、个人、内部、密钥、实时
-  或其他敏感数据是否已虚构、脱敏或冻结。
+- D1: Is the real data, fictional data or redaction policy followed;
+- D2: Are customers, individuals, secrets, internal addresses or other sensitive information exposed;
+- D3: When showing real product pages, are real screenshots used and not low-quality hand-built recreations;
+- D4: Are the screenshot states, fonts, images and dynamic data fully loaded.
+- D5: Does public demo data have a verifiable public status; have customer, personal, internal, secret, live
+  or other sensitive data been fictionalized, redacted or frozen.
 
-### A — 音频与节奏
+### A - Audio and rhythm
 
-- A1：BGM 是否符合确认或记录的音频方向，音量是否给 SFX 和可选配音留出空间；
-- A2：SFX 是否钉在真实动作关键帧，是否出现明显错位；
-- A3：强节奏音乐的切点误差是否不超过 3 帧；
-- A4：结尾能量峰值和 riser→impact→sparkle 句式是否成立（若分镜采用，按实际动作选材）；
-- A5：长样本（尤其 >5s 的动作样本）是否都显式给了 `durationInFrames`，有没有音效拖到动作结束后还在响；
-- A6：每条 SFX 在**渲染产物**里是否真的听得见（不看预览——预览把 volume 钳到 1.0）；本身录得轻的素材（峰值 <-12dB）即便给 1.0 仍可能被 BGM 盖住，是否已换素材／预归一化／给足 >1 的增益，且渲染后 max_volume 未削波；
-- A7：UI 类音效是否为适合片种的真实物件质感；合成 tone/bleep/notification 若出现，
-  是否有“系统提示”的叙事理由（sound-design §3.3）。
-- A8：配了 BGM 的片子是否交付了带 BGM / 无 BGM（保留 SFX）两版成片，
-  且两版出自同一时间线（无 BGM 版画面与 SFX 与带 BGM 版逐帧一致）；
-- A9：卡点/SFX 密集片是否对成片实测并补偿了输出音轨偏移与音源峰值
-  滞后（sound-design §4.6），补偿常数是否附实测记录（渲染管线四要素、
-  探针、测法、日期），源分析值与输出偏移是否分开记账（SOURCE_BEAT0
-  未被污染）；渲后回测误差表是否无系统性同向偏移（music-beat-sync §5b）。
-- A10：新制作/换音的 SFX 是否来自 Freesound（用户指定音源除外）；每个实际使用的文件
-  是否有素材页、作者、确切许可 URL/版本、预览或原文件标记、哈希和分析记录；
-  CC BY 是否附可用于发布的署名，未知/BY-NC 许可是否被排除；处理后是否更新记录；
-  Remotion 是否读随工程保存的文件，未将测量或热度冒充试听结论。
+- A1: Does the BGM match the confirmed or recorded audio direction, and does the volume leave room for SFX and optional voiceover;
+- A2: Are SFX pinned to real action keyframes, and is there any obvious misalignment;
+- A3: Is the cut-point error of strong-rhythm music no more than 3 frames;
+- A4: Do the ending energy peak and the riser, impact, sparkle phrase hold up (if the storyboard uses it, with material chosen by the actual action);
+- A5: Do all long samples (especially action samples over 5s) have an explicit `durationInFrames`, and does any sound drag on past the end of its action;
+- A6: Can each SFX really be heard in the **rendered output** (do not go by preview, since the preview clamps volume to 1.0); material recorded quietly (peak <-12dB) can still be covered by the BGM even at 1.0, so has it been replaced / pre-normalized / given enough gain above 1, with max_volume unclipped after rendering;
+- A7: Are UI-type sound effects real object textures suited to the film genre; if a synthetic tone / bleep / notification appears,
+  is there a narrative reason of "system notification" (sound-design section 3.3).
+- A8: For a film with BGM, were both versions delivered, with BGM / without BGM (SFX kept),
+  and do both come from the same timeline (the no-BGM version's picture and SFX identical frame by frame to the with-BGM version);
+- A9: For beat-synced / SFX-dense films, were the output track offset and the source peak
+  lag measured on the finished film and compensated (sound-design section 4.6), is the compensation constant accompanied by a measurement record (the four render pipeline factors,
+  probes, method, date), are the source analysis value and the output offset accounted for separately (SOURCE_BEAT0
+  not contaminated); does the post-render backtest error table show no systematic same-direction offset (music-beat-sync section 5b).
+- A10: Are newly produced / swapped SFX from Freesound (except sources specified by the user); for each file actually used,
+  is there an asset page, author, exact license URL / version, a preview-or-original marker, hash and analysis record;
+  for CC BY, is there attribution usable at release, and were unknown / BY-NC licenses excluded; was the record updated after processing;
+  does Remotion read files saved with the project, and were no measurements or popularity passed off as audition conclusions.
 
-### Q — 视觉技术质量
+### Q - Visual technical quality
 
-完整执行 `aesthetic-rules.md`。至少检查文字锐度、构图、圆角遮罩、3D 纹理
-清晰度、元素落位、相机抖动、转场接缝、光效廉价感、可读时长和确定性渲染。
+Execute `aesthetic-rules.md` in full. At a minimum check text sharpness, composition, rounded-corner masks, 3D texture
+clarity, element landing, camera shake, transition seams, cheap-looking light effects, readable duration and deterministic rendering.
 
-## 报告格式
+## Report format
 
-每条结论使用编号，并给问题附帧号或截图：
+Each conclusion uses its ID, and issues carry a frame number or screenshot:
 
 ```text
-P1 ✓ 产品定位和核心卖点清楚。
-F2 ✗ 第 340 帧：已确认的知识图谱功能没有出现在成片。
-V3 ✗ 第 420 帧：大面积琥珀纸张材质偏离已确认的深蓝科技方向。
-S2 ✗ 第 515 帧：用户选择 whip-pan，实际实现为 flash-cut。
-Q2 ✗ 第 615 帧：3D 推近后正文文字发糊，见关键帧 f615.png。
+P1 ✓ The product positioning and core selling points are clear.
+F2 ✗ Frame 340: the confirmed knowledge graph feature does not appear in the finished film.
+V3 ✗ Frame 420: the large amber paper texture deviates from the confirmed deep-blue tech direction.
+S2 ✗ Frame 515: the user chose whip-pan, but the actual implementation is flash-cut.
+Q2 ✗ Frame 615: body text is blurry after the 3D push-in, see keyframe f615.png.
 ```
 
-最后按严重程度列出必须修复项、建议优化项和无法验证项。不要用没有证据的
-“整体不错”代替逐项检查，也不要为了报告好看而全部标记通过。
+Finally list must-fix items, suggested optimizations and unverifiable items by severity. Do not replace item-by-item checking with an evidence-free
+"overall pretty good", and do not mark everything as passed just to make the report look good.

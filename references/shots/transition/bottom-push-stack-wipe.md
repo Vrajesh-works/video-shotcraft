@@ -1,63 +1,89 @@
 ---
 name: bottom-push-stack-wipe
-一句话: 底边上推换章——新场景连底色整屏从底边向上推入，把旧场景物理顶出画外，连推数章各配一种饱和底色，内容钉死在各自色底坐标系里随底色走
-适用: 多章节产品片的换章骨架（每章一个卖点一种底色）；需要"翻页节奏感"贯穿全片的段落切换
-时长: demo 三连推 170f（~5.7s）；单次推入 26f + 章内 hold ~1.2s
-能量: 中
+summary: Bottom-edge push chapter change. The new scene, background color and all, pushes up from the bottom edge and physically shoves the old scene off screen. Several chapters are pushed in a row, each with its own saturated background, and the content is pinned to each chapter's colored coordinate system so it travels with the color
+use_when: Chapter-change skeleton for multi-chapter product videos (one selling point and one background color per chapter); section changes that need a "page-turn rhythm" running through the whole video
+duration: demo has three pushes in a row, 170f (~5.7s); a single push-in is 26f + ~1.2s hold within the chapter
+energy: medium
 ---
 
-## 意图
-wipe-transitions 是一条边界扫过、新旧页都不动；page-turn 是旧页对开门
-裂开滑出。本卡是第三种物性：**新章把旧章顶出去**——两屏刚性接触、同速
-同向位移，像自动售货机压栈。命门是"连底色整屏走"：底色+窗口卡+装饰
-条焊成一块整料从底边推入，观众读到"换了个世界"而不是"换了张卡"。
-重 ease-out（快进慢停）给推入一个"哐"的落位感；上缘 40px 接缝阴影
-是两屏物理接触的证据。连推三章且底色饱和度拉满，换章本身就成了全片
-的节拍器——slack 原片全片就靠这一招做骨架。
+## Intent
+wipe-transitions sweeps one boundary across while neither page moves; page-turn
+splits the old page like double doors and slides it away. This card is a third
+kind of physicality: **the new chapter pushes the old one out**. Two screens make
+rigid contact and move at the same speed in the same direction, like a vending
+machine stacking. The crux is "the background color travels with the whole screen":
+the background, the window card and the decoration strips are welded into one slab
+that pushes in from the bottom edge, so the viewer reads "a different world" rather
+than "a different card". A heavy ease-out (fast in, slow stop) gives the push a
+"clunk" as it lands; the 40px seam shadow on the top edge is the evidence of
+physical contact between the two screens. Three pushes in a row with fully saturated
+backgrounds make the chapter change itself the metronome of the whole video. The
+original slack video uses this one trick as its entire skeleton.
 
-## 动效核心
-- 每章一个整屏层：`translateY` 从 +1080 推到 0，旧章同步被顶到
-  −1080——两层位移严格同步同缓动，任何速差都读作"滑动穿模"
-- 推入缓动 = 重 ease-out `cubic-bezier(0.12, 0.9, 0.2, 1)`（快进
-  慢停），26f 完成（~12f 已到 95%）；第 i 章的 y = (1−自己推入进度)×H
-  − 下一章推入进度×H，一条式子管进也管出；整摞按速度做纵向方向性模糊
-- 新章上缘带 56px 渐变接缝阴影（用新章的带色相深色 0.42→透明，压在
-  旧章上）+ 新章上缘 2px 受光边，落定后归零——"顶出"的物理接触感全靠它
-- demo 是「瑞士海报」式（产品 video-shotcraft，一章一个卖点）：第 0 章近黑开场，三章钴蓝 #2d4cff / 朱橙
-  #ff4d1f / 酸柠 #cdf23a（深色字），色相拉开 120° 级；每章左栏眉题 +
-  116px 超粗两行标题 + 40px 说明，右栏一张为镜头设计的大字 UI 卡
-  （和 agent 对话 / 踩点时间线 / 交付流水线），色板左上受光、右下压暗，与卡片阴影同一光向
-- 章内动画全部错开推入：标题在推入开始后 12f（已到 95%）才从线下升起，
-  UI 小动作（打字中→消息弹入 / 声波与当前镜头交接 / 交付步骤逐个打勾）放在 hold
-- 推入间隔 ~44f（demo 22/66/110f 起推）；出画的层及时卸载；尾段 28f
-  极缓推近 1.5%
+## Motion core
+- Each chapter is a full-screen layer: `translateY` goes from +1080 to 0, and the
+  old chapter is pushed to -1080 in sync. The two layers' displacement must be
+  strictly synchronized with the same easing, since any speed difference reads as
+  "sliding clipping through"
+- Push-in easing = heavy ease-out `cubic-bezier(0.12, 0.9, 0.2, 1)` (fast in, slow
+  stop), finished in 26f (~12f already at 95%); chapter i's y = (1 - its own push
+  progress) x H - next chapter's push progress x H, one expression handles both
+  entering and leaving; the whole stack gets a vertical directional blur according
+  to speed
+- The top edge of the new chapter carries a 56px gradient seam shadow (the new
+  chapter's hue-tinted dark color 0.42 -> transparent, pressed onto the old chapter)
+  plus a 2px lit edge on the new chapter's top, both reset to zero after landing.
+  The physical "shoved out" contact feel depends entirely on this
+- The demo is a "Swiss poster" style (product vmotion, one selling point per
+  chapter): chapter 0 is a near-black opener, then three chapters in cobalt blue
+  #2d4cff / vermilion #ff4d1f / acid lemon #cdf23a (dark text), hues spread about
+  120 degrees apart. Each chapter has an eyebrow title on the left column + a 116px
+  extra-bold two-line headline + 40px description, and on the right column one
+  large-type UI card designed for the shot (chat with the agent / beat-sync timeline
+  / delivery pipeline). The color field is lit from the top left and darkened toward
+  the bottom right, the same light direction as the card shadows
+- All in-chapter animation is staggered after the push-in: the headline only rises
+  from below the line 12f after the push starts (already at 95%), and the small UI
+  actions (typing -> message pops in / waveform hands off to the current shot /
+  delivery steps tick off one by one) are placed in the hold
+- Push interval ~44f (demo pushes start at 22/66/110f); layers that have left the
+  frame are unmounted promptly; the tail segment does a 28f very slow 1.5% push-in
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 推入时长 | 26f，重 ease-out | <20f 读作闪切；线性匀速读作卷帘门，"哐"感全无 |
-| 章间 hold | ~18f 静止 + 推入尾段，章内总停留 ~44f | 章内是内容表演区，<25f 观众没看清就被顶走 |
-| 接缝阴影 | 上缘 56px，章色深档 0.42 渐变 + 2px 受光边 | 去掉后两屏像叠影滑动；>80px 读作新章自带黑边 |
-| 底色 | 每章一种饱和色，相邻章色相拉开 | 相邻章同色系则"换章"读作"微调"；灰阶章只能当第 0 章 |
-| 内容钉死 | 窗口卡/装饰条用章内绝对坐标 | 内容若相对视口定位就会"漂"在推入动画上，穿帮 |
-| 连推次数 | 2–4 章 | 1 次不成节奏；>4 次观众开始数底色，疲劳 |
+| Push-in duration | 26f, heavy ease-out | <20f reads as a flash cut; linear constant speed reads as a roller shutter and the "clunk" is gone |
+| Hold between chapters | ~18f still + the tail of the push, ~44f total per chapter | The chapter is the content performance zone; <25f and the viewer is pushed away before reading |
+| Seam shadow | 56px on top edge, chapter color dark tone 0.42 gradient + 2px lit edge | Without it the two screens look like ghosted overlays sliding; >80px reads as the new chapter having its own black border |
+| Background color | One saturated color per chapter, adjacent chapters' hues spread apart | Adjacent chapters in the same color family make a "chapter change" read as a "tweak"; grayscale chapters can only serve as chapter 0 |
+| Content pinning | Window card / decoration strips use in-chapter absolute coordinates | Content positioned relative to the viewport will "float" over the push animation and break the illusion |
+| Number of pushes | 2-4 chapters | 1 push makes no rhythm; >4 and viewers start counting background colors, fatigue |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 wipe-transitions 分工：那卡新旧页都不动、一条几何边界扫过交接
-  （中性、哪儿都能用）；本卡两页都在动、刚性顶出（有物性、自带章节
-  节奏）——单次接缝用那卡，全片骨架用本卡
-- 与 shot-transitions 三式同层选型：本卡能量中档、方向固定向上，
-  需要能量落差大的接缝（如进 outro）让位给流白
-- 方向统一是骨架感的来源：全片所有章都从底边推，中途换成左推/顶推
-  节拍器就散了——要变方向就别当骨架用
-- 推入进行中两章同屏，都是满屏层——章内动画（卡片入场等）避开推入
-  的 26f 窗口（至少等到 95% 落位），不然两章都在动，视线没有锚点
-- 实战底色用品牌色板的饱和档；底色饱和度不足时窗口卡"钉在色底上"
-  的从属关系读不出来，会退化成"卡片各自换背景"
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- Division of labor with wipe-transitions: that card has neither page moving and one
+  geometric boundary sweeps to hand off (neutral, usable anywhere); this card has
+  both pages moving and a rigid shove (physical, brings its own chapter rhythm).
+  Use that card for a single seam, this card for the skeleton of the whole video
+- Same-tier choice against the three styles in shot-transitions: this card is
+  mid-energy with a fixed upward direction. For seams that need a big energy drop
+  (such as going into the outro), yield to the white flash
+- Uniform direction is the source of the skeleton feel: every chapter in the whole
+  video pushes from the bottom edge. If it switches to a left push / top push
+  midway, the metronome falls apart. If you want to vary direction, do not use it
+  as the skeleton
+- While a push is in progress both chapters are on screen at once as full-screen
+  layers. Keep in-chapter animation (card entrances etc.) out of the 26f push
+  window (wait at least until it has landed at 95%), otherwise both chapters move
+  and the eye has no anchor
+- In production use the saturated tier of the brand palette for backgrounds. If the
+  background is not saturated enough, the subordination of the window card "pinned
+  to the colored background" cannot be read and degrades into "cards each changing
+  their own background"
 
-## 参考实现
+## Reference implementation
 demos/transition/bottom-push-stack-wipe/
-（BottomPushStackWipe.tsx）
-原片出处：slack-promo 22–27s
+(BottomPushStackWipe.tsx)
+Original source: slack-promo 22-27s

@@ -1,60 +1,59 @@
 ---
 name: autolayout-gap-dial
-一句话: 间距拨盘驱动布局——一排链接块带框选描边+缝隙间距标注，徽章数字逐格跳动、块被参数实时推开再弹簧回弹归位；"参数驱动布局"的可视化
-适用: 设计工具/低代码产品的"改一个数、界面跟着动"卖点镜头；"用设计工具语义做包装"的品类语言
-时长: ~5s（150f：框选入场 + 预备回收 10f + 拉松 34f + 屏息 hold 20f + 弹簧回弹 + 落定 hold）
-能量: 中（工具理性型，爽点在数字与位移的锁定同步）
+summary: A gap dial drives the layout. A row of linked blocks sits inside a selection outline with gap measurement callouts, the badge number ticks up step by step, the blocks are pushed apart in real time and then spring back into place. A visualization of "parameter-driven layout".
+use_when: Selling-point shots for design-tool or low-code products where "change one number and the UI follows"; category language for "packaged in design-tool semantics"
+duration: ~5s (150f: selection outline entrance + 10f anticipation pull-in + 34f loosen + 20f breath-hold + spring-back + settle hold)
+energy: Medium (tool-rational type; the payoff is the locked sync between the number and the displacement)
 ---
 
-## 意图
-"参数改了、UI 变了"是设计工具的核心承诺，但通常拍成"点面板→切
-结果"的前后对比，因果被剪掉了。本卡把因果拍成连续镜头：间距徽章
-数字逐格跳，链接块**同帧**被推开，测量线实时拉长——数字就是缰绳，
-布局就是马。框选描边+8 手柄+间距标注全是设计工具的母语，观众一眼
-认出"这是在工具里调参数"。回程故意用欠阻尼弹簧过冲（缩到比起点
-更紧再回稳），把"归位"做成一次有弹性的收尾。与 type-and-filter
-分工：那是"输入内容→列表收敛"的检索因果，本卡是"拨数值→几何
-重排"的参数因果。
+## Intent
+"Change a parameter and the UI changes" is the core promise of a design tool, but it is usually shot as a before/after
+comparison ("click the panel -> cut to the result"), which cuts the causality out. This card shoots the causality as one continuous
+shot: the gap badge number ticks up one step at a time, the linked blocks are pushed apart on the **same frame**, and the
+measurement lines stretch in real time. The number is the reins, the layout is the horse. The selection outline, 8 handles and
+gap callouts are all native design-tool vocabulary, so viewers recognize at a glance that "this is someone tuning a parameter in a tool".
+The return trip deliberately uses an underdamped spring overshoot (tighter than the start before settling), turning "snap back into place" into an elastic ending.
+Division of labor with type-and-filter: that card is the retrieval causality of "type content -> list narrows", this card is the parameter causality of "dial a value -> geometry reflows".
 
-## 动效核心
-- **gap 一个参数管全部**：块位置由 gap 重算（整排保持居中）、测量
-  线宽=gap、徽章钉缝隙中心、顶部大读数与拨盘刻度尺——所有元素从同一数值派生，锁定同步
-  是本卡的全部说服力
-- 参数曲线：先预备回收 12→6（10f swift，"往回收再冲出去"）；去程 6→104 走 34f swift
-  （不对称 in-out：起步稍快、落点很软）；屏息 hold 20f；回程 spring(damping 9, stiffness 80,
-  mass 1.1) 故意过冲到起点以下再回稳（过冲段 ×0.45 压缩：104→约 7 再回 12，gap 永不为负）
-- 读数做主角：顶部 196px 细体 tabular 数值 + px 单位 + 760px 拨盘刻度尺（刻度随 gap 横滚过中心
-  金针）；拨动中读数由白转测量金（带 ~6f 余温），松手回稳后褪回白；数值步进 2 显示，
-  跳数 scale 脉冲 1+0.06·|sin| × 速度门限
-- 导航块按自身速度做横向运动模糊（块速度 = (i−2)·dgap/dt，外侧块拖影最长），静止为 0
-- 框选描边 spring 从外侧 26px 收拢，8 手柄 1.2f 错峰弹出，图层名旁实时显示整排尺寸；
-  间距标注 = 虚线延长线 ×2 + 测量线带端刺 + 跟随徽章，错峰升起
-- demo 美术：graphite 暗场，选择白 + 测量金两色语义（画面里只有被拨动的数是有颜色的）；
-  相机整段极缓推近 2.5%
+## Motion core
+- **One gap parameter drives everything**: block positions are recomputed from gap (the row stays centered), measurement
+  line width = gap, the badge is pinned to the gap center, the large readout at the top and the dial ruler all derive from the same value. Locked
+  sync is the entire persuasive power of this card
+- Parameter curve: first an anticipation pull-in 12->6 (10f swift, "pull back, then launch"); outbound 6->104 over 34f swift
+  (asymmetric in-out: slightly fast start, very soft landing); breath-hold 20f; return trip spring(damping 9, stiffness 80,
+  mass 1.1) deliberately overshoots below the start value and then settles (overshoot segment compressed x0.45: 104->about 7 then back to 12, so gap is never negative)
+- The readout is the star: a 196px thin-weight tabular number at the top + px unit + a 760px dial ruler (ticks scroll horizontally through the center
+  gold needle as gap changes). While dialing, the readout turns from white to measurement gold (with ~6f afterglow) and fades back to white once it settles after release; the value displays in steps of 2,
+  and each jump gets a scale pulse of 1+0.06*|sin| x a velocity gate
+- Nav blocks get horizontal motion blur from their own velocity (block velocity = (i-2)*dgap/dt, outer blocks get the longest trails), and zero when still
+- The selection outline springs in from 26px outside, the 8 handles pop out staggered at 1.2f, and the layer name shows the live size of the whole row beside it;
+  gap callout = 2 dashed extension lines + a measurement line with end caps + a following badge, rising in staggered
+- Demo art: graphite dark field, two semantic colors, selection white + measurement gold (the only colored number on screen is the one being dialed);
+  the camera pushes in very slowly by 2.5% over the whole shot
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| gap 幅度 | 12→104px（原片 20→24，demo 按裁决加大） | 原片幅度肉眼几乎不可感——可感性判例：看不出就加大做极端版；实战至少 4–5 倍行程 |
-| 预备 | 12→6，10f swift | 先收后放给主动作蓄力；回收 >30% 读作数值抖动 |
-| 去程时长 | 34f swift | 快了读作抽搐；慢过 60f 数字跳动和位移的绑定感松掉 |
-| 屏息 hold | 20f | 让观众读清"最松"的那一帧；<12f 读不到峰值 |
-| 回程弹簧 | damping 9 → 过冲到起点以下再回稳（过冲段 ×0.45，最紧约 7px） | 过冲是"松手回弹"的手感来源；damping ≥13 直落可惜 |
-| 数字步进 | 步进 2 + 跳数 scale 脉冲 0.06 × 速度门限 | 逐 1 跳太碎读作毫秒表；步进是"拨盘咔哒"的颗粒感 |
-| 运动模糊 | 横向 stdDeviation = min(9, |块速度|×0.5) | 只在拨动段出现；全程常驻会让块字读不清 |
-| 标注几何 | 延长线 58px、测量线钉块底 +74px、徽章钉缝隙中心 | 标注必须随 gap 实时重算——任何一处滞后即穿帮 |
-| 块宽 | 不等宽（252/206/278/268/220，高 120） | 等宽读作示意图；不等宽才像真导航 |
+| gap amplitude | 12->104px (source clip 20->24, demo enlarged by ruling) | The source clip's amplitude is almost imperceptible to the eye. Perceptibility precedent: if you cannot see it, enlarge it into an extreme version; in production use at least 4-5x the travel |
+| Anticipation | 12->6, 10f swift | Pull back first, then release, to load up the main action; a pull-in >30% reads as value jitter |
+| Outbound duration | 34f swift | Faster reads as a twitch; slower than 60f loosens the bond between the number ticking and the displacement |
+| Breath-hold | 20f | Lets the viewer read the "loosest" frame clearly; <12f and the peak is not read |
+| Return spring | damping 9 -> overshoots below the start then settles (overshoot segment x0.45, tightest about 7px) | The overshoot is the source of the "release and rebound" feel; damping >=13 drops straight in, which is a waste |
+| Number stepping | step 2 + jump scale pulse 0.06 x velocity gate | Stepping by 1 is too fine and reads as a stopwatch; the step size is the "dial click" granularity |
+| Motion blur | horizontal stdDeviation = min(9, abs(block velocity) x 0.5) | Only appears during the dialing segment; if always on, the block text becomes unreadable |
+| Callout geometry | extension lines 58px, measurement line pinned to block bottom +74px, badge pinned to gap center | Callouts must be recomputed live with gap. Any lag in one of them gives the game away |
+| Block width | unequal (252/206/278/268/220, height 120) | Equal widths read as a schematic; unequal widths feel like a real nav |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 数字与位移必须同源同帧：徽章显示值和块坐标都从同一个 gap 派生，分开动画哪怕差 1f，"参数驱动"的信任即碎
-- demo 顶部大读数 + 拨盘刻度尺与布局同源同帧，实战里若画面已有真实工具面板（检查器数值框）就删掉大读数，别双重报数
-- 同族扩展：gap 只是一维，radius/padding/rotation 同语法可换参数——但一镜只拨一个参数，两个以上读作乱调
-- 框选描边+手柄是"设计工具语义"借用（figma/framer 母语），非设计工具受众的片子慎用，读不懂框选就只剩块在挪
-- 声音：徽章每跳一格一声极轻 tick（拨盘咔哒），回弹落定一声 pop；tick 密度跟步进走
+## Known pitfalls
+- The demo was tuned on grayscale/placeholder assets. The parameters are a tuning starting point, not a production final,
+  and must be re-verified on real assets the first time in production
+- The number and the displacement must share one source and one frame: the badge value and the block coordinates both derive from the same gap. If they are animated separately, even a 1f offset shatters the trust in "parameter-driven"
+- The demo's large top readout + dial ruler share source and frame with the layout. If the production frame already has a real tool panel (an inspector value field), delete the large readout; do not report the number twice
+- Family extension: gap is only one dimension. radius/padding/rotation use the same grammar and can swap in as the parameter. But dial one parameter per shot; two or more reads as random fiddling
+- The selection outline + handles borrow "design-tool semantics" (native to figma/framer). Use with caution in pieces for non-design-tool audiences; if the viewer cannot read the selection box, all that is left is blocks moving around
+- Sound: each badge step gets one very light tick (dial click), the spring-back settle gets one pop; tick density follows the stepping
 
-## 参考实现
+## Reference implementation
 demos/interaction/autolayout-gap-dial/
-（AutolayoutGapDial.tsx）
-原片出处：framer-ai 4.5–5.5s
+(AutolayoutGapDial.tsx)
+Source clip: framer-ai 4.5-5.5s

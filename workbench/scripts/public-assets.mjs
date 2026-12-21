@@ -82,7 +82,7 @@ export function syncProjectPublic(publicSrc, pub, manifest, log = () => {}) {
         copyFileSync(from, dest, constants.COPYFILE_EXCL);
         copies.push({ name, fingerprint: fingerprint(dest) });
         save(); // Keep ownership even if a later asset fails.
-        log("已复制 public/" + name + "（Windows 文件符号链接不可用；源文件更新后请重新运行 open.mjs <工程目录>）");
+        log("Copied public/" + name + " (file symlinks are unavailable on Windows; rerun open.mjs <project dir> after the source file changes)");
       }
     }
     linked++;

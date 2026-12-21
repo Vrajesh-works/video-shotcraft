@@ -1,30 +1,30 @@
-// 落拍黑场爆开（drop-blackout-slam）——EDM concert blackout 的节奏手法：
-// 帧 0–49:假面板正常"播放"(scale 呼吸 1.0↔1.02)+右下角节拍点每 12f 闪一下;
-// 帧 50–61:一帧切纯黑 #0c0c0c,整整 12f 死寂,屏上完全无物(蓄力全靠这一拍静默);
-// 帧 62:白色大标题 "DROP" 从 scale 1.35 撞到 1.0(5f cubic out),同帧整屏
-// 10px 震屏指数衰减(τ≈2.5f,约 12f 收干),底色变 G.ink 并从中心泛出一圈
-// 快速消散的亮环;帧 ~80 起全静止到 130,收尾 ≥40f 真静止。
+// Drop blackout slam (drop-blackout-slam): a rhythm technique from EDM concert blackouts:
+// frames 0-49: a fake panel "plays" normally (scale breathing 1.0<->1.02) + a beat dot at the bottom right flashes every 12f;
+// frames 50-61: one frame cuts to pure black #0c0c0c, a full 12f of dead silence with nothing at all on screen (the buildup relies entirely on this beat of silence);
+// frame 62: the big white title "DROP" slams from scale 1.35 to 1.0 (5f cubic out), and on the same frame the whole screen shakes
+// 10px with exponential decay (tau~2.5f, settles in about 12f), the base color becomes G.ink and a bright ring bursts out from the center
+// and quickly dissipates; from frame ~80 fully still until 130, with an ending truly still for at least 40f.
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
 import { FakeDashboard, G } from '../../_fixtures/Fixtures';
 
-// 帧确定伪随机(硬规矩:禁 Math.random)
+// frame-deterministic pseudo-random (hard rule: no Math.random)
 const h = (n: number) => {
   const s = Math.sin(n * 127.3) * 43758.5453;
   return s - Math.floor(s);
 };
 
-const BLACK_IN = 50; // 切黑帧
-const SLAM = 62; // 爆入帧
+const BLACK_IN = 50; // cut-to-black frame
+const SLAM = 62; // slam-in frame
 
 export const DropBlackoutSlam: React.FC = () => {
   const f = useCurrentFrame();
 
-  // ===== 段 1:帧 0–49 正常播放 =====
+  // ===== Section 1: frames 0-49 normal playback =====
   if (f < BLACK_IN) {
-    // scale 呼吸 1.0↔1.02,周期 48f
+    // scale breathing 1.0<->1.02, period 48f
     const breathe = 1.01 + 0.01 * Math.sin((f / 48) * Math.PI * 2);
-    // 节拍点:每 12f 闪一下(亮 4f 衰减)
+    // beat dot: flashes every 12f (lit for 4f, decaying)
     const beatPhase = f % 12;
     const beatOn = interpolate(beatPhase, [0, 1, 5], [0.25, 1, 0.25], {
       extrapolateLeft: 'clamp',
@@ -39,7 +39,7 @@ export const DropBlackoutSlam: React.FC = () => {
         <div style={{ width: 1920, height: 1080, transform: `scale(${breathe})`, transformOrigin: '50% 50%' }}>
           <FakeDashboard variant="B" />
         </div>
-        {/* 右下角节拍点 */}
+        {/* beat dot at the bottom right */}
         <div
           style={{
             position: 'absolute',
@@ -57,27 +57,27 @@ export const DropBlackoutSlam: React.FC = () => {
     );
   }
 
-  // ===== 段 2:帧 50–61 纯黑死寂,屏上完全无物 =====
+  // ===== Section 2: frames 50-61 pure black dead silence, nothing on screen =====
   if (f < SLAM) {
     return <div style={{ width: 1920, height: 1080, background: '#0c0c0c' }} />;
   }
 
-  // ===== 段 3:帧 62 起爆入 =====
+  // ===== Section 3: slam in from frame 62 =====
   const t = f - SLAM;
 
-  // 标题:scale 1.35 → 1.0,5f cubic out
+  // title: scale 1.35 -> 1.0, 5f cubic out
   const slamScale = interpolate(t, [0, 5], [1.35, 1], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // 震屏:10px 指数衰减,τ≈2.5f,~12f 收干;t≥14 强制归零保证结尾真静止
+  // screen shake: 10px exponential decay, tau~2.5f, settles in ~12f; forced to zero from t>=14 to guarantee a truly still ending
   const amp = t >= 14 ? 0 : 10 * Math.exp(-t / 2.5);
   const shakeX = amp === 0 ? 0 : (h(f * 3.7 + 1) - 0.5) * 2 * amp;
   const shakeY = amp === 0 ? 0 : (h(f * 7.1 + 2) - 0.5) * 2 * amp;
 
-  // 亮环:从中心快速扩散并消散,~16f 走完(t≥16 后 opacity=0 且不再画)
+  // bright ring: spreads quickly from the center and dissipates, done in ~16f (opacity=0 and no longer drawn from t>=16)
   const ringR = interpolate(t, [0, 16], [80, 900], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: 'clamp',
@@ -101,7 +101,7 @@ export const DropBlackoutSlam: React.FC = () => {
           position: 'relative',
         }}
       >
-        {/* 亮环:快速扩散消散 */}
+        {/* bright ring: fast spread and dissipation */}
         {t < 16 && (
           <div
             style={{

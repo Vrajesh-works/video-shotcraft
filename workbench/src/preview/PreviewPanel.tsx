@@ -9,9 +9,9 @@ import { CARDS } from "../cards/registry";
 import { cardFps, cardSize } from "../cards/types";
 import { MANIFEST } from '../cards/projectCards';
 import { themedProps } from '../theme';
-import { cardName, t, useLocale, useT } from "../i18n";
+import { t, useT } from "../i18n";
 
-/** 素材库点击预览：占据画面区，循环播放；主工程 Player 保持挂载（display:none） */
+/** Library click preview: takes over the picture area and loops; the main project Player stays mounted (display:none) */
 const ItemPreview: React.FC<{ item: NonNullable<PreviewItem>; onClose: () => void }> = ({
   item,
   onClose,
@@ -23,7 +23,7 @@ const ItemPreview: React.FC<{ item: NonNullable<PreviewItem>; onClose: () => voi
   let title = "";
   if (item.kind === "card") {
     const card = CARDS[item.cardId];
-    title = card ? cardName(card) : item.cardId;
+    title = card ? card.name : item.cardId;
     if (card && card.kind !== "audio") {
       const { width, height } = cardSize(card);
       body = (
@@ -75,8 +75,8 @@ const ItemPreview: React.FC<{ item: NonNullable<PreviewItem>; onClose: () => voi
   );
 };
 
-/** 走带控制：唯一订阅 playhead 的预览端组件——播放中每帧只重渲染它，
- *  不能让 frameupdate 波及包含 <Player> 的父组件。 */
+/** Transport controls: the only preview component that subscribes to the playhead, so only it re-renders on every frame during playback.
+ *  A frameupdate must not reach the parent component that contains <Player>. */
 const Transport: React.FC<{
   duration: number;
   fps: number;
@@ -128,7 +128,6 @@ const Transport: React.FC<{
 };
 
 export const PreviewPanel: React.FC = () => {
-  useLocale((s) => s.locale); // 语言切换时连带走带条一起重渲染
   const project = useStore((s) => s.project);
   const previewItem = useStore((s) => s.previewItem);
   const setPreview = useStore((s) => s.setPreview);

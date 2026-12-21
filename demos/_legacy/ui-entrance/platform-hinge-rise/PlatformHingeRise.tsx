@@ -1,5 +1,5 @@
-// platform-hinge-rise — 平台建立后，两块主体从相邻底部铰点反向翻起，最后结论台升入。
-// 从独立 motion-blocking 研究中整理为纯 DOM/SVG 的通用 Remotion demo。
+// platform-hinge-rise: after the platform is established, two main bodies flip up in opposite directions from adjacent bottom hinge points, and finally the conclusion platform rises in.
+// Distilled from a standalone motion-blocking study into a generic pure DOM/SVG Remotion demo.
 import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 import { DesignStage } from '../../_fixtures/Motion';

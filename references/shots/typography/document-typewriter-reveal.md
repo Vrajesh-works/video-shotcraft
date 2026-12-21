@@ -1,42 +1,42 @@
 ---
 name: document-typewriter-reveal
-一句话: 悬浮在暗场里的整页真排版文档窗口在光标后自己"写"出来、侧栏跟进、历史条目逐个落入轨道，相机从斜侧标题特写一路后撤到全窗
-适用: 文档/报告/笔记类功能镜头；信息密度最高的一拍
-时长: 150f（约 5s，含 history-list-stack 尾段与标语 hold）
-能量: 低中（信息密度最高，节奏放稳让观众读字）
-标签: ui-entrance
+summary: A full-page, properly typeset document window floating in a dark field "writes" itself out behind the cursor, the sidebars follow, history entries drop one by one into the track, and the camera pulls back from an oblique close-up of the title to the full window
+use_when: Document / report / notes style feature shots; the beat with the highest information density
+duration: 150f (about 5s, including the history-list-stack tail and the slogan hold)
+energy: low-medium (highest information density, so settle the rhythm and let the viewer read the text)
+tags: ui-entrance
 ---
 
-## 意图
-观众会读清屏幕上每个字——这一镜的说服力全在"文档是真的"。打字机式写入把静态页面变成"正在被写出来的文档"，侧栏历史条目落入补上"持续产出"的时间纵深。
+## Intent
+The viewer will read every word on screen clearly, and this shot's persuasiveness rests entirely on "the document is real". Typewriter-style writing turns a static page into "a document being written out", and history entries dropping into the sidebar add the time depth of "continuous output".
 
-## 动效核心
-- 内容块两两一对按节拍写入：页面底色遮罩右锚左→右收窄，强调色 caret 骑在揭示前沿
-- 人名 @-mention 在 wipe 完成后长出强调色底色
-- 左右双栏靠底色补丁上→下收走入场，内缘强调色细线随揭示生长后淡去
-- 尾段（history-list-stack）：6 条历史条目从上方逐个落入侧栏轨道，每落一条配一声 pop
-- 相机从斜侧标题特写拉到全窗（双栏必须都入画），之后微俯上移让出底部给一行标语，只做极缓推近；页面是一扇悬浮在暗场里的应用窗口（圆角、亮边、背光、长投影），不铺满全屏
+## Motion core
+- Content blocks are written in on the beat, two at a time: the page-color mask anchored on the right narrows left to right, with an accent-color caret riding the reveal front
+- After the wipe completes, person-name @-mentions grow an accent-color background
+- The left and right sidebars enter by a color patch retreating top to bottom, with an accent-color hairline on the inner edge growing along with the reveal and then fading away
+- Tail segment (history-list-stack): 6 history entries drop one by one from above into the sidebar track, each drop paired with a pop
+- The camera pulls from an oblique close-up of the title to the full window (both sidebars must be in frame), then tilts down slightly and moves up to leave the bottom for one line of slogan, with only a very slow push-in; the page is an app window floating in a dark field (rounded corners, bright edge, backlight, long drop shadow), not filling the whole screen
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 写入节拍 | 20 块两两一对，第 g 对 cue = 8 + g·4.4，每块 wipe 9f，最后一对 ~57f 完成（赶在 64f 全窗 settle 前） | 逐块写会超预算——"块数×节拍要先对预算"是这卡的核心算术，先算再写 |
-| 写入手法 | 底色遮罩 width 100%→0，bezier(0.4,0,0.6,1)，遮罩色取纹理纸面实测色、右侧多盖（标题 120px——块测量宽度短于粗体实际字宽，否则尾词漏出）；强调色 caret 3px（深一档的极光紫 + 同色柔光）只跟最新块、只骑在实际文字宽度内，写完 2f 淡出；首块开写前 8f 笔尖在标题起点闪烁待命 | caret 同时出现多个立刻穿帮；永远只有一个"笔尖" |
-| li 圆点 | 遮罩向左多盖 28px（::marker 在文本左 ~22px） | 不多盖圆点会提前穿帮——截图纹理里烤入的排版细节都要这样排查 |
-| @-mention | wipe 完成后 4f 起、8f 长出强调色底（极光紫 0.4）、`mix-blend-mode: multiply`（底色盖在纹理字上方，normal 混合会把人名洗浅）；跳过非人名标题 | 高亮晚于写入才读作"重点被标出"；同帧出现读作贴图 |
-| 双栏入场 | 左栏 cue 54 / 右栏 cue 62，底色补丁上→下 10f 收走 + 内缘 2px 强调色线随揭示生长、24f 淡去 | 双栏与正文错开节拍，同时入场会互相抢视线 |
-| 历史条目落入 | 6 条，cue = 66 + i·5（排在侧栏 wipe 完成 64f 后），每条 9f 落下；起点 −48px，bezier(0.2,1.15,0.3,1) 轻弹跳，空中影 `0 12·air px 24·air px` | 条目几何紧贴烤入纹理已有条目的下方、行高对齐——DOM 重绘条目必须和纹理里的活条目严格对齐 |
-| 舞台 | aurora 暗场：窗口背后一圈强调色背光（页面空间 translateZ −40，随窗口透视）、四周 0 0 0 1.5px 亮边 + 70px 长投影、顶沿一道高光；收尾标语 84px 两段（第二段强调色）左对齐窗口左缘 | 暖白纸面放进冷暗场里像一盏灯——舞台和窗口要同一套光向，背光别盖过纸面 |
-| 相机 | 自写 3D 窗口相机（布局级 CSS zoom，Q2），单调三次 Hermite 样条逐帧展开：f0 zoom 1.42 / rotY −18° / rotX 8°（窗口左上角与舞台光同时入画）→ f26 1.24 → f64 全窗 0.86 → f104 0.74 + rotX 9° + 上移 78px（底部让给标语）→ f150 0.746 | 开场太近（>1.6x）整屏只剩纸面，暗场与窗口边都看不见，读作原版平铺页面；全窗时双栏必须都入画（Q10） |
+| Write-in beat | 20 blocks in pairs, pair g cue = 8 + g*4.4, 9f wipe per block, the last pair completes at ~57f (before the full-window settle at 64f) | Writing block by block would blow the budget: "block count x beat must be matched to the budget first" is the core arithmetic of this card, so calculate before writing |
+| Writing technique | A background-color mask width 100% -> 0, bezier(0.4,0,0.6,1), the mask color taken from the measured color of the textured paper surface, over-covering on the right (title 120px; the block's measured width is shorter than the bold text's actual width, otherwise the last word leaks out); an accent-color caret 3px (one shade darker aurora purple + a same-color soft glow) follows only the newest block, rides only within the actual text width, and fades out 2f after writing; for 8f before the first block starts writing the pen tip blinks at the title start on standby | Several carets appearing at once gives it away immediately; there is only ever one "pen tip" |
+| li bullets | The mask over-covers 28px to the left (::marker sits ~22px left of the text) | If the bullets are not over-covered they give it away early; typesetting details baked into the screenshot texture all need to be checked this way |
+| @-mention | Starts 4f after the wipe completes, grows an accent-color background (aurora purple 0.4) over 8f, `mix-blend-mode: multiply` (the background lies above the textured text; normal blending would wash the name lighter); non-name headings are skipped | A highlight later than the writing reads as "key points being marked"; on the same frame it reads as a texture |
+| Sidebar entrance | Left sidebar cue 54 / right sidebar cue 62, the color patch retreats top to bottom in 10f + a 2px accent-color line on the inner edge grows with the reveal and fades after 24f | Stagger the sidebars from the body text beat; entering at the same time they fight for the eye |
+| History entries dropping in | 6 entries, cue = 66 + i*5 (scheduled 64f after the sidebar wipe completes), each drops in 9f; start -48px, bezier(0.2,1.15,0.3,1) with a light bounce, airborne shadow `0 12*air px 24*air px` | The entry geometry sits right under the entries already baked into the texture, with row heights aligned: entries redrawn in the DOM must line up strictly with the live entries in the texture |
+| Stage | Aurora dark field: a ring of accent-color backlight behind the window (page space translateZ -40, following the window's perspective), a 0 0 0 1.5px bright edge all around + a 70px long drop shadow, a highlight along the top edge; the closing slogan is 84px in two parts (the second in the accent color) left-aligned to the window's left edge | A warm white paper surface in a cold dark field is like a lamp: the stage and the window must share one light direction, and the backlight must not overpower the paper |
+| Camera | A hand-written 3D window camera (layout-level CSS zoom, Q2), monotone cubic Hermite spline expanded frame by frame: f0 zoom 1.42 / rotY -18 deg / rotX 8 deg (window top-left corner and stage light both in frame) -> f26 1.24 -> f64 full window 0.86 -> f104 0.74 + rotX 9 deg + move up 78px (bottom left for the slogan) -> f150 0.746 | An opening too close (>1.6x) leaves only the paper surface on screen, and the dark field and window edges are both invisible, reading as the original flat page; at full window both sidebars must be in frame (Q10) |
 
-## 声音
-写入段钉 keyboard.mp3 修剪到 ~50f（8→57f）盖住书写段（拟音与动作严格等长，S4）；历史条目 6 连 pop 每 5f 一发、音量 0.40→0.25 阶梯递减做距离衰减（S2）。
+## Sound
+In the writing segment pin keyboard.mp3 trimmed to ~50f (8 -> 57f) to cover the writing segment (the foley is strictly the same length as the action, S4); the 6 history entry pops fire every 5f with volume stepping down 0.40 -> 0.25 as distance attenuation (S2).
 
-## 已知坑
-- mock 内容必须出版级：产品原生排版、文字铺满、侧栏完整入镜（Q10）——"贴图+标语"级的敷衍文档会导致整镜头重做
-- 数据合规：mock 内容里绝不出现客户/成员真名（Q1）
-- 素材页面是活数据源（协作文档类）时，全量重采会刷掉已定稿纹理——用增量脚本只刷单页单键
-- 强调色示例（caret/@-mention/内缘线）在模板片中为琥珀色，适配新品牌时统一换成目标品牌强调色
+## Known pitfalls
+- The mock content must be publication grade: product-native typesetting, text filling the page, the sidebars fully in frame (Q10). A perfunctory document at the "texture + slogan" level forces the whole shot to be redone
+- Data compliance: real names of customers / members must never appear in the mock content (Q1)
+- When the source page is a live data source (a collaborative document type), a full re-capture would wipe out the finalized textures: use an incremental script that refreshes only a single page and a single key
+- The accent color examples (caret / @-mention / inner-edge line) are amber in the template video, and when adapting to a new brand all should be swapped to the target brand's accent color together
 
-## 参考实现
-demos/ui-entrance/document-typewriter-reveal/DocumentTypewriterReveal.tsx（原 template/src/aifl/live/SceneWbr.tsx；打字音效见 template/src/aifl/Main.tsx SFX 表；模板片中此镜承载的是周报文档场景）
+## Reference implementation
+demos/ui-entrance/document-typewriter-reveal/DocumentTypewriterReveal.tsx (originally template/src/aifl/live/SceneWbr.tsx; for the typing sound effect see the SFX table in template/src/aifl/Main.tsx; in the template video this shot carries a weekly report document scene)

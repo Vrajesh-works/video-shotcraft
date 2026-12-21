@@ -1,49 +1,38 @@
 ---
 name: radial-wave
-一句话: 17×9 圆点阵列按到波源的欧氏距离错峰点亮，每点 scale 过冲到 1.5 再落回常亮，第一道波扫完后第二道亮蓝脉冲从外圈反向收拢回中心
-适用: 产品/品牌开场的"系统上电"一拍；也用作数据网格、节点地图、覆盖范围类叙事的建立镜头
-时长: 约 3.8s（114f@30fps）
-能量: 中高（起手爆发一次，波前过后转为常亮低能量底子）
+summary: A 17x9 grid of dots lights up in a stagger by Euclidean distance to the wave source. Each dot's scale overshoots to 1.5 and settles to a steady lit state; after the first wave sweeps through, a second bright blue pulse contracts from the outer ring back to the center.
+use_when: The "system powers on" beat in a product / brand opening; also the establishing shot for narratives about data grids, node maps and coverage
+duration: about 3.8s (114f@30fps)
+energy: medium-high (one burst at the start, then after the wave front passes it becomes a steady lit low-energy base)
 ---
 
-## 意图
-把"很多点同时存在"这件静态事实，改写成"能量从一个源头扩散到全体"的动态事实。观众
-看到的不是一张点阵图，而是一次通电：中心先亮，亮度像水波推过去，走完之后整张阵列
-留在常亮态——为下一拍要放的内容铺好底。第二道反向波是回执，告诉观众这个系统会回应。
+## Intent
+It rewrites the static fact "many dots exist at once" into the dynamic fact "energy spreads from one source to everything". What the viewer sees is not a dot matrix but a power-on: the center lights first, the brightness pushes outward like a ripple, and when it is done the whole array stays in the steady lit state, laying the ground for what comes next. The second, reversed wave is an acknowledgment, telling the viewer this system responds.
 
-## 动效核心
-- 阵列 17×9 共 153 点，dot 用百分比定位（`left:(c+0.5)/COLS`），因此改变行列数不需要
-  重算坐标；每点预存归一化距离 `dist = hypot(c-cx, r-cy) / maxD`（maxD = hypot(8,4)）
-- 第一道波：`seg(t, dist*0.35, dist*0.35+0.18, E.outCubic)`——起点由距离线性推迟（最外
-  圈延后 0.35），单点自己的行程恒定 0.18；波前是"起点错峰"而不是变速
-- 每点的 scale 不是简单 0→1，而是 `w1*(1+0.5*sin(w1*π))`：中途鼓到约 1.5 再收回 1，
-  正弦包络让过冲发生在行程正中而非落位时
-- 第二道波：`seg(t, 0.62+(1-dist)*0.25, +0.15)` 把偏移量反号（外圈先动），取
-  `sin(w2*π)` 做纯脉冲，叠加 0.8 的 scale 增量与 0.25 的透明度增量，走完不留状态
-- 脉冲峰值处（`pulse2 > 0.3`）硬切成 `#b9f2ff` 并挂 `0 0 12px #7fd8ff` 光晕——只有第二
-  道波带发光，第一道波全程是 `#6c8cff` 常色，两道波在视觉上不会混成一件事
+## Motion core
+- The array is 17x9 for 153 dots in total; dots are positioned by percentage (`left:(c+0.5)/COLS`), so changing rows and columns needs no coordinate recalculation. Each dot stores a normalized distance `dist = hypot(c-cx, r-cy) / maxD` (maxD = hypot(8,4)).
+- First wave: `seg(t, dist*0.35, dist*0.35+0.18, E.outCubic)`. The start is delayed linearly by distance (the outermost ring is delayed 0.35), and each dot's own travel is a constant 0.18; the wave front is "staggered starts" and not variable speed.
+- Each dot's scale is not a simple 0 to 1 but `w1*(1+0.5*sin(w1*π))`: it swells to about 1.5 midway then returns to 1, and the sine envelope puts the overshoot in the middle of the travel instead of at landing.
+- Second wave: `seg(t, 0.62+(1-dist)*0.25, +0.15)` flips the sign of the offset (outer ring first), uses `sin(w2*π)` as a pure pulse, adds a scale increment of 0.8 and an opacity increment of 0.25, and leaves no state after it passes.
+- At the pulse peak (`pulse2 > 0.3`) the color hard-cuts to `#b9f2ff` and gets a `0 0 12px #7fd8ff` glow. Only the second wave glows, and the first wave stays the constant `#6c8cff` throughout, so the two waves never visually merge into one thing.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 阵列规模 | COLS=17 / ROWS=9（153 点） | 点数决定波前的"分辨率"；<8 列时距离分档太粗，波读作三四圈同心环在跳 |
-| 波速系数 | `dist*0.35` | 这个 0.35 就是波速倒数：调大波走得慢、拖尾长；>0.5 时最外圈要等到全片过半才亮 |
-| 单点行程 | 0.18（≈21f） | 决定波前的厚度；<0.1 波前锐利像扫描线，>0.3 全场几乎同时亮，扩散感消失 |
-| 过冲幅度 | `1+0.5*sin(w1*π)` → 峰值 1.5 | 系数 0.5 是"弹一下"的量；去掉正弦项就是平淡的 0→1 淡入，>0.8 点会互相咬边 |
-| 第二道波 | 起点 `0.62+(1-dist)*0.25`，窗 0.15，幅度 0.8 | 0.62 是两波之间的呼吸；提前到 0.5 以下会和第一道波尾巴叠在一起读作一团乱闪 |
-| 常亮底 | `opacity = 0.25 + w1*0.5 + pulse2*0.25` | 0.25 是未点亮点的存在感；调到 0 则波前之外一片黑，阵列的"规模"交代不出来 |
-| 高亮阈值 | `pulse2 > 0.3` 切色 + 光晕 | 阈值越低发光段越长；这是硬切不是渐变，阈值贴近 0 时会看到明显的开关跳变 |
+| Array size | COLS=17 / ROWS=9 (153 dots) | The dot count sets the wave front's "resolution"; below 8 columns the distance bins are too coarse and the wave reads as three or four concentric rings hopping |
+| Wave speed factor | `dist*0.35` | This 0.35 is the inverse of wave speed: larger means a slower wave and a longer tail; above 0.5 the outermost ring does not light until more than half the piece has passed |
+| Single-dot travel | 0.18 (about 21f) | Sets the wave front thickness; below 0.1 the front is sharp like a scan line, above 0.3 the whole field lights almost together and the spreading feel disappears |
+| Overshoot amount | `1+0.5*sin(w1*π)` to peak 1.5 | A coefficient of 0.5 is the amount of "a bounce"; removing the sine term gives a dull 0 to 1 fade-in, above 0.8 the dots overlap at the edges |
+| Second wave | start `0.62+(1-dist)*0.25`, window 0.15, amplitude 0.8 | 0.62 is the breath between the waves; moving earlier than 0.5 overlaps with the tail of the first wave and reads as a chaotic flash |
+| Steady lit base | `opacity = 0.25 + w1*0.5 + pulse2*0.25` | 0.25 is the presence of an unlit dot; at 0 it is all black outside the wave front, and the "scale" of the array cannot be conveyed |
+| Highlight threshold | `pulse2 > 0.3` switches color + glow | The lower the threshold, the longer the glowing segment; this is a hard cut and not a gradient, and with the threshold near 0 an obvious on-off jump shows |
 
-## 已知坑
-- 波源写死在几何中心（`cx=(COLS-1)/2, cy=(ROWS-1)/2`）。要改成从角落或某个"节点"起波，
-  必须同时改 cx/cy 与 maxD，否则归一化距离 >1，最外圈的起点会被推到 t=1 之外永不点亮
-- 末帧不完全静止：中心点（dist=0）的第二道波窗是 0.87→1.02，t=1 时才走到 87%，
-  `pulse2≈0.41` 仍在高亮。要做循环或干净收尾，得把第二道波起点压到 0.85 以内
-- dot 的 `width:10px` 与 `margin:-5px` 是绑定的一对（靠负 margin 居中），改点径必须同步改
-  margin，否则整阵列会朝右下偏半个点径
-- 颜色只有两档（常色 `#6c8cff` / 峰值 `#b9f2ff`），换品牌色要改这两处加光晕色共三处；
-  背景 `#0a0b10` 是发光的前提，白底上这套亮度脉冲基本看不见
+## Known pitfalls
+- The wave source is hardcoded at the geometric center (`cx=(COLS-1)/2, cy=(ROWS-1)/2`). To start the wave from a corner or a "node", change cx/cy and maxD together, or the normalized distance exceeds 1 and the outermost ring's start is pushed beyond t=1 and never lights.
+- The last frame is not completely still: the second wave window for the center dot (dist=0) is 0.87 to 1.02, so at t=1 it has only reached 87% and `pulse2` is about 0.41, still highlighted. For a loop or a clean ending, pull the second wave's start to within 0.85.
+- The dot's `width:10px` and `margin:-5px` are a bound pair (centered by negative margin); changing the dot diameter must change the margin too, or the whole array shifts half a dot diameter to the lower right.
+- There are only two color levels (steady `#6c8cff` / peak `#b9f2ff`); changing the brand color means changing these two plus the glow color, three places in all. The background `#0a0b10` is a precondition for the glow, and on a white background this brightness pulse is basically invisible.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/radial-wave/
-（RadialWave.tsx）
+(RadialWave.tsx)

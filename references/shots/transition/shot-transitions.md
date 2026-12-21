@@ -1,45 +1,56 @@
 ---
 name: shot-transitions
-一句话: 镜头交棒三式——推进流白、whip-pan 甩镜（急刹款）、mask-wipe 穿窗（纵深款），按能量落差与接缝语义选型
-适用: 任何两镜衔接处（技法卡，分镜阶段排完镜头后逐个接缝选一式）
-时长: n/a（技法卡；各式占用帧数见参数表，从相邻镜头预算里划）
-能量: n/a（技法卡，不占能量位）
+summary: Three camera handoff styles: push-in white flash, whip-pan (hard-brake version), mask-wipe portal (depth version), chosen by energy drop and seam semantics
+use_when: Anywhere two shots connect (a technique card; after the shots are laid out in the storyboard stage, pick one style for each seam)
+duration: n/a (technique card; the frames each style takes are in the parameter table, carved from the adjacent shots' budgets)
+energy: n/a (technique card, takes no energy slot)
 ---
 
-## 意图
-库内各镜头卡只管自己的入场和收尾，镜与镜"怎么接"一直没有词汇——
-接缝裸切会把逐镜头攒出的电影感一次漏光。公认优秀的发布片
-（Linear Releases/Agent，2026-07-11 抽帧逆向）全程没有一次裸切：
-换景要么靠深度旅行、要么靠焦点接力、要么靠黑场字卡蓄力。本卡收三式：
-白闪盖切、甩镜借糊帧换景、穿窗点进详情世界。
+## Intent
+The shot cards in the library only govern their own entrances and endings, and "how
+shots connect" has had no vocabulary. A bare cut at a seam leaks away in one go the
+cinematic feel built up shot by shot. Release videos acknowledged as excellent (Linear
+Releases/Agent, reverse-engineered from extracted frames on 2026-07-11) have not one
+bare cut anywhere: a scene change relies on depth travel, on focus relay, or on a black
+title card building up charge. This card collects three styles: a white flash covers the
+cut, a whip-pan borrows blurred frames to change scene, and a portal click-through enters
+the detail world.
 
-## 三式选型
+## Three-style selection
 
-| 式 | 做法 | 适用接缝 |
+| Style | Approach | Seam it suits |
 |----|------|----------|
-| A 推进流白 flash-cut | 前镜相机推进，切点跨骑一层白闪盖住换页 | 交互穿透、能量相近的页面→页面（库内已有，收编）|
-| B whip-pan 甩镜（急刹款） | 机位一拍横甩到下一场景，中段运动模糊糊到不可辨，借糊帧换景；落点前急刹、长尾滑入 | 快节奏功能段连打（高能量→高能量的轻快款）；落点是"要读内容"的镜头 |
-| C mask-wipe 穿窗（纵深款） | 页面内真实元素（卡片）放大成全屏窗口，新场景从窗内长出接管 | 语义化接缝：功能总览→该功能详情（"点开这张卡进入它的世界"）|
+| A push-in white flash (flash-cut) | The previous shot's camera pushes in, and the cut point straddles a layer of white flash that covers the page change | Interaction punch-through, page -> page at similar energy (already in the library, folded in) |
+| B whip-pan (hard-brake version) | The camera whips sideways to the next scene in one beat, the mid segment's motion blur smears to unrecognizability and the scene change borrows the blurred frames; hard brake before the landing, long tail sliding in | A run of fast-tempo feature segments (the light version for high energy -> high energy); the landing is a shot where "the content must be read" |
+| C mask-wipe portal (depth version) | A real element on the page (a card) scales up into a full-screen window and the new scene grows inside the window and takes over | Semantic seam: feature overview -> that feature's detail ("click open this card and enter its world") |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A flash-cut | `assets/lib/FlashCut.tsx`，from = 切点 − 5，两侧各 5f | 用法详见 type-and-filter 卡；白闪只盖硬切，不当装饰光效（Q4）|
-| B 甩镜急刹款 | 起点 hold ≥20f → 前 70% 路程用 30% 时间（糊段，峰值 ~300px/f）→ 后 30% 路程 ease-out 长尾 ~48f 滑入落位；用一条连续速度曲线（3f 起步 + 指数衰减）积分出位移，别分段各套 ease-out（分段处速度会二次起跳）；按瞬时速度做方向性运动模糊（`_fixtures/Polish` 的 `SpeedBlur`，sd ≈ 0.085×速度、封顶 64px），只在甩动段生效；参考实现把同一条位移曲线接到一只机械滚轮索引计数器（Nº 02→09）和随长廊走的刻度尺 + 固定播放头上，落定后目标卡抬到 1.2× 可读 | 适合落点是"要读内容"的镜头——长尾给观众视线一个追上的坡；长尾 >60f 偷走后镜入场，宁短勿长；跨度按"峰值速度 ≥300px/f"配，不足则糊不透露出换景穿帮；两景同一水平线上拼接（页面空间同 y）；CameraMotionBlur 子帧叠加在 8bit 下会整片偏黄、拖影呈一格格回波，亮场 UI 甩镜别用 |
-| C 穿窗纵深款 portal-wipe | 目标卡先悬浮抬起作预备（−10px、1.03×，邻卡退暗）→ 窗放大 40f 用 bezier(0.7,0,0.3,1) 先慢后快，窗内新景从 ~0.42 缩放反向补偿长到 1（与窗几何同一个 t），卡面在前 ~28% 行程内渐隐（opacity 1−t·3.6，再慢会被拉成满屏巨字残影）；窗内**只 2 层**视差（远景面板系数 0.08 + 近景 2 卡 0.3，不加 blur），穿窗完成后 8f 缓停 → 静止 ≥30f 读清新景；窗内世界最好是被点开卡的封面"长大"（参考实现：video-shotcraft Workspace 里「Premiere Forecast」项目卡的钴蓝波形封面 → 同款波形地貌的观看量预测世界 + 玻璃面板 + 2 枚指标浮卡，曲线随 t 画完）| 窗几何与窗内景必须同步驱动，异步读作穿帮；层数/散开是可读性命门——3 层+0.85 散开+blur 版被裁，收敛后过；穿完必须真停，视差飘着不停偷走后镜阅读 |
+| A flash-cut | `assets/lib/FlashCut.tsx`, from = cut point - 5, 5f each side | See the type-and-filter card for usage; the white flash only covers a hard cut and is not used as decorative lighting (Q4) |
+| B whip-pan hard-brake | Start hold >=20f -> first 70% of the travel in 30% of the time (blur segment, peak ~300px/f) -> last 30% of the travel eased out with a long tail ~48f sliding in to land; integrate the displacement from one continuous speed curve (3f ramp-up + exponential decay), and do not apply ease-out to each segment separately (the speed would jump a second time at the seams); apply directional motion blur by instantaneous speed (`SpeedBlur` in `_fixtures/Polish`, sd ~ 0.085 x speed, capped at 64px), active only in the whip segment; the reference implementation connects the same displacement curve to a mechanical roller index counter (Nº 02 -> 09) and to a ruler that travels with the corridor + a fixed playhead, and after landing the target card lifts to 1.2x readable | Suited to landings that are shots where "the content must be read": the long tail gives the viewer's eye a slope to catch up on; a long tail >60f steals the next shot's entrance, so prefer short to long; set the span for "peak speed >=300px/f", and if insufficient the blur is not thick enough and exposes the scene change; the two scenes are joined on the same horizontal line (page space at the same y); CameraMotionBlur sub-frame stacking at 8bit tints the whole clip yellow and the trails come out as frame-by-frame echoes, so do not use it for whip-pans over bright UI |
+| C portal-wipe depth version | The target card first floats up as anticipation (-10px, 1.03x, neighboring cards dim) -> window enlarges over 40f with bezier(0.7,0,0.3,1), slow then fast, and the new scene inside the window grows from ~0.42 back to 1 through reverse-compensating scale (the same t as the window geometry); the card face fades out within the first ~28% of the travel (opacity 1-t*3.6; any slower and it gets stretched into a full-screen giant-type afterimage); **only 2 layers** of parallax inside the window (far panel coefficient 0.08 + near 2 cards 0.3, no blur), an 8f soft stop after the portal completes -> still >=30f to read the new scene clearly; the world inside the window is best the opened card's cover "growing up" (reference implementation: the vmotion Workspace "Premiere Forecast" project card's cobalt-blue waveform cover -> a view-count forecast world with the same waveform landscape + glass panel + 2 floating metric cards, the curve drawn with t) | Window geometry and the scene inside must be driven in sync, and out of sync reads as a glitch; layer count / spread is the crux of readability: the 3 layers + 0.85 spread + blur version was rejected and passed once converged; it must truly stop after passing through, and parallax that keeps drifting steals the next shot's reading |
 
-## 已知坑
-- 分镜表阶段就逐接缝标注转场式（写进"关键动效"列），逐镜头阶段才补
-  等于全线挪帧——转场占用的帧从相邻镜头预算划走，规矩同 hold 预算（R3）
-- 转场不叠加：一个接缝只用一式；甩镜糊段、穿窗途中再加 flash 白闪读作穿帮
-- B/C 式参数经占位素材调校+真实素材转正，非用户
-  实战判例——单例判例，与判例冲突时判例优先
-- C 式窗内新景语义应是被点开元素的"详情世界"（实战接真实详情页
-  截图）——窗里塞无关场景语义断裂，沦为花哨擦除；被放大元素用高清纹理（Q2，全程被特写）
-- C 纵深款参数系手搓占位 UI（video-shotcraft Workspace / 观看量预测世界）调校起点、未经真实截图验证；
-  参考实现 demos/transition/shot-transitions/PortalWipeV2.tsx
+## Known pitfalls
+- Mark the transition style on each seam already at the storyboard table stage (write it
+  into the "key motion" column); adding it only at the per-shot stage amounts to shifting
+  frames across the whole line. The frames a transition takes are carved from the
+  adjacent shots' budgets, the same rule as the hold budget (R3)
+- Transitions do not stack: one seam uses one style; adding a flash white on top of the
+  whip-pan's blur segment or midway through a portal reads as a glitch
+- The B/C style parameters were tuned on placeholder assets + verified on real assets,
+  not user production rulings. They are single-instance rulings, and when in conflict
+  with a ruling, the ruling takes priority
+- The new scene inside the C-style window should semantically be the "detail world" of
+  the element that was opened (in production, connect a real detail page screenshot).
+  Stuffing an unrelated scene into the window breaks the semantics and degrades into a
+  flashy wipe; the enlarged element uses a high-resolution texture (Q2, close-up
+  throughout)
+- The C depth-version parameters are a tuning starting point from hand-built placeholder
+  UI (vmotion Workspace / view-count forecast world), not verified against real
+  screenshots; reference implementation demos/transition/shot-transitions/PortalWipeV2.tsx
 
-## 参考实现
-A 式：template/src/aifl/Main.tsx flash-cut 层（组件 `assets/lib/FlashCut.tsx`）；
-B 式（whip 甩镜急刹款）：demos/transition/shot-transitions/WhipBrakeReal.tsx；
-C 式（mask-wipe 穿窗纵深款）：demos/transition/shot-transitions/PortalWipeV2.tsx。
+## Reference implementation
+Style A: template/src/aifl/Main.tsx flash-cut layer (component `assets/lib/FlashCut.tsx`);
+Style B (whip-pan hard-brake version): demos/transition/shot-transitions/WhipBrakeReal.tsx;
+Style C (mask-wipe portal depth version): demos/transition/shot-transitions/PortalWipeV2.tsx.

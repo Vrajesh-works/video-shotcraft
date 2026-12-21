@@ -1,56 +1,56 @@
-// oscilloscope-stream-v2 —— 示波流线：曲线写入点钉在右侧上下起伏，旧数据向左流出画；
-// 中途一次突发尖峰（振幅 2.2×，读数跳大变强调色），最后刹停真静止。
+// oscilloscope-stream-v2: oscilloscope stream. The curve's write point stays pinned at the right bobbing up and down, and old data flows left out of frame;
+// midway a burst spike (amplitude 2.2x, the readout jumps large and turns the accent color), and finally a hard brake to truly still.
 //
-// 第二轮重设计（深蓝夜 · 满版示波监控墙）：
-// - look = midnight（深蓝夜 · 电光蓝），事件色单独给一抹珊瑚红（只给尖峰）。不再是"卡片里的小图"：
-//   整个画面就是一块示波器屏——1728×520 的满版绘图区，示波器式刻度网（主格实线 + 次格点阵 + 中心十字刻度），
-//   电光蓝磷光迹线（实线 + 两层泛光），写入头在 86% 处：竖向扫描线 + 光斑 + 一条横向读数参考线。
-// - 文字层级：左上 video-shotcraft 标志 + 字标眉题（渲染农场 · 帧/秒）+ LIVE 灯、168px 实时读数（每 3 帧采样保持，像真的仪表）；
-//   右上 p99 延迟 / 错误率两枚副读数，跟着尖峰一起跳。
-// - 尖峰事件：写入头经过时迹线该段整段变珊瑚红并加粗，大读数放大 + 变珊瑚红，p99 跳到 3 位数；
-//   写完后峰顶钉一枚「Burst」事件标签 + 竖向落线，随流向左带走。
-// - 刹停：流速 out-cubic 刹车（初速与流速相同，无速度跳变），LIVE → PAUSED，写入头光斑熄灭；
-//   之后相机缓推 3% 对准尖峰（有明确目标与落点），真静止 hold。
+// Second-round redesign (deep blue night, full-bleed oscilloscope monitoring wall):
+// - look = midnight (deep blue night, electric blue), with one coral red for the event color (spike only). No longer a "small chart in a card":
+//   the whole frame is an oscilloscope screen: a full-bleed 1728×520 plot area, an oscilloscope-style graticule (major lines solid + minor-grid dots + center cross ticks),
+//   an electric-blue phosphor trace (solid line + two layers of bloom), the write head at 86%: a vertical scan line + light spot + a horizontal readout reference line.
+// - Text hierarchy: upper left the vmotion mark + wordmark kicker (render farm, frames/second) + LIVE light, a 168px live readout (sampled and held every 3 frames, like a real instrument);
+//   upper right two secondary readouts, p99 latency / error rate, jumping along with the spike.
+// - Spike event: as the write head passes, that section of the trace turns coral red and thickens, the large readout scales up and turns coral red, and p99 jumps to three digits;
+//   after writing, a "Burst" event label + a vertical drop line is pinned at the peak, carried off to the left by the flow.
+// - Brake: the flow speed brakes with out-cubic (initial speed equal to the flow speed, no speed jump), LIVE → PAUSED, the write head light spot goes out;
+//   afterwards the camera pushes in 3% toward the spike (a clear target and landing point), truly still hold.
 //
-// 时间表（30fps，共 165f）：
-//   0–16    屏幕点亮：刻度网从中心展开、迹线已在流动（直播感，第 1 帧即有内容）、读数/眉题浮入
-//   0–104   匀速流动 8px/f（采样窗平移是机械语义，刻意匀速）
-//   46–68   尖峰写入（读数/副读数随包络跳变）；~70f 事件标签 overshoot 弹出
-//   104–118 刹停 14f（out-cubic）
-//   118–165 hold 47f：相机 1 → 1.03 缓推向尖峰（smooth），其余静止
+// Timeline (30fps, 165f total):
+//   0-16    Screen lights up: the graticule unrolls from the center, the trace is already flowing (live feel, frame 1 already has content), readout / kicker float in
+//   0-104   Constant flow 8px/f (the sampling window translating is mechanical semantics, deliberately constant)
+//   46-68   Spike written (readouts / secondary readouts jump with the envelope); ~70f the event label pops out with overshoot
+//   104-118 Brake 14f (out-cubic)
+//   118-165 hold 47f: camera 1 → 1.03 pushes slowly toward the spike (smooth), the rest still
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, mix, ramp } from '../../_fixtures/Polish';
 import { LOOKS, Stage, alpha, type } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const OSCILLOSCOPE_STREAM_V2_DURATION = 165;
 
 const L = LOOKS.midnight;
-const TRACE = L.accent; // 电光蓝
-const HOT = '#ff6b5b'; // 事件色：珊瑚红（只给尖峰）
+const TRACE = L.accent; // electric blue
+const HOT = '#ff6b5b'; // event color: coral red (spike only)
 
-// 绘图区
+// plot area
 const PX = 96;
 const PW = 1728;
 const PY = 404;
 const PH = 520;
-const HEAD = Math.round(PW * 0.86); // 写入头位置（绘图区内 x）
+const HEAD = Math.round(PW * 0.86); // write head position (x inside the plot area)
 
 const SPEED = 8;
 const FREEZE0 = 104;
 const FREEZE1 = 118;
-const OFFSET = 1400; // 世界坐标偏移：第 0 帧时窗口里已有完整历史
+const OFFSET = 1400; // world coordinate offset: at frame 0 the window already holds a full history
 
-// 有效时间（世界 x）：匀速，FREEZE 段 out-cubic 刹停；刹车距离 = SPEED×dur/3（初速连续）
+// Effective time (world x): constant speed, the FREEZE segment brakes with out-cubic; braking distance = SPEED×dur/3 (initial speed continuous)
 const worldAt = (f: number) => {
   if (f <= FREEZE0) return OFFSET + f * SPEED;
   const brake = (SPEED * (FREEZE1 - FREEZE0)) / 3;
   return OFFSET + FREEZE0 * SPEED + brake * ramp(f, FREEZE0, FREEZE1 - FREEZE0, (x) => 1 - Math.pow(1 - x, 3));
 };
 
-// 尖峰：写入头在 f46 起经过 worldX [S0, S0+SW]；主峰是一记尖锐的高斯脉冲（+2.2× 常态振幅），
-// 前后各带一个小的前兆 / 余震，峰段内原波形抖动加倍
+// Spike: the write head passes worldX [S0, S0+SW] from f46; the main peak is a sharp Gaussian pulse (+2.2x the normal amplitude),
+// each with a small precursor / aftershock before and after, and the original waveform's jitter doubles inside the peak section
 const S0 = OFFSET + 46 * SPEED;
 const SW = 176;
 const SC = S0 + SW * 0.5;
@@ -61,7 +61,7 @@ const wave = (x: number) =>
   0.34 * Math.sin(x * 0.019) + 0.27 * Math.sin(x * 0.047 + 1.7) + 0.18 * Math.sin(x * 0.011 + 4.2) + 0.11 * Math.sin(x * 0.083 + 2.3);
 const inSpike = (x: number) => gauss(x, SC, SW * 0.45);
 const signal = (x: number) => wave(x) * (1 + 0.6 * inSpike(x)) + bump(x);
-const valueOf = (x: number) => 1350 + signal(x) * 560; // fps（渲染帧 / 秒）
+const valueOf = (x: number) => 1350 + signal(x) * 560; // fps (rendered frames / second)
 const MAXV = 3000;
 const yOf = (x: number) => PH - (valueOf(x) / MAXV) * PH;
 
@@ -81,10 +81,10 @@ const hexMix = (a: string, b: string, t: number) => {
 
 export const OscilloscopeStreamV2: React.FC = () => {
   const frame = useCurrentFrame();
-  const T = worldAt(frame); // 写入头的世界 x
+  const T = worldAt(frame); // world x of the write head
   const worldOf = (px: number) => T - (HEAD - px);
 
-  // 迹线采样（写入头以左）
+  // trace sampling (left of the write head)
   const STEP = 4;
   const pts: Array<[number, number, number]> = [];
   for (let px = 0; px <= HEAD; px += STEP) pts.push([px, yOf(worldOf(px)), worldOf(px)]);
@@ -97,9 +97,9 @@ export const OscilloscopeStreamV2: React.FC = () => {
   const headY = yOf(T);
   const freshD = toD(pts.filter(([x]) => x >= HEAD - 284));
 
-  // 读数：每 3 帧采样保持（真仪表的刷新感）；尖峰包络驱动放大 + 变色
+  // readout: sampled and held every 3 frames (the refresh feel of a real instrument); the spike envelope drives scale-up + color change
   const held = worldAt(Math.floor(frame / 3) * 3);
-  // 读数热度：写入头附近 ±40px 的尖峰强度（峰前两帧就开始升温，峰后缓降）
+  // readout heat: spike intensity within ±40px of the write head (starts warming two frames before the peak, falls slowly after)
   const spikeK = Math.max(burstK(T), 0.8 * burstK(T - 30), 0.5 * burstK(T - 60));
   const hot = EASE.out(Math.min(1, spikeK * 1.6));
   const readScale = 1 + 0.08 * spikeK;
@@ -109,17 +109,17 @@ export const OscilloscopeStreamV2: React.FC = () => {
   const live = 1 - ramp(frame, FREEZE0, FREEZE1 - FREEZE0, EASE.out);
   const pulse = 0.5 + 0.5 * Math.cos((frame / 24) * Math.PI * 2);
 
-  // 事件标签：写入头越过峰顶后弹出，钉在峰顶随流向左
+  // event label: pops out after the write head passes the peak, pinned at the peak and moving left with the flow
   const peakPx = HEAD - (T - PEAK_X);
   const peakY = yOf(PEAK_X);
   const passF = (PEAK_X - OFFSET) / SPEED;
   const tagIn = ramp(frame, passF + 3, 14, EASE.overshoot);
 
-  // 屏幕点亮
+  // screen lights up
   const on = ramp(frame, 0, 16, EASE.snappy);
   const headIn = ramp(frame, 2, 16, EASE.out);
 
-  // 刹停后缓推向尖峰
+  // slow push toward the spike after the brake
   const push = ramp(frame, FREEZE1 - 4, 165 - FREEZE1 + 4, EASE.smooth);
   const cam = mix(1, 1.025, push);
   const camOX = PX + mix(HEAD, peakPx, 0.6);
@@ -133,10 +133,10 @@ export const OscilloscopeStreamV2: React.FC = () => {
       <Stage look={L} keyLight={{ x: 0.62, y: 0.55 }} fill={{ x: 0.08, y: 0.1 }} intensity={0.8} breathe={0.4} />
 
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${cam.toFixed(5)})`, transformOrigin: `${camOX}px ${camOY}px` }}>
-        {/* 眉题 + LIVE */}
+        {/* kicker + LIVE */}
         <div style={{ position: 'absolute', left: PX, top: 92, display: 'flex', alignItems: 'center', gap: 22, opacity: headIn }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <ShotcraftMark size={40} tone="dark" />
+            <VmotionMark size={40} tone="dark" />
             <span style={{ ...type(32, 700), fontFamily: BRAND.font, letterSpacing: '0.03em', color: L.ink }}>{BRAND.name}</span>
           </span>
           <span style={{ ...type(32, 500, { caps: true }), color: L.ink3 }}>render-farm · prod · fps</span>
@@ -154,7 +154,7 @@ export const OscilloscopeStreamV2: React.FC = () => {
           </span>
         </div>
 
-        {/* 大读数 */}
+        {/* big readout */}
         <div style={{
           position: 'absolute', left: PX - 8, top: 140, display: 'flex', alignItems: 'baseline', gap: 22,
           transform: `scale(${readScale.toFixed(4)})`, transformOrigin: 'left bottom', opacity: headIn,
@@ -166,7 +166,7 @@ export const OscilloscopeStreamV2: React.FC = () => {
           <span style={{ ...type(48, 500), color: hexMix('#a9b4d0', HOT, hot) }}>fps</span>
         </div>
 
-        {/* 右上副读数 */}
+        {/* upper right secondary readouts */}
         <div style={{ position: 'absolute', right: 1920 - PX - PW, top: 150, display: 'flex', gap: 72, opacity: ramp(frame, 6, 14, EASE.out) }}>
           {[
             { k: 'p99 frame time', v: `${p99}`, u: 'ms', hotK: hot },
@@ -182,7 +182,7 @@ export const OscilloscopeStreamV2: React.FC = () => {
           ))}
         </div>
 
-        {/* 示波屏 */}
+        {/* oscilloscope screen */}
         <div style={{ position: 'absolute', left: PX, top: PY, width: PW, height: PH }}>
           <svg width={PW} height={PH + 80} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
             <defs>
@@ -211,7 +211,7 @@ export const OscilloscopeStreamV2: React.FC = () => {
               </linearGradient>
             </defs>
 
-            {/* 刻度网：主格线 + 次格点阵 + 中心十字刻度；从中心展开 */}
+            {/* graticule: major lines + minor-grid dots + center cross ticks; unrolls from the center */}
             <g opacity={on}>
               {Array.from({ length: gridV + 1 }, (_, i) => {
                 const x = (i / gridV) * PW;
@@ -228,13 +228,13 @@ export const OscilloscopeStreamV2: React.FC = () => {
               ))}
             </g>
 
-            {/* 迹线：面积 + 两层泛光 + 实线（左端渐隐出画） */}
+            {/* trace: area + two layers of bloom + solid line (left end fades out of frame) */}
             <g mask="url(#osMask)">
               <path d={areaD} fill="url(#osArea)" />
               <path d={lineD} fill="none" stroke={TRACE} strokeWidth={10} opacity={0.5} filter="url(#osGlowB)" />
               <path d={lineD} fill="none" stroke={TRACE} strokeWidth={5} opacity={0.75} filter="url(#osGlowA)" />
               <path d={lineD} fill="none" stroke="#cfdcff" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
-              {/* 最新 280px：磷光最亮的"新鲜"段 */}
+              {/* latest 280px: the "fresh" segment where the phosphor is brightest */}
               <path d={freshD} fill="none" stroke="url(#osFresh)" strokeWidth={4.5} strokeLinejoin="round" strokeLinecap="round" opacity={0.4 + 0.6 * live} />
               {spikeD && (
                 <>
@@ -244,13 +244,13 @@ export const OscilloscopeStreamV2: React.FC = () => {
               )}
             </g>
 
-            {/* 写入头：竖向扫描线 + 横向读数参考线 + 光斑 */}
+            {/* write head: vertical scan line + horizontal readout reference line + light spot */}
             <line x1={HEAD} x2={HEAD} y1={0} y2={PH} stroke={hexMix('#5b8cff', HOT, hot)} strokeOpacity={0.45 * live + 0.12} strokeWidth={1.5} />
             <line x1={HEAD} x2={PW} y1={headY} y2={headY} stroke={hexMix('#cfdcff', HOT, hot)} strokeOpacity={0.4} strokeWidth={1.5} strokeDasharray="4 6" />
             <circle cx={HEAD} cy={headY} r={70} fill="url(#osHead)" opacity={0.55 * live} />
             <circle cx={HEAD} cy={headY} r={9} fill={hexMix('#ffffff', HOT, hot * 0.6)} stroke={L.bg[1]} strokeWidth={3} />
 
-            {/* 事件：峰顶标记 + 竖向落线 */}
+            {/* event: peak marker + vertical drop line */}
             {tagIn > 0 && peakPx > 40 && (
               <g opacity={Math.min(1, tagIn * 1.5)}>
                 <line x1={peakPx} x2={peakPx} y1={peakY + 14} y2={PH} stroke={HOT} strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="3 5" />
@@ -258,19 +258,19 @@ export const OscilloscopeStreamV2: React.FC = () => {
               </g>
             )}
 
-            {/* 时间轴 */}
+            {/* time axis */}
             {['−50s', '−40s', '−30s', '−20s', '−10s', 'now'].map((t, i) => (
               <text key={t} x={(HEAD * (i + 1)) / 6} y={PH + 52} textAnchor="middle" fill={i === 5 ? L.ink2 : L.ink3}
                 style={{ ...type(32, 500), fontFamily: FONT.sans }} opacity={headIn}>{t}</text>
             ))}
           </svg>
 
-          {/* y 轴刻度（屏内左上，压在主格线上方） */}
+          {/* y-axis ticks (inside the screen at upper left, pressed above the major line) */}
           {['3k', '2k', '1k'].map((t, i) => (
             <div key={t} style={{ position: 'absolute', left: 14, top: (i * 2 * PH) / 6 + 8, ...type(28, 600), color: L.ink3, opacity: on }}>{t}</div>
           ))}
 
-          {/* 事件标签 */}
+          {/* event label */}
           {tagIn > 0 && peakPx > 40 && (
             <div style={{
               position: 'absolute', left: peakPx + 22, top: peakY - 36, height: 72, padding: '0 26px 0 20px',

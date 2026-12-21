@@ -1,51 +1,51 @@
 ---
 name: chip-grid-single-select-blackout
-一句话: 五个选项 chip 以 3+2 居中排布逐个淡入；选中帧先插一帧灰色按压块，紧接数帧内底色变墨黑、文字变白并做 1→1.04→1 极轻回弹，其余 chip 淡到 18% 但位置锁死；随后余项归零，黑 chip 上移收窄，下方升起结算价格
-适用: 单选/套餐/档位选择的交互演示；"选了它之后会怎样"的因果镜头；价格/参数结算类链路
-时长: 约5.5s（165f@30fps）
-能量: 中低（唯一的爆点是那一帧灰闪，其余都在收）
+summary: Five option chips fade in one by one in a centered 3+2 layout. On the selection frame a gray press block is inserted for one frame, then within a few frames the fill turns ink black and the text turns white with an extremely light 1->1.04->1 rebound, while the other chips fade to 18% but their positions stay locked. After that the remaining chips go to zero, the black chip moves up and narrows, and a settlement price rises below it.
+use_when: Interaction demos for single-select / plan / tier selection; "what happens after you pick it" causality shots; price/parameter settlement flows
+duration: about 5.5s (165f@30fps)
+energy: Medium-low (the only burst is the one gray flash frame, everything else is settling)
 ---
 
-## 意图
-一帧灰闪 + 三帧反黑，是把真实 UI 的 `:active → :selected` 两级状态
-拆开演。观众看到的是"手指按下"再"系统确认"，而不是一次渐变。其余
-chip 降到 18% 而**位置绝不移动**：一旦重排，观众会以为页面刷新了，
-"单选"的语义就丢了。
+## Intent
+One gray flash frame + three frames of turning black is the real UI's `:active -> :selected` two-stage state
+played out in pieces. Viewers see "a finger presses down" and then "the system confirms", rather than a single gradient. The other
+chips drop to 18% while their **positions never move**: once they reflow, viewers will think the page refreshed and
+the semantics of "single select" are lost.
 
-## 动效核心
-- 5 个 chip 分 3+2 两行居中（1080p 原生：高 96、圆角 48、gap 22、36px 字，固定宽 346/364/476/236/330），
-  8f 起按 3f 间隔 snappy 升起；上方眉题 + 84px 问句先到
-- 光标 26–54f 从右下走 swift 弧线移到目标 chip（因果预告），56f 按下
-- **1 帧按压灰闪**：仅 FS=56 这一帧，`rgba(120,128,146,.5)` 覆盖层
-- **反黑**：57→62f linear（5 帧）驱动背景 白→墨黑 `#0b1020`、描边、文字 墨→白，同时 ✓ 从 0 宽长出
-- **按压回弹**：`sc = 1 + sin(pr·π)*0.04`，pr 走 57→66f——正弦保证起止都精确回到 1
-- **余项降级**：57→66f outQuad 把 opacity 压到 18%，`transform` 恒为 `none`
-- 主角光：反黑后 chip 底下亮一圈极淡钴蓝落地光（只给主角一次），阴影随抬升变深变大
-- **收束**：101f 起（选中后≈1.5s）余项 9f 归零；黑 chip 18f smooth 上移到 y=330、scale→0.88、
-  横向回中线（几何由固定宽算出，不运行时测量）；问句同时上移淡出让位
-- 结算：108f 原价 $42.00 升起 → 118f 一道划线划掉并退灰 → 116f 起现价 $34.44 逐字升起（180px）
-  → 128f 钴蓝「Save 18% · billed $413.28 yearly」overshoot 弹出；134–165f hold
+## Motion core
+- 5 chips in two centered rows of 3+2 (1080p native: height 96, corner radius 48, gap 22, 36px type, fixed widths 346/364/476/236/330),
+  starting at 8f they rise snappy at 3f intervals; the eyebrow title above + the 84px question arrive first
+- From 26-54f the cursor travels from the lower right in a swift arc to the target chip (causal foreshadowing), pressing at 56f
+- **1-frame press gray flash**: only the single frame FS=56, an `rgba(120,128,146,.5)` overlay
+- **Turn black**: 57->62f linear (5 frames) drives the background white -> ink black `#0b1020`, the stroke, and the text ink -> white, while the check mark grows from 0 width
+- **Press rebound**: `sc = 1 + sin(pr·π)*0.04`, with pr running 57->66f. The sine guarantees both ends return exactly to 1
+- **Others demoted**: 57->66f outQuad presses opacity down to 18%, `transform` is always `none`
+- Hero light: after turning black, a very faint cobalt landing glow lights up under the chip (given to the star only once), and the shadow deepens and enlarges as it lifts
+- **Wrap-up**: starting at 101f (about 1.5s after selection) the others go to zero over 9f; the black chip moves up over 18f smooth to y=330, scale->0.88,
+  and horizontally back to the center line (geometry computed from the fixed widths, not measured at runtime); the question moves up and fades out at the same time to make room
+- Settlement: at 108f the original price $42.00 rises -> at 118f a strike line crosses it out and it fades to gray -> from 116f the current price $34.44 rises letter by letter (180px)
+  -> at 128f a cobalt "Save 18% · billed $413.28 yearly" pops out with overshoot; hold 134-165f
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 入场 | 8f 起、间隔 3f、各 16f snappy | 5 个 chip 在 1s 内铺完，把时间留给选中段 |
-| 选中时刻 | FS = 56f（约全片 1/3） | 前段读题、后段看结果；早于 40f 观众还没读完选项 |
-| 灰闪 | 1 帧，rgba(120,128,146,.5) | **就一帧**：给 2 帧以上就读作 hover 高亮，不是按下 |
-| 反黑 | 57→62f linear（5f） | linear 是故意的：加 ease 会让"变黑"这件事有过程感，太软 |
-| 按压回弹 | 1 + sin(pr·π)·0.04，跨 9f | 0.04 是极轻；到 0.1 就成了弹跳按钮，抢戏 |
-| 余项降级 | 降到 18%，位置 transform:none | **位置锁死是命门**：降到 18% 仍在原位，才读作"没被选中"而非"消失了" |
-| 收束时刻 | 101f（选中后≈1.5s）起，18f smooth in-out | 1.5s 是让观众看清选中态的最短驻留；缩到 0.5s 就赶 |
-| 上移收窄 | 到 y=330、scale→0.88，横向补回中线 | 不补中线的话上移后会偏在左边，读作"被拖走"；缩过 0.85 字低于 32px |
-| 结算顺序 | 原价 → 划线 → 现价 → 省额胶囊，间隔 8–10f | 先给旧价再划掉，观众才读得到"变便宜了"的因果 |
+| Entrance | starts 8f, interval 3f, 16f snappy each | All 5 chips are laid out within 1s, leaving the time for the selection segment |
+| Selection moment | FS = 56f (about 1/3 of the piece) | The first part is for reading the question, the later part for watching the result; earlier than 40f and viewers have not finished reading the options |
+| Gray flash | 1 frame, rgba(120,128,146,.5) | **Just one frame**: give it 2 or more and it reads as a hover highlight, not a press |
+| Turn black | 57->62f linear (5f) | Linear is deliberate: adding an ease gives the blackening a sense of process, which is too soft |
+| Press rebound | 1 + sin(pr·π)·0.04, over 9f | 0.04 is extremely light; at 0.1 it becomes a bouncing button and steals the scene |
+| Others demoted | down to 18%, position transform:none | **Locked position is the lifeline**: still sitting in place at 18% reads as "not selected" rather than "vanished" |
+| Wrap-up moment | from 101f (about 1.5s after selection), 18f smooth in-out | 1.5s is the shortest dwell for viewers to see the selected state clearly; cut to 0.5s and it feels rushed |
+| Move up and narrow | to y=330, scale->0.88, horizontal shift back to center | Without restoring the center line it ends up off to the left after moving up, reading as "dragged away"; shrinking past 0.85 drops the text below 32px |
+| Settlement order | original price -> strike-through -> current price -> savings pill, 8-10f apart | Show the old price first and then cross it out, so viewers read the causality of "it got cheaper" |
 
-## 已知坑
-- 选中 chip 的回中线位移由固定 chip 宽算出（不运行时测量 offsetWidth）——改文案时要同步改宽度表，
-  否则字溢出或上移后偏离中线
-- 其余 chip 的 `transform` 必须显式写 `'none'`，不能靠 flex 自动重排，否则余项归零时会横向滑动
-- 占位内容：5 条计费周期选项名（Annual billing … Nonprofit rate）+ 结算「$42.00 → $34.44/mo、Save 18%」，
-  落地全部替换；选项名过长会撑破固定宽（第三条 "Two-year commitment" 是长名压力测试）
+## Known pitfalls
+- The selected chip's shift back to the center line is computed from fixed chip widths (offsetWidth is not measured at runtime). When changing the copy, update the width table in sync,
+  otherwise the text overflows or drifts off the center line after moving up
+- The `transform` of the other chips must be explicitly written as `'none'`; do not rely on flex auto-reflow, otherwise they slide horizontally when the others go to zero
+- Placeholder content: 5 billing-cycle option names (Annual billing ... Nonprofit rate) + settlement "$42.00 -> $34.44/mo, Save 18%",
+  all to be replaced in production; an overly long option name will burst the fixed width (the third, "Two-year commitment", is the long-name stress test)
 
-## 参考实现
+## Reference implementation
 demos/interaction/chip-grid-single-select-blackout/
-（ChipGridSingleSelectBlackout.tsx）
+(ChipGridSingleSelectBlackout.tsx)

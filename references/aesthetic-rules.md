@@ -1,195 +1,191 @@
-# 审美准则（判例式）
+# Aesthetic rules (precedent-based)
 
-来源：多支宣传片实战返工的判例沉淀（成片模板见 `template/`）。
+Source: precedents distilled from rework on many promo films (the finished-film template is in `template/`).
 
-**使用方式**：
-- 每条 = 规则（一句可执行的话）+ 判例（用户原话 / 返工经过）+ 自检问题，三要素缺一不可。
-- pipeline.md 阶段 7 验收时**逐条过一遍**，输出自检报告，格式：`编号 ✓` 或 `编号 ✗(位置)`（位置 = 镜头名/帧号）。
-- 准则可以有意识违反（风格需要时），但每次违反必须写进该项目的说明文档（写明违反了哪条、为什么）。
-- 编号体系：R(节奏) / Q(质感·运镜·构图) / S(声音) / C(文案) / P(流程)，编号一经发布不重排，新增条目只追加。
+**How to use**:
+- Each rule = the rule (one actionable sentence) + the precedent (the user's own words / how the rework went) + a self-check question. All three parts are required.
+- At the pipeline.md stage 7 acceptance, **go through them one by one** and output a self-check report in the format `ID ✓` or `ID ✗(location)` (location = shot name / frame number).
+- A rule may be broken deliberately (when the style needs it), but every violation must be written into that project's notes (which rule was broken and why).
+- Numbering: R (rhythm) / Q (texture, camera, composition) / S (sound) / C (copy) / P (process). IDs are never renumbered once published, and new entries are only appended.
 
-## 目录
+## Contents
 
-- 节奏（R）
-- 质感、运镜与构图（Q）
-- 声音（S）
-- 文案（C）
-- 流程（P）
-
----
-
-## 节奏（R）
-
-### R1. 关键信息落定后必须呼吸，品牌字标 hold 满 1 秒
-规则：承载信息的元素（字卡/数字/网格全貌）落定后静止 ≥1s 再切镜；呼吸感停顿优先给品牌记忆点（wordmark 落定时刻），不给普通内容卡片。
-判例：用户："第一个标题打出来之后停留一秒"、"不是第一个字卡，我说的是开头和结尾的AI field lab出现的动画，出现后延长停留1秒"。先停错了对象、revert 后重做，定案为开头结尾两处 wordmark 各 hold 满 1 秒。
-自检：每个"想让观众记住的画面"是否有完整静止时刻？停顿给的是品牌/关键信息，还是随手给了普通元素？
-
-### R2. 速度感来自加速度，不是匀速快；群体运动挂物理隐喻，收尾留 0.5s 停顿
-规则：飞入/滚动一律非线性缓动 + 非均匀错峰，匀速运动读作廉价 PPT；大量同类元素入场用"越来越快"的硬加速节拍，最好绑一个物理隐喻（如牌堆发牌），满板后静止 0.5s 再切下一拍。
-判例：用户："卡片不断往下堆叠时，应该越来越快，scroll的速度也越来越快，并在最后停顿0.5秒"、"最后速度也不够快……卡片自动按顺序飞向自己的位置，归位越来越快"。先做成加速 scroll + 0.5s 停顿，再改成发牌式硬加速——抽象 flood 五轮不收敛、换成发牌隐喻一轮通过。
-自检：有没有任何元素在做匀速直线运动？批量入场是否越来越快、末尾有无静止呼吸？
-
-### R3. 节奏宁慢勿快：初版默认放慢一档，主体动作弧 ≥3s，交互演示按真人操作速度
-规则：开场主体动作（聚焦→悬浮→归位一条完整弧线）至少 3 秒；模拟真实交互（打字、筛选、点击）按人真实操作的速度走，观众要能跟着做一遍；排时间线时预留 hold/rest 帧预算——第一版几乎总是偏快。
-判例：全片六次独立反馈全部指向"放慢/停留"，从未有一次"太慢了"的反向反馈。用户："第一个镜头还是太快了，放慢到3秒"、"进入搜索框打字，然后筛选出卡片的过程太快了，放慢一些"。开场几经放慢到 3s macro opening，交互段落改成不慌不忙的 type-and-filter。
-自检：把每个镜头当第一次看：哪里没看清？交互段落自己能不能跟着操作一遍？
-
-### R4. 卡点约束时机不放大幅度：全画面级节拍冲击全片 ≤3 处，默认只动元素层
-规则：强节奏 BGM 片"切点落拍"不等于"逐拍打画面"——作用于整画面/相机层的冲击（整画面 scale 泵/震屏/闪帧/负片帧）视同大 slam 管理：全片 ≤3 处、钉 music-beat-sync §2b 的最强 hit 清单、相邻两处间隔 ≥16 拍；其余拍点动效只作用主角元素层；节拍泵类连打单次 ≤4 拍、全片 ≤1 次。kick 命中表是候选池不是触发器。**计数单位是一次手法/set-piece 使用，不按内部子事件数**：一张卡的一次应用（paparazzi 三连闪、trailer-bumper 三刀切）算一个名额，卡自身标注的连发结构与全片次数上限照旧生效，不因本条被逐帧重复计数。
-判例：用户反馈（2026-08-22）："如果给音乐，镜头会随节奏抖动，影响观感"——根因是把 music-beat-sync 的 kick→冲击映射执行成了逐拍全画面泵：强鼓点曲 kick 几乎每拍都有，逐拍"被砸"叠上相机层就是节拍频率的画面抖动。与 Q3 同族：Q3 封噪声性抖动（handheld），本条封节拍性抖动。
-自检：高能段任取连续 8 拍逐帧回放：整画面 scale/位移是否在逐拍脉冲？数全片作用于整画面/相机层的冲击：超过 3 处了吗？每处对得上最强 hit 清单吗？
+- Rhythm (R)
+- Texture, camera and composition (Q)
+- Sound (S)
+- Copy (C)
+- Process (P)
 
 ---
 
-## 质感·运镜·构图（Q）
+## Rhythm (R)
 
-### Q1. 复刻既有页面必须真实截图；手搓 UI 限非复刻场景且质量/表达达标；数据按风险口径处理
-规则：凡是表现产品既有页面的镜头，第一步就用无头浏览器截真实页面（整页纹理 + 元素级抠图 + 坐标 json），不手搓仿真贴图复刻；非复刻场景（抽象开场/品牌段/页面上不存在的独立展示组件）允许手搓 UI，但质量（出版级质感，对照 Q10 标准）与表达明确性（观众一眼看懂它是什么）是硬门槛，达不到回截图路线。公开演示数据只有在产品简报明确确认后可保留；客户、个人、内部、密钥、实时或其他敏感内容必须先虚构、脱敏或冻结。对手搓素材同样适用该口径。
-判例：用户："我希望的是用真实的页面，然后加入动画"、"不要用真实数据，造一份fake的，不要提到客户名字"。改用真实 dashboard 页面重建，此前一下午手搓纹理复刻版整体作废。修订（2026-07-13 用户裁决）："不一定都要来自真实页面截图，可以手搓UI组件，只是要保证质量和表达的明确性"——判例约束收窄为"不用手搓复刻既有页面"。
-自检：每块 UI 素材：它在复刻既有页面吗？是则必须来自截图；手搓件的质感和表达能过 Q10 级审视吗？源数据是否符合已确认的数据口径，且不含未授权的客户、个人、内部或密钥信息？
+### R1. Let key information breathe once it settles, and hold the brand wordmark a full second
+Rule: after an information-carrying element (title card / number / full view of a grid) settles, hold still for at least 1s before cutting; give the breathing pause first to brand memory points (the moment the wordmark settles), not to ordinary content cards.
+Precedent: the user said, "After the first title is typed out, stay on it for a second", and "It's not the first title card, I mean the AI field lab animation at the beginning and the end, hold it one second after it appears". The pause was first given to the wrong object and reverted before being redone; the final decision was to hold the wordmark a full second at both the opening and the ending.
+Self-check: does every "frame you want the viewer to remember" have a complete still moment? Was the pause given to the brand / key information, or casually to an ordinary element?
 
-### Q2. 3D 透视下 UI 纹理按原生尺寸 rasterize 后缩小使用；文字发糊先查纹理分辨率链路
-规则：3D 场景里的 UI 纹理按显示尺寸的 2–4 倍原生栅格化、在 3D 里向下采样（放大走布局级 CSS zoom 而非 transform scale）；文字模糊先查栅格化路径，别先动相机/DoF。
-判例：用户三轮追打："明显卡片变得模糊了"、"还是不够高清……有像素点的方块"、"第一个镜头的文字清晰度还是没有解决"。先调 DoF 治标无效，改成按原生尺寸 rasterize 拿到真正 4x 锐度，最后把 CSS zoom 推广到全部 3D 页面层根治。
-自检：放大/透视镜头逐帧截图看文字边缘：有没有像素方块？纹理源分辨率是否 ≥ 显示尺寸 2 倍？
+### R2. Speed comes from acceleration, not constant fast speed; give group motion a physical metaphor and end with a 0.5s pause
+Rule: fly-ins and scrolls always use nonlinear easing + uneven staggering, because constant-speed motion reads as a cheap slide deck. For a batch of same-kind elements entering, use a hard-accelerating "faster and faster" beat, ideally tied to a physical metaphor (such as dealing from a deck), and after the board is full hold still for 0.5s before the next beat.
+Precedent: the user said, "When the cards keep stacking downward, they should get faster and faster, and the scroll speed should get faster and faster, and pause 0.5 seconds at the end", and "The speed at the end is still not fast enough... the cards should fly to their positions automatically in order, landing faster and faster". It was first made as an accelerating scroll + 0.5s pause, then changed to a deal-style hard acceleration: an abstract flood did not converge in five rounds, and switching to the dealing metaphor passed in one.
+Self-check: is any element moving in constant-speed straight-line motion? Does a batch entrance get faster and faster, and does it end with a still breath?
 
-技法展开（原 hires-rasterize-3d-text 技法卡沉淀于此，参考实现 template/src/aifl/live/PageCam.tsx）：
-- **根因**：Chromium 对 3D 合成层按 1920 布局宽栅格化再 GPU 放大——内容先降采样后放大必糊，与相机/景深参数无关。
-- **解法**：放大量不走 `transform: scale(zoom)` 而走 CSS `zoom` 属性（布局级缩放），让 Chromium 按放大后的设备尺寸栅格化，从高清源向下采样。坐标要按 `Tx = 960/zoom − cx` 换算保持与平面模式取景一致（PageCam.tsx:100-114 有完整推导），漏换算会跑焦点。
-- **配套**：全页 2x（deviceScaleFactor: 2）、hero 元素单独 4x 元素级截图，推进期 6f 交叉淡入盖住低倍页面纹理（淡入太长会看到两层错位）。
-- **排查顺序**：文字糊 → 先查纹理源分辨率链路（截图倍率→栅格化路径→缩放方式），最后才考虑相机。DoF 只做氛围，永远不是清晰度的解法（实证无效）。验证用逐帧截图裁剪放大看字边缘，肉眼看缩略图发现不了。
+### R3. Slow rather than fast: slow the first draft down a notch, main action arcs at least 3s, interaction demos at real human speed
+Rule: the opening's main action (focus, hover, settle as one complete arc) takes at least 3 seconds; simulated real interaction (typing, filtering, clicking) runs at the speed a person really operates, so the viewer can follow along; when laying out the timeline, reserve a hold/rest frame budget, because the first version is almost always too fast.
+Precedent: all six independent pieces of feedback on the whole film pointed to "slow down / linger", and there was never once a reverse "too slow". The user said, "The first shot is still too fast, slow it to 3 seconds", and "The part where you type in the search box and then filter out the cards is too fast, slow it down a bit". The opening was slowed several times into a 3s macro opening, and the interaction segment was changed to an unhurried type-and-filter.
+Self-check: watch each shot as if for the first time: what could you not see clearly? Could you follow the interaction segment yourself and do it along?
 
-### Q3. 镜头要稳：产品宣传片默认不加手持抖动
-规则：亮场 UI 宣传片禁用 handheld shake；相机噪声只在暗场氛围片明确追求纪实感时用极小值，且必须自查渲染帧确认无意外抖动。
-判例：用户："镜头视角很差，而且有小抖动不知道怎么回事"。去掉 handheld shake、重新构图后抖动零投诉；另一支暗场氛围片保留 shake=0.02 未被投诉——适用边界由此划定（推测边界）。
-自检：逐镜头看渲染帧：有没有任何非叙事意图的相机抖动？
-
-### Q4. 高光/扫光特效宁缺毋滥：不群发，一个镜头最多给主角一次，且必须裁进圆角边界
-规则：glint/泛光划过类特效不做群发——批量元素入场靠运动本身而非逐个发光；保留的光效必须被承载元素的 border-radius/overflow 裁剪，光溢出圆角是廉价感的典型来源。光效类技术路径本身不封杀：单点、给主角、实现质量过硬的 sheen/泛光可以做，做完对着渲染帧自问"好看吗"再交。
-判例：用户两次否决："不需要每个卡片都闪烁一下"、"卡片出现时的泛光划过的特效取消，不好看"。据此去掉逐卡 glint、撤掉泛光划过、把 chip 高光扫光裁进圆角边界内。澄清（2026-07-13 用户）：否决针对的是"实现的版本不好看"，"不代表这个技术路径/特效类型就不可行"——群发禁令与圆角裁剪不变，但泛光/扫光类手法可以带着更高实现标准重试。
-自检：数一数全片 glint/sweep 出现次数：有没有超过"主角元素一次"？每处光效是否被圆角裁剪？留下的每处光效，正常速度回放自己看过并觉得好看吗？
-
-### Q5. 开场只给一个主角：单主体 + 完整动作弧，胜过群体群舞
-规则：开场信息宁少而聚焦——一个主角元素、一条完整弧线（聚光→推近→悬浮→描边光→归位），多元素并舞撑不起第一印象。
-判例：用户："第一个镜头，只需要聚焦在一张卡片，并让它更有质感"。开场一夜推倒六次，单卡结构定型后直到成片未再动结构。
-自检：开场镜头有几个"想让观众看"的东西？主角的动作弧是否完整（起-承-落）？
-
-### Q6. 机位服务可读性：信息密集镜头正视，文字特写侧向水平，风格化倾斜逐镜头验证
-规则：风格化机位按镜头逐个决定——叙事/情绪镜头可倾斜，列表/堆叠等信息密集镜头保持正视；含文字的卡片特写用侧向水平机位，避免大角度仰拍/俯拍破坏文字可读性；禁止全局一刀切套用某种机位风格。
-判例：全片统一倾斜化被用户否决"做的并不好……对于内容列表页（模板片中为论文列表）的改动也不好，回滚"，随即单独把列表页 revert 回正视；用户："聚焦到一个卡片……是从左侧拍摄而不是从下方"，改为左侧 hero 机位。
-自检：每个倾斜机位镜头：斜的理由是什么？画面里的文字在这个角度还读得清吗？
-
-### Q7. 物件特写四件套：侧面倾斜角 + 可感知高度 + orbit 环绕 + 反差深色材质背景
-规则：物件/资产特写镜头做足环境戏——侧面倾斜机位、堆叠出可感知的体积高度、镜头绕主体环绕，背景用与主场景反差的深色材质（如拉丝金属），再用拉远同步过渡回主场景。
-判例：用户："镜头应该是倾斜从侧面拍摄，堆叠的项目应该有一定的高度，然后镜头围着堆叠做旋转。真个场景应该是暗色的金属质感背景。然后在镜头拉远，同时出现dashboard背景"。从 pile 特写 orbit 初版做到定稿——暗色拉丝金属背景 + 更高的堆叠 + 环绕运镜。
-自检：特写镜头的主体有没有体积感和环境反差？相机是死机位还是有环绕/拉远？
-
-### Q8. 结尾做成"发布会合影"：全片元素四方飞入围住字标，能量推到全片峰值
-规则：多功能产品的收尾用"全家福"结构——每个已展示过的功能抽一个代表元素多方向飞入定格；规格匹配全片能量峰值（crane 运镜 + 舞台光 + 粒子），初版收尾几乎总是偏保守，默认加码一档。
-判例：用户："各个页面的核心元素从不同方向飞来……形成一个类似于合影的画面"、"加一些更多的特效、动画、运镜……像一个产品发布"。从合影式组装做到发布会级别——crane 运镜、舞台光、金粉。
-自检：结尾是不是全片能量最高点？合影里是否每个已展示的功能都有代表元素？
-
-### Q9. 飞入动画的终点必须是页面布局里的真实槽位，元素不悬浮在页面上方
-规则：元素飞入后要"嵌入"页面（归位到真实格位、扩展滚动流），不落地悬浮其上会显得假。
-判例：用户："研究问题的list应该从空中飞入，嵌入dashboard"、"不要让10张项目卡悬浮其上，而是接着往下scroll，然后排到下面去，不要重叠"。据此让行元素飞入并嵌入布局、把网格改成随滚动延展（近整文件重写）。
-自检：每个飞入元素落定后，它在页面布局里有真实坐标吗？有没有元素永久浮在页面之上？
-
-### Q10. 文档类镜头的 mock 内容要出版级：原生排版、文字铺满、完整版式入镜
-规则：观众会读清屏幕上每个字——文档/报告类镜头的 mock 必须用产品原生排版灌满真实密度的假内容，侧栏/评论栏等版式元素完整入镜；"贴图+标语"级别的假文档整镜头返工。
-判例：用户："周报内容的文字要用和现在排版和风格一致的，只是内容mock，文字内容铺满，且要完整展示左边栏和右边评论栏"（模板片中该镜头为周报页）。初版"贴图+标语"级假文档被整镜头重做，最终版为原生排版全量 mock、双栏完整入镜。
-自检：暂停在文档镜头任意一帧：内容读起来像真的吗？版式（侧栏/评论/页眉）完整吗？
-
-### Q11. 手机播放可读性：按画面短边统一换算，在成片上量文字和关键信息线
-规则：横屏 1920×1080 和竖屏 1080×1920 共用相同基准。画面短边为 1080px 时，镜头叙事字幕**有效字高 ≥56px（推荐 60px 档）**，要读的辅助文字 **≥32px**，包括副标题、统计、URL、说明字、角标、图例、轴标签。其他分辨率按 `min(width, height) / 1080` 换算；透视、父层缩放和动画落位后的尺寸都计入，验收量渲染帧上的实际像素，不看代码里的 fontSize。文字只有两态：**"纹理"**（截图 cutout 里的装饰小字，明显虚化/降亮度让观众不去读）或 **"要读"**（达标字号 + 足够对比度，必要时配 scrim/投影）。读不到的文字宁可重排、放大或删掉。收尾 URL/行动号召是全片最不该小的一行。
-
-**关键线条**：要靠线条辨认结构、关系或当前状态时，以 1080px 短边的成片像素为准，卡片轮廓 / 状态描边先试 **4px**，示意图主线 / 关键连接线先试 **8–9px**，其他分辨率同样按短边换算。这是选起始值，不是所有线的硬下限：次要分隔线、网格和装饰纹理可更细；如果实际播放时关键信息仍断、糊或与背景混在一起，要提高对比度、加粗或简化。
-判例：用户（2026-07-25）："里面有几个镜头，你可以发现它配的字很小……现在那些镜头里面的字太小了，根本就看不见"。审查 gallery 介绍片：S1/S2/S4 字幕 38–40px（约 3.5% 帧高）、S6 副句 30px、收尾 URL 25px 全部低于线，其中 S2 面板"为可读性重排"的副标题只给了 19px——重排却没达标即中间态反例；六处统一提到 60/40/34px 档后整改通过。
-自检：对每个含关键信息的镜头，抽信息落位帧；有推远或倾转时再取信息仍需被读、但尺寸最小的一帧。先在输出分辨率量实际字高和有效线宽，再把横、竖各自的画面等比缩到 480px 宽（不放大更小的源）模拟手机小窗：字幕、角标、图例能否一眼读出？卡片边界和主连接线路径是否依然连续、可区分？
+### R4. Beat sync constrains timing, not amplitude: at most 3 full-frame beat impacts in the film, and by default only move the element layer
+Rule: for a strong-rhythm BGM film, "cuts land on the beat" does not mean "hit the picture on every beat". Impacts that act on the whole picture / camera layer (a whole-frame scale pump / screen shake / flash frame / negative frame) are managed like big slams: at most 3 in the whole film, pinned to the strongest-hit list in music-beat-sync section 2b, with at least 16 beats between neighbors. On other beats, motion acts only on the protagonist element layer; a beat-pump pattern in a run is at most 4 beats at a time and at most once in the whole film. The kick hit table is a candidate pool, not a trigger. **The counting unit is one use of a technique / set-piece, not the number of internal sub-events**: one application of a card (paparazzi triple flash, trailer-bumper triple cut) takes one slot, and a card's own burst structure and its whole-film count cap still apply, so they are not counted frame by frame again under this rule.
+Precedent: user feedback (2026-08-22): "If I add music, the shots shake with the rhythm, which hurts the viewing experience". The root cause was executing music-beat-sync's kick-to-impact mapping as a whole-frame pump on every beat: a strong-kick track has a kick on almost every beat, and being "slammed" on every beat plus the camera layer is picture shake at beat frequency. It is in the same family as Q3: Q3 bans noise-like shake (handheld), and this rule bans beat-like shake.
+Self-check: take any 8 consecutive beats in a high-energy section and play them back frame by frame: is the whole-frame scale / offset pulsing on each beat? Count the impacts in the whole film that act on the whole picture / camera layer: more than 3? Does each match the strongest-hit list?
 
 ---
 
-## 声音（S）
+## Texture, camera and composition (Q)
 
-### S1. 配乐与音效按"片种"选，不按"事件"选：强鼓点电子底 + 电影系 SFX 词汇，禁游戏音包音色（禁音色不禁动作）
-规则：产品宣传片 SFX 词汇表 = whoosh(运镜)/impact(落地)/riser(铺垫)/sparkle(光效)/transition(转场)，禁用游戏音包音色；BGM 选强鼓点、强节奏的电子底（tech-house 类），候选曲必须垫进成片试听——单听曲子无法判断气质。
-判例：用户："这个配乐和音效都太像游戏了。你帮我找那种鼓点强的，节奏感强的，然后音效要那种典型的产品宣传视频的音效"。用 Mixkit tech-house + whoosh/impact/riser/sparkle 整批替换掉此前引入的全部 Kenney CC0 游戏音；BGM 34 分钟内三易其稿后定稿沿用。
+### Q1. Recreating an existing page must use a real screenshot; hand-built UI only for non-recreation scenes where quality / clarity meet the bar; handle data by risk level
+Rule: for any shot showing an existing page of the product, the first step is to take a real screenshot of the page with a headless browser (full-page texture + element-level cutouts + a coordinate json), and not to hand-build a simulated texture to recreate it. Non-recreation scenes (abstract openings / brand segments / standalone display components that do not exist on the page) may use hand-built UI, but quality (publication-grade texture, judged against the Q10 standard) and clarity of expression (the viewer sees at a glance what it is) are hard gates, and if they are not met go back to the screenshot route. Public demo data may be kept only after the product brief explicitly confirms it; customer, personal, internal, secret, live or other sensitive content must first be fictionalized, redacted or frozen. This same standard applies to hand-built material.
+Precedent: the user said, "What I want is a real page, then add animation", and "Don't use real data, make a fake one, and don't mention customer names". The work was rebuilt with the real dashboard page, and the previous afternoon's hand-built texture recreation was entirely scrapped. Revised (2026-07-13 user ruling): "It doesn't have to come from real page screenshots, you can hand-build UI components, as long as the quality and clarity of expression are guaranteed", narrowing the precedent to "do not hand-build a recreation of an existing page".
+Self-check: for each piece of UI material, is it recreating an existing page? If so it must come from a screenshot; do the texture and expression of hand-built pieces pass Q10-level scrutiny? Does the source data match the confirmed data policy and contain no unauthorized customer, personal, internal or secret information?
 
-**禁的是音色，不是动作**（易误读，务必分清）：本条否掉的是"合成器 pluck/bloop、卡通弹跳、game-over 音阶"这类游戏音包**质感**，不是"不许给点击配声"。画面里真有点击/开关/碎裂，就该配它的拟音——那是 S4 的要求。判别问句：这个音像**真实世界里那个物件发出的声音**（快门、机械开关、玻璃、纸），还是像**游戏引擎里的反馈提示音**？前者用，后者弃。
-- 模板片自己就用 `click-camera.mp3` 且给了全片最高 SFX 响度 0.6——真实快门声，不是 UI 提示音。
-- Freesound 的 UI 搜索结果也要逐个检查：真实开关拟音与合成 confirmation/tone/bleep/
-  notification 常混在一起；后者只在片子刻意表现系统提示时使用，见 sound-design §3.3。
-- 真实玻璃、纸张等材质声属于拟音，按画面需求选取。
+### Q2. In 3D perspective, rasterize UI textures at native size and use them scaled down; when text is blurry, check the texture resolution chain first
+Rule: UI textures in a 3D scene are rasterized at 2-4x the display size natively and downsampled in 3D (enlargement goes through layout-level CSS zoom, not transform scale); when text is blurry, check the rasterization path first, and do not touch the camera / DoF first.
+Precedent: the user hit it three rounds in a row: "The cards have clearly become blurry", "Still not sharp enough... there are pixelated blocks", and "The text clarity of the first shot is still not solved". Tuning DoF first only treated the symptom and did nothing; switching to rasterizing at native size gave a true 4x sharpness, and finally extending CSS zoom to all 3D page layers fixed it at the root.
+Self-check: take frame-by-frame screenshots of zoom / perspective shots and look at the text edges: any pixel blocks? Is the texture source resolution at least 2x the display size?
 
+Technique details (the former hires-rasterize-3d-text technique card is distilled here, reference implementation template/src/aifl/live/PageCam.tsx):
+- **Root cause**: Chromium rasterizes 3D compositing layers at the 1920 layout width and then enlarges them on the GPU, so content that is downsampled first and enlarged after is bound to blur, regardless of camera / depth-of-field parameters.
+- **Solution**: do the enlargement not via `transform: scale(zoom)` but via the CSS `zoom` property (layout-level scaling), so Chromium rasterizes at the enlarged device size and downsamples from a high-definition source. Coordinates must be converted as `Tx = 960/zoom - cx` to keep the framing consistent with flat mode (PageCam.tsx:100-114 has the full derivation); skipping the conversion loses the focal point.
+- **Companions**: full-page 2x (deviceScaleFactor: 2), the hero element gets its own 4x element-level screenshot, and a 6f cross-fade during the push-in covers the low-resolution page texture (a fade that is too long shows the two layers misaligned).
+- **Troubleshooting order**: blurry text means check the texture source resolution chain first (screenshot scale, then rasterization path, then scaling method), and only last consider the camera. DoF is only for atmosphere and is never the solution to sharpness (proven ineffective). Verify with frame-by-frame screenshots cropped and enlarged to look at the text edges; looking at thumbnails by eye will not find it.
 
-自检：闭眼只听音轨：像产品发布会预告，还是像手机游戏？BGM 是在成片里试听后选定的吗？每个 UI 类音效，是真实物件质感还是游戏反馈提示音？
+### Q3. Keep the camera steady: product promo films default to no handheld shake
+Rule: handheld shake is banned in light-field UI promo films; camera noise is used only at a tiny value in dark-field atmosphere films that explicitly pursue a documentary feel, and you must check the rendered frames yourself to confirm there is no unintended shake.
+Precedent: the user said, "The shot's viewing angle is bad, and there is a small shake, I don't know why". After removing the handheld shake and recomposing there were zero complaints about shake; another dark-field atmosphere film kept shake=0.02 without complaint, which draws the applicable boundary (inferred boundary).
+Self-check: look at the rendered frames shot by shot: is there any camera shake that is not narratively intended?
 
-### S2. SFX 逐拍钉帧管理；连发音效做双样本交替 + 音量阶梯递减 + 间隔加速，不同响度复读
-规则：SFX 用"帧号 + 音源 + 音量"的声明式表集中管理，逐条注释对应的画面动作，杜绝凭感觉铺音效；同类元素连发时防机枪感靠三招——双样本交替、沿序列音量阶梯递减（如 0.40→0.25 六级）、间隔跟随动画曲线加速，密到糊成一片时让声音淡出成 swoosh（本仓库实证无 playbackRate 变调，防机枪不靠变调）。
-判例：用户："周报左侧栏的每周出现时可以换个音效，能配合每个周的出现的"（模板片中为周报页）。先立起逐拍钉帧的 SFX 帧号表结构（沿用至成片），再做 pluck 双样本交替、间隔 8→3f 加速，最后把 per-week pop 六连发音量做成 0.40→0.25 阶梯递减。
-自检：每条 SFX 是否钉在具体帧号并注释了对应动作？连发段落听起来是"数得出来的节奏"还是机械复读？
+### Q4. Highlight / sweep effects: better none than many. No broadcast; at most once per shot, for the protagonist, and clipped inside the rounded-corner boundary
+Rule: do not broadcast glint / bloom-sweep effects, since batch element entrances rely on the motion itself and not on each one glowing. Any light effect that is kept must be clipped by the host element's border-radius/overflow, because light spilling past rounded corners is a typical source of cheapness. The light-effect technique path itself is not banned: a single-point sheen / bloom for the protagonist with solid implementation quality is fine, and after making it look at the rendered frames and ask yourself "does it look good" before handing it in.
+Precedent: the user rejected it twice: "There's no need for every card to flash once", and "Cancel the bloom sweep effect when the cards appear, it doesn't look good". Accordingly the per-card glint was removed, the bloom sweep withdrawn, and the chip highlight sweep clipped inside the rounded-corner boundary. Clarification (2026-07-13 user): the rejection was of "the implemented version does not look good", and "does not mean this technique path / effect type is not viable". The broadcast ban and rounded-corner clipping are unchanged, but bloom / sweep techniques may be retried to a higher implementation standard.
+Self-check: count the glint / sweep appearances in the whole film: more than "once per protagonist element"? Is every light effect clipped by the rounded corners? For each effect kept, have you watched it at normal speed and found it good-looking?
 
-### S3. 声音在画面锁定后做；时间线一动，SFX 全表重钉
-规则：BGM/SFX 排在画面结构基本锁定之后；任何改变镜头时长/顺序的修改，收尾动作固定包含"全表 SFX 帧号重对"——音画错位是交付前必查项。
-判例：用户："改完这些后重新调整音效位置以匹配新的时间线"。据此按新时间线（总长 1085f）重钉全表 SFX；教训链：首版 SFX 钉完 11 小时后画面大改导致全表重钉，三次重钉中两次纯属画面返工的连带成本。
-自检：本轮有没有镜头时长/顺序变化？变了的话 SFX 表逐条重对过了吗？
+### Q5. Give the opening only one protagonist: a single subject with a complete action arc beats a group dance
+Rule: keep the opening information small and focused: one protagonist element, one complete arc (spotlight, push in, hover, outline glow, settle). A dance of many elements cannot support a first impression.
+Precedent: the user said, "For the first shot, only focus on one card, and give it more texture". The opening was torn down six times in one night, and after the single-card structure was set the structure was not touched again until the finished film.
+Self-check: how many things in the opening shot are "meant for the viewer to look at"? Is the protagonist's action arc complete (start, development, landing)?
 
-### S4. 拟音优先于装饰音：画面动作配该动作的真实声音，音频裁到与动作严格等长
-规则：画面里发生什么动作就配什么声音（打字画面配键盘声、逐条落入配逐个 pop），泛用 swoosh 盖不住有辨识度的画面动作；长样本按画面段落裁剪（Sequence 截断），时长与动作严格等长。
-判例：用户："周报页面内容出现的时候可以配打字音效"（模板片中为周报页）。据此给文档页揭示配打字机音，keyboard.mp3 按语境裁 24f/44f 两个用途。
+### Q6. Camera position serves readability: head-on for information-dense shots, side-on level for text close-ups, and verify stylized tilts shot by shot
+Rule: decide stylized camera positions shot by shot: narrative / emotional shots may tilt, while information-dense shots such as lists and stacks stay head-on; close-ups of cards with text use a side-on level camera, avoiding steep low or high angles that break text readability; applying one camera style across the whole film in one sweep is forbidden.
+Precedent: a film-wide uniform tilt was rejected by the user: "It doesn't work well... the change to the content list page (the paper list in the template film) is not good either, roll it back", and the list page was immediately reverted to head-on on its own. The user also said, "Focus on one card... shot from the left side and not from below", which became a left-side hero camera.
+Self-check: for each tilted-camera shot, what is the reason for the slant? Is the text in the frame still readable at this angle?
 
-操作要点（sound-design §4.1）：按新下载文件的实际测量确定播放窗口和增益。
-**>5s 的动作样本显式给 `durationInFrames`**，环境声按镜头长度铺，impact 混响保留自然尾音。
-**峰值 <-12dB 的轻音素材**：`volume` 是乘法系数，给到 1.0 仍可能被 BGM 盖住；
-首选换素材或预处理，必要时给 >1 增益并以渲染产物验峰，处理后重测并更新来源记录。
+### Q7. The four ingredients of an object close-up: side tilt angle + perceivable height + orbit + a contrasting dark material background
+Rule: give object / asset close-ups a full environment: a side-tilted camera, a stack with perceivable volume and height, a camera orbiting the subject, a dark material background (such as brushed metal) that contrasts with the main scene, and then a pull-back transition back into the main scene.
+Precedent: the user said, "The camera should shoot from the side at a tilt, the stacked items should have some height, and then the camera should rotate around the stack. The whole scene should be a dark metallic-texture background. Then as the camera pulls back, the dashboard background appears at the same time". The pile close-up orbit went from the first version to the final: a dark brushed metal background + a taller stack + an orbiting camera move.
+Self-check: does the subject of the close-up have a sense of volume and contrast with its environment? Is the camera a dead static position, or does it orbit / pull back?
 
+### Q8. Make the ending a "launch-event group photo": elements from the whole film fly in from all sides around the wordmark, pushing energy to the film's peak
+Rule: close a multi-feature product with a "family portrait" structure: take one representative element from each feature already shown and fly them in from many directions to freeze in place; the spec matches the film's energy peak (crane camera move + stage light + particles), and since the first draft of an ending is almost always too conservative, add a notch by default.
+Precedent: the user said, "The core elements of each page fly in from different directions... forming a picture like a group photo", and "Add more effects, animation and camera moves... like a product launch". It went from a group-photo style assembly to launch-event level: crane camera move, stage light, gold dust.
+Self-check: is the ending the highest energy point of the film? Does every feature shown have a representative element in the group photo?
 
-自检：每个有辨识度的画面动作（打字/点击/落地）有没有自己的拟音？音效有没有拖到动作结束之后还在响？每条音效在成片里真的听得见吗（轻音素材音量够不够）？
+### Q9. The destination of a fly-in animation must be a real slot in the page layout; elements do not hover above the page
+Rule: after flying in, an element must "embed" into the page (settle into a real cell, extend the scroll flow); hovering above it without landing looks fake.
+Precedent: the user said, "The research question list should fly in from the air and embed into the dashboard", and "Don't let the 10 project cards hover above, keep scrolling down and line up below, don't overlap". Accordingly the row elements fly in and embed into the layout, and the grid was changed to extend with the scroll (a near whole-file rewrite).
+Self-check: after each flown-in element settles, does it have real coordinates in the page layout? Is any element permanently floating above the page?
 
-### S5. 音画对齐补两项偏移：输出音轨偏移逐渲染管线实测统一扣，音源峰值滞后逐文件量
-规则：渲出成片的整条音轨相对视频有固定滞后，根因在输出编码/封装链路（AAC encoder priming，48kHz 典型 2048 samples ≈1.28f@30fps；Remotion 跟踪 remotion-dev/remotion#7099），不是 `<Audio>`/`Sequence.from` 的行为——按渲染管线（Remotion 版本 + codec + sample rate + 容器）实测记档（渲出成片抽音轨，拿 2–3 个尖锐 SFX 原文件做归一化交叉相关，残差一致才算量准），补偿在渲染层的 from 计算式统一扣除，不逐条改帧号；音源自身的峰值滞后（峰值不在文件头）逐文件量。统一公式 `from = 目标峰值帧 − 峰值滞后 − 输出偏移`，方法与边界（截断型音效窗口不加长、片头 2f 内无法全补）见 sound-design §4.6。
-判例：AiflPromo 实测 click 滞后 2032 samples、impact 2066 samples（≈1.27–1.29f），与 AAC priming 指纹吻合，渲染品 elst 未声明裁剪垫头；promo-ink 时代实测过 4f（≈133ms，远超 priming 量级，根因未验证）——常数不可跨管线搬运。不补时两项叠加最重一击晚 0.27s，明显读作音画不同步；卡点片里差 2–3 帧就足以让合理的卡点动效被读作无端抖动（2026-08-22 用户反馈的成因之一）。
-自检：本管线的输出音轨偏移实测过吗（Remotion 版本/codec/采样率/容器随值记录在哪）？补偿是 from 计算式统一扣的还是散落在各条帧号里？带明显攻击峰的音源，峰值滞后量过了吗？
+### Q10. Mock content for document shots must be publication grade: native typography, text filling the page, full layout in frame
+Rule: the viewer will read every word on screen. A mock for a document / report shot must fill the product's native typography with fake content at real density, with layout elements such as the sidebar / comment column fully in frame; a fake document at "texture + slogan" level means the whole shot is reworked.
+Precedent: the user said, "The weekly report content text should match the current typography and style, only the content is mock, the text should fill the page, and the left sidebar and right comment column should be fully shown" (in the template film this shot is the weekly report page). The first version, a fake document at "texture + slogan" level, was redone for the whole shot, and the final version was a full mock in native typography with both columns fully in frame.
+Self-check: pause on any frame of a document shot: does the content read as real? Is the layout (sidebar / comments / header) complete?
+
+### Q11. Readability on a phone: convert uniformly by the short side of the frame, and measure text and key information lines on the finished film
+Rule: landscape 1920x1080 and portrait 1080x1920 share the same baseline. With a short side of 1080px, shot-narrative captions have an **effective text height of at least 56px (the 60px tier is recommended)**, and auxiliary text meant to be read is **at least 32px**, including subtitles, stats, URLs, notes, corner tags, legends and axis labels. Other resolutions convert by `min(width, height) / 1080`; perspective, parent-layer scaling and the size after the animation lands all count, and acceptance measures the actual pixels on the rendered frame, not the fontSize in the code. Text has only two states: **"texture"** (small decorative text inside a screenshot cutout, clearly blurred / dimmed so viewers do not try to read it) or **"to be read"** (compliant size + enough contrast, with a scrim / drop shadow if needed). Text that cannot be read is better re-laid, enlarged or deleted. The closing URL / call to action is the line in the film that should least be small.
+
+**Key lines**: when structure, relationships or current state must be recognized by lines, take the finished-film pixels at a 1080px short side as the standard. Try **4px** first for card outlines / state strokes and **8-9px** first for the main lines / key connectors of diagrams, converting by the short side at other resolutions. These are starting values, not hard minimums for all lines: secondary dividers, grids and decorative textures may be thinner; if on actual playback key information is still broken, blurry or mixed into the background, raise the contrast, thicken or simplify.
+Precedent: the user (2026-07-25): "In a few shots you can see the text is very small... the text in those shots is too small, I can't see it at all". Auditing an intro film: S1/S2/S4 captions at 38-40px (about 3.5% of frame height), the S6 sub-line at 30px and the closing URL at 25px were all below the line, and the S2 panel's subtitle, "re-laid for readability", got only 19px: re-laying out without meeting the bar is the intermediate-state counterexample. After all six were uniformly raised to the 60/40/34px tiers the fix passed.
+Self-check: for each shot containing key information, sample the frame where the information lands; for pull-backs or tilts, also take the frame where the information still needs to be read but is smallest. First measure the actual text height and effective line width at the output resolution, then scale each landscape and portrait frame proportionally to 480px wide (without enlarging a smaller source) to simulate a small phone window: can captions, corner tags and legends be read at a glance? Are card boundaries and main connector paths still continuous and distinguishable?
 
 ---
 
-## 文案（C）
+## Sound (S)
 
-### C1. 文案在画面锁定后按最终镜头重写一遍，纯动画段落也配解说
-规则：初稿文案只是占位——画面定稿后对照成片逐镜头重写；纯动画镜头配短解说 caption，不留"哑巴段落"（品牌收尾镜头除外，保持干净）。
-判例：用户："你根据我现在完整的视频内容，重新写文案的词，我感觉现在的和视频画面不是很匹配，再就是在动画的部分是不是也加一些解说？"。据此重写标题文案，并给实拍镜头补上 caption 解说。
-自检：逐句对照：每句文案和它所在的画面匹配吗？有没有超过 3 秒的无解说动画段落？
+### S1. Choose music and sound effects by "film genre", not by "event": a strong-kick electronic base + a cinematic SFX vocabulary, no game sound pack timbres (the ban is on timbre, not on the action)
+Rule: the product promo SFX vocabulary = whoosh (camera move) / impact (landing) / riser (build-up) / sparkle (light effect) / transition, and game sound pack timbres are banned; choose BGM with strong kicks and a strong rhythm on an electronic base (tech-house type), and candidate tracks must be auditioned laid under the finished film, since listening to a track alone cannot tell you its character.
+Precedent: the user said, "This music and these sound effects are too much like a game. Find me ones with strong kicks and a strong sense of rhythm, and the sound effects should be the typical kind for product promo videos". Mixkit tech-house + whoosh/impact/riser/sparkle replaced the whole batch of Kenney CC0 game sounds introduced earlier; the BGM went through three drafts in 34 minutes and the final pick was kept.
 
-### C2. 标语写"团队 + 产品功能名 + 具体收益"，抽象隐喻词一律具体化
-规则：标语要具体、带产品功能名（Paper Radar / weekly report），避免抽象隐喻词（board/place 类泛化口号）；重要功能出场前加一张引导字卡。
-判例：用户逐字改稿："'All your research, one board' 改成'All team's research, one place to go'…'The morning reading'那句改成'Paper Radar, tailored for your morning reading'"；"最后文档页展示前，还应该加个文字画面"（模板片中为周报页）。据此三句逐词替换，并加一张文档页 lead-in 引导字卡。
-自检：每句标语里有没有具体的功能名/收益词？有没有只靠隐喻撑着的句子？
+**The ban is on timbre, not on the action** (easy to misread, keep it clear): this rule rejects the **texture** of game sound packs, such as "synth pluck / bloop, cartoon bounce, game-over scales", and it is not "do not give clicks a sound". If there really is a click / switch / shatter on screen, it should get its foley, and that is the S4 requirement. The test question: does this sound like **the sound that object makes in the real world** (shutter, mechanical switch, glass, paper), or like **a feedback chime from a game engine**? Use the former and discard the latter.
+- The template film itself uses `click-camera.mp3` and gives it the highest SFX loudness in the film, 0.6: a real shutter sound, not a UI chime.
+- Freesound UI search results must also be checked one by one: real switch foley and synthetic confirmation / tone / bleep / notification sounds are often mixed together; the latter are used only when the film deliberately shows a system notification, see sound-design section 3.3.
+- Real glass, paper and other material sounds count as foley, chosen by what the picture needs.
 
-### C3. 3D 镜头里的注记文字活在同一 3D 空间：page-space、同透视、斜拍，大字 + 荧光笔 highlight
-规则：给 3D 场景中的主体配画内注记时，文字必须进同一 3D 空间（页面坐标系、同一台相机透视、translateZ 悬浮 + 落影），平面叠字与场景脱节；样式用大衬线字 + 马克笔 highlight 关键词。
-判例：用户："字在左侧，大一些醒目一下，有highlight，然后字的视角也是3d悬空，并且斜着拍摄的"（第一版平面字卡被否后重做）。改为把 hero-hover 注记放进 3D——页面坐标系斜视、马克笔 highlight。
-自检：3D 镜头里的每块文字：它跟着场景相机动吗，还是贴在屏幕玻璃上？
+Self-check: listen to the audio track alone with eyes closed: does it sound like a product launch trailer or a mobile game? Was the BGM chosen after auditioning inside the finished film? For each UI-type sound effect, is it real object texture or a game feedback chime?
+
+### S2. Manage SFX pinned frame by frame; for repeated hits use two alternating samples + stepped-down volume + accelerating spacing, never the same loudness repeated
+Rule: manage SFX in one declarative table of "frame number + source + volume", with each entry commented with the on-screen action it matches, to stop SFX being laid by feel. To avoid machine-gun feel when same-kind elements fire in succession, use three tricks: alternate two samples, step the volume down along the sequence (such as six levels from 0.40 to 0.25), and make the spacing follow the animation curve's acceleration; when it gets so dense it blurs into one mass, fade the sound out into a swoosh (this repo's evidence is that there is no playbackRate pitch shift, and anti-machine-gun does not rely on pitch shifting).
+Precedent: the user said, "When each week appears in the weekly report's left sidebar, you could change the sound effect, one that fits each week's appearance" (in the template film this is the weekly report page). First the structure of an SFX frame table pinned beat by beat was set up (kept through the finished film), then pluck two-sample alternation with spacing accelerating 8 to 3f, and finally the volume of the per-week pop six-hit run was made a stepped decline of 0.40 to 0.25.
+Self-check: is every SFX pinned to a specific frame number and commented with its action? Does a run of hits sound like "a countable rhythm" or a mechanical repeat?
+
+### S3. Do sound after the picture is locked; once the timeline moves, re-pin the whole SFX table
+Rule: arrange BGM / SFX after the picture structure is basically locked; any edit that changes shot duration / order always includes "re-align the whole SFX table's frame numbers" as a closing action: audio-picture misalignment is a must-check before delivery.
+Precedent: the user said, "After you finish these changes, readjust the sound effect positions to match the new timeline". Accordingly the whole SFX table was re-pinned against the new timeline (1085f total); the chain of lessons: 11 hours after the first SFX pass a big picture change forced a whole-table re-pin, and two of the three re-pins were purely the side cost of picture rework.
+Self-check: did any shot duration / order change in this round? If so, was the SFX table re-aligned entry by entry?
+
+### S4. Foley before decorative sounds: give an on-screen action its real sound, and cut the audio to exactly the length of the action
+Rule: whatever action happens on screen gets its matching sound (keyboard sounds for typing, a pop for each item dropping in), and a generic swoosh cannot cover a recognizable on-screen action; cut long samples to the picture segment (Sequence truncation), with the duration exactly equal to the action.
+Precedent: the user said, "When the weekly report page content appears, you can add typing sound effects" (in the template film this is the weekly report page). Accordingly the document page reveal got a typewriter sound, and keyboard.mp3 was cut by context into two uses of 24f/44f.
+
+Operating notes (sound-design section 4.1): determine the playback window and gain from measurements of the newly downloaded file.
+**For action samples longer than 5s give an explicit `durationInFrames`**, lay ambience to the shot length, and keep the natural tail of impact reverb.
+**For quiet material with peak below -12dB**: `volume` is a multiplier, and even at 1.0 it can still be covered by the BGM; first choice is to switch material or preprocess it, and if necessary apply gain above 1 and verify the peak on the render output, remeasure after processing and update the source record.
+
+Self-check: does every recognizable on-screen action (typing / clicking / landing) have its own foley? Does any sound drag on past the end of its action? Can each sound effect really be heard in the finished film (is the volume enough for quiet material)?
+
+### S5. Audio-picture alignment needs two more offsets: deduct the output track offset uniformly as measured per render pipeline, and measure each source file's peak lag individually
+Rule: the whole audio track of a rendered film lags the video by a fixed amount, with the root cause in the output encoding / muxing chain (AAC encoder priming, typically 2048 samples at 48kHz, about 1.28f@30fps; Remotion tracks this at remotion-dev/remotion#7099) and not in the behavior of `<Audio>` / `Sequence.from`. Measure and record it per render pipeline (Remotion version + codec + sample rate + container): extract the audio track from a rendered film, take 2-3 sharp SFX original files and run a normalized cross-correlation, and the measurement counts as accurate only when the residuals agree; compensate by deducting it uniformly in the render layer's `from` formula, not by editing frame numbers entry by entry. A source's own peak lag (where the peak is not at the file head) is measured per file. The unified formula is `from = target peak frame - peak lag - output offset`; for the method and boundaries (truncated sound effect windows are not lengthened, and it cannot be fully compensated within the first 2f of a film) see sound-design section 4.6.
+Precedent: AiflPromo measured click lag of 2032 samples and impact 2066 samples (about 1.27-1.29f), matching the AAC priming fingerprint, and the rendered file's elst declares no trimmed head padding; in the promo-ink era 4f was measured (about 133ms, far above priming scale, root cause not verified): the constant must not be carried across pipelines. Without compensation the two terms add up to the heaviest hit landing 0.27s late, clearly read as audio out of sync with picture; in a beat-sync film a 2-3 frame error is enough for reasonable beat-synced motion to read as groundless shake (one of the causes of the 2026-08-22 user feedback).
+Self-check: has this pipeline's output track offset been measured (where are the Remotion version / codec / sample rate / container recorded alongside the value)? Is compensation deducted uniformly in the `from` formula, or scattered across individual frame numbers? For sources with a clear attack peak, was the peak lag measured?
 
 ---
 
-## 流程（P）
+## Copy (C)
 
-### P1. 交付前必须自己渲染截帧逐一检查，不把首检交给用户
-规则：每轮修改后先自行渲染关键帧截图逐一检查（构图/抖动/文字锐度/穿帮），必要时用像素级工具（裁剪放大/两帧 diff）自证，再交用户。
-判例：用户第一次看片即质问："你自己有截图检查质量吗？镜头视角很差，而且有小抖动不知道怎么回事"。此后管线里长出 crop/diff/measure 自检脚本与 out/qa/ 逐版本静帧归档，双方进入基于帧的评审。
-自检：这一版交出去之前，我自己看过哪些帧？关键镜头有没有截图证据？
+### C1. Rewrite the copy against the final shots once the picture is locked, and give pure animation segments narration too
+Rule: the first-draft copy is only a placeholder: after the picture is final, rewrite it shot by shot against the finished film; give pure animation shots a short narration caption and leave no "mute segments" (except the brand closing shot, kept clean).
+Precedent: the user said, "Based on my current complete video content, rewrite the copy; I feel the current copy doesn't match the video picture well, and could you also add some narration in the animation parts?". Accordingly the title copy was rewritten and captions were added to the live-action shots.
+Self-check: compare sentence by sentence: does each line of copy match the picture it sits on? Is there any animation segment longer than 3 seconds without narration?
 
-### P2. 参考素材先逐帧拆解成手法清单，再逐镜头判断适配性，不全局套用
-规则：有参考片先抽帧做 motion breakdown（每个动画/转场/特效的实现方式清单）写进 spec，按项目适配性取舍；图片参考描述的是"某一类镜头"的感觉而非全片风格令——落地前逐镜头判断适不适用，改完自查再交。
-判例：用户："从原视频里截取尽可能多的帧……加以复现然后适配到我们的项目，不适合的不用强行适配"——把参考片的 motion breakdown 写进 spec 后连续放行；反例：三张参考图被全局套用为统一倾斜机位，被否"做的并不好……回滚"后逐镜头重做。
-自检：参考素材的每个手法有没有"采用/弃用"的显式决定？有没有把一张参考图当成了全片风格令？
+### C2. Write the tagline as "team + product feature name + concrete benefit", and make abstract metaphor words concrete
+Rule: taglines must be concrete and carry the product feature name (Paper Radar / weekly report), avoiding abstract metaphor words (generic slogans of the board / place kind); add a lead-in title card before an important feature appears.
+Precedent: the user edited word by word: "Change 'All your research, one board' to 'All team's research, one place to go'... change the 'The morning reading' line to 'Paper Radar, tailored for your morning reading'", and "Before the final document page is shown, a text screen should be added" (in the template film this is the weekly report page). Accordingly the three lines were replaced word by word, and a document page lead-in title card was added.
+Self-check: does every tagline contain a concrete feature name / benefit word? Is any sentence propped up only by a metaphor?
 
-### P3. 指代含糊的反馈先确认对象；改错了整 commit 干净 revert，不在错误版本上打补丁
-规则："第一个标题"式模糊反馈先确认所指再动手；落错对象立即整 commit revert 重来；每个改动保持独立 commit 以便干净回滚。
-判例：用户："不是第一个字卡，我说的是开头和结尾的AI field lab出现的动画"。先理解错、hold 了 card1，8 分钟内干净 revert，再对正确对象重做通过。
-自检：这条反馈的指代对象我确定吗？当前 commit 粒度出了错能一键回滚吗？
+### C3. Annotation text in a 3D shot lives in the same 3D space: page-space, the same perspective, shot at an angle, with big type + marker highlight
+Rule: when giving the subject of a 3D scene an in-picture annotation, the text must enter the same 3D space (page coordinate system, the same camera perspective, translateZ hover + cast shadow), since flat overlaid text disconnects from the scene; the style is large serif type with a marker highlight on key words.
+Precedent: the user said, "Put the text on the left, make it bigger and more eye-catching, with a highlight, and the text's viewpoint should also be 3D hovering and shot at an angle" (the first version, a flat text card, was rejected and redone). The hero-hover annotation was changed to live in 3D: page coordinate system seen at an angle, marker highlight.
+Self-check: for every piece of text in a 3D shot, does it move with the scene camera, or is it stuck on the screen glass?
 
-### P4. 先列功能清单逐一对应镜头；一种动画手法全片只当一次主角，重复镜头/信息一律删
-规则：开拍前列产品功能清单（dashboard/详情/论文/周报/品牌）逐一映射镜头，核心功能漏拍等于返工；一种手法（飞入/堆叠/翻页）全片只当一次主角；剪辑自查按"这个镜头给了什么新信息"过滤，同一素材/信息全片只出现一次，重复即删。
-判例：用户："其他动画有些同质了。没有充分展示整个网站的特性"、"很不错了，但是没有周报部分的展示？"（模板片中为周报页）——据此补功能镜头；"倒数第二个镜头是重复的项目卡片的镜头，可以去掉了"——据此删掉重复的概览镜头、去重收尾标语。
-自检：功能清单每项都有对应镜头吗？有没有两个镜头在用同一种手法当主角、或讲同一件事？
+---
+
+## Process (P)
+
+### P1. Render and check frame screenshots one by one yourself before delivery; do not hand the first inspection to the user
+Rule: after every revision, first render keyframe screenshots yourself and check them one by one (composition / shake / text sharpness / glitches), proving with pixel-level tools (crop-and-enlarge / two-frame diff) when needed, before giving it to the user.
+Precedent: the user questioned it the first time they watched the film: "Did you check the quality with screenshots yourself? The shot's viewing angle is bad, and there is a small shake, I don't know why". After that, crop / diff / measure self-check scripts and an out/qa/ per-version still-frame archive grew into the pipeline, and both sides moved to frame-based review.
+Self-check: before handing this version out, which frames have I looked at myself? Is there screenshot evidence for the key shots?
+
+### P2. Break down a reference into a list of techniques frame by frame first, then judge fit shot by shot; never apply globally
+Rule: when there is a reference film, first extract frames and make a motion breakdown (a list of how every animation / transition / effect is implemented) and write it into the spec, choosing by the project's fit; an image reference describes the feel of "one kind of shot" and not a film-wide style rule: judge fit shot by shot before landing it, and self-check before handing in after the change.
+Precedent: the user said, "Grab as many frames as possible from the original video... reproduce them and adapt them to our project, don't force-adapt what does not fit": after the reference film's motion breakdown was written into the spec, approvals followed in a row; the counterexample: three reference images were applied globally as a uniform tilted camera, rejected with "It doesn't work well... roll it back", and then redone shot by shot.
+Self-check: does every technique of the reference have an explicit "adopt / discard" decision? Did I treat one reference image as a film-wide style rule?
+
+### P3. Confirm the referent of vague feedback first; when a change lands wrong, revert the whole commit cleanly and do not patch on top of a wrong version
+Rule: for vague feedback like "the first title", confirm what it refers to before acting; if the wrong object was changed, revert the whole commit at once and start over; keep each change as its own commit so rollback is clean.
+Precedent: the user said, "It's not the first title card, I mean the AI field lab animation at the beginning and the end". It was first misunderstood and card1 was held; within 8 minutes it was cleanly reverted and then redone on the correct object and passed.
+Self-check: am I sure of the referent of this feedback? If something goes wrong at the current commit granularity, can I roll back in one step?
+
+### P4. List the features first and map each to a shot; one animation technique is the protagonist only once in the film, and repeated shots / information are all deleted
+Rule: before shooting, list the product features (dashboard / detail / papers / weekly report / brand) and map each to a shot, since a core feature left unshot means rework; one technique (fly-in / stack / page turn) is the protagonist only once in the film; self-check the edit by filtering on "what new information does this shot give", and the same material / information appears only once in the film, with repeats deleted.
+Precedent: the user said, "The other animations are a bit homogeneous. They don't fully show the features of the whole website", and "Pretty good, but isn't the weekly report part shown?" (in the template film this is the weekly report page): accordingly feature shots were added; "The second to last shot repeats the project card shot, it can be removed": accordingly the repeated overview shot was deleted and the closing tagline was deduplicated.
+Self-check: does every item in the feature list have a corresponding shot? Are two shots using the same technique as protagonist, or telling the same thing?

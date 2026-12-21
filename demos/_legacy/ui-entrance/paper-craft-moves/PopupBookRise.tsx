@@ -1,22 +1,22 @@
-// popup-book-rise —— 立体书立起
-// FakeDashboard(A) 打平躺下（场景 rotateX 75° 透视俯视），6 张卡片是贴在页上的
-// 纸片，沿各自底边从平躺错峰立起（rotateX 90°→-5° 过冲→0° 回弹，即立到 95° 再回 90°），
-// 根部投影随立起角度收窄变淡。全部立起后整个场景轻微回正（75°→68°）收尾。
-// 卡片用独立网格复刻 dashboard A 区布局（Fixtures 内嵌卡无法单独驱动）。
-// 收尾 f108 后真静止 ≥52f。帧确定性：全由 frame 派生。
+// popup-book-rise: pop-up book rises
+// FakeDashboard(A) lies flat (scene rotateX 75 deg perspective top-down view), and the 6 cards are paper cutouts stuck on the page,
+// standing up one after another from flat along their own bottom edges (rotateX 90->-5 deg overshoot ->0 deg rebound, i.e. up to 95 deg then back to 90),
+// the root shadow narrows and fades as the standing angle grows. Once all are up the whole scene tilts back slightly (75->68 deg) to finish.
+// The cards use an independent grid that replicates the dashboard A area layout (cards embedded in Fixtures cannot be driven individually).
+// Fully still for at least 52f after f108. Frame-deterministic: everything is derived from frame.
 import React from 'react';
 import { useCurrentFrame, interpolate, spring, Easing } from 'remotion';
 import { G, Card } from '../../_fixtures/Fixtures';
 
 const FPS = 30;
-const HOLD = 14; // 开头静置
+const HOLD = 14; // rest at the start
 const STAGGER = 7;
-const RISE_DUR = 34; // spring 视觉收敛帧数
+const RISE_DUR = 34; // visual convergence frames of the spring
 const LAST_START = HOLD + 5 * STAGGER; // 49
-const SETTLE = LAST_START + RISE_DUR; // 83：全部立起
-const REST = SETTLE + 25; // 108：场景回正完成
+const SETTLE = LAST_START + RISE_DUR; // 83: all standing
+const REST = SETTLE + 25; // 108: scene tilt-back done
 
-// dashboard A 区几何（照抄 FakeDashboard：侧栏 220 + 顶栏 72 + padding 36 + gap 28）
+// dashboard A area geometry (copied from FakeDashboard: sidebar 220 + top bar 72 + padding 36 + gap 28)
 const AREA_X = 220 + 36;
 const AREA_Y = 72 + 36;
 const AREA_W = 1920 - 220 - 72;
@@ -28,7 +28,7 @@ const CELL_H = (AREA_H - GAP) / 2;
 const PageCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
   const col = i % 3;
   const row = Math.floor(i / 3);
-  // 远排（row 0）先立，近排后立；同排从左到右
+  // far row (row 0) stands first, near row after; within a row from left to right
   const order = row === 0 ? col : 3 + col;
   const start = HOLD + order * STAGGER;
 
@@ -39,12 +39,12 @@ const PageCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
     durationInFrames: RISE_DUR,
     durationRestThreshold: 0.0001,
   });
-  // 平躺（贴页面 = local 0°）→ 立起（垂直页面 = local -90°，顶边朝观众翻起），
-  // spring 过冲自然冲过 -90° 到约 -95°（纸的韧性）再回弹。
+  // flat (stuck to the page = local 0 deg) -> standing (perpendicular to the page = local -90 deg, top edge flips up toward the viewer),
+  // the spring overshoot naturally goes past -90 deg to about -95 deg (the toughness of paper) and then rebounds.
   const rx = interpolate(s, [0, 1], [0, -90]);
 
-  // 根部投影：躺平时长影（卡片盖在页面上），立起后收成窄条
-  const lie = 1 - Math.min(Math.abs(rx) / 90, 1); // 1 = 躺平, 0 = 立直
+  // root shadow: a long shadow when lying flat (the card covers the page), narrowing to a thin strip once standing
+  const lie = 1 - Math.min(Math.abs(rx) / 90, 1); // 1 = lying flat, 0 = fully upright
   const shH = 14 + 90 * Math.max(lie, 0);
   const shAlpha = 0.1 + 0.16 * Math.max(lie, 0);
 
@@ -59,7 +59,7 @@ const PageCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
         transformStyle: 'preserve-3d',
       }}
     >
-      {/* 根部投影贴在页面上，不随卡片立起 */}
+      {/* root shadow is stuck to the page and does not stand up with the card */}
       <div
         style={{
           position: 'absolute',
@@ -90,7 +90,7 @@ const PageCard: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
 export const PopupBookRise: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 场景（书页）俯视角：全程 75°，全部立起后轻微回正到 68°
+  // scene (book page) top-down angle: 75 deg throughout, tilts back slightly to 68 deg once everything stands
   const sceneRx = interpolate(frame, [SETTLE, REST], [75, 68], {
     easing: Easing.inOut(Easing.cubic),
     extrapolateLeft: 'clamp',
@@ -109,7 +109,7 @@ export const PopupBookRise: React.FC = () => {
             transformStyle: 'preserve-3d',
           }}
         >
-          {/* 书页底板：dashboard 的壳（侧栏+顶栏+空白页面） */}
+          {/* book page base: the dashboard shell (sidebar + top bar + blank page) */}
           <div style={{ position: 'absolute', inset: 0, background: G.bg, boxShadow: '0 40px 80px rgba(0,0,0,0.25)' }}>
             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 220, background: G.side, padding: '28px 22px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 18 }}>
               <div style={{ width: 40, height: 40, borderRadius: 10, background: '#777775' }} />
@@ -123,7 +123,7 @@ export const PopupBookRise: React.FC = () => {
               <div style={{ width: 36, height: 36, borderRadius: 18, background: G.mid }} />
             </div>
           </div>
-          {/* 6 张纸片卡沿底边立起 */}
+          {/* 6 paper cards stand up along their bottom edges */}
           {Array.from({ length: 6 }).map((_, i) => (
             <PageCard key={i} i={i} frame={frame} />
           ))}

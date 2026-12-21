@@ -1,4 +1,4 @@
-/** 工程数据模型：Project → Track → Clip。所有时间量以时间轴帧为单位（默认 30fps）。 */
+/** Project data model: Project -> Track -> Clip. All time values are in timeline frames (default 30fps). */
 
 export const CUT_TRANSITION_KINDS = ["fade-black", "fade-white", "wipe-black"] as const;
 export type CutTransitionKind = (typeof CUT_TRANSITION_KINDS)[number];
@@ -6,33 +6,33 @@ export type CutTransitionKind = (typeof CUT_TRANSITION_KINDS)[number];
 export interface CutTransition {
   fromClipId: string;
   kind: CutTransitionKind;
-  /** 接缝两侧合计的期望帧数；短片段会限制实际生效长度。 */
+  /** Desired total frames across both sides of the seam; short clips limit the length that actually applies. */
   duration: number;
 }
 
 export interface ClipData {
   id: string;
   cardId: string;
-  /** 时间轴上的起点（帧） */
+  /** Start on the timeline (frames) */
   start: number;
-  /** 时间轴上占据的长度（帧）——可短于/长于卡片原始时长（裁剪/定格延长） */
+  /** Length occupied on the timeline (frames); may be shorter or longer than the card original length (trim / freeze extension) */
   duration: number;
-  /** 裁入点：从卡片素材的第几帧开始播（源帧），控制动效的进场时机 */
+  /** Trim-in point: which frame of the card material to start playing from (source frames), controlling when the motion enters */
   inOffset: number;
-  /** 变速倍率：每走 1 时间轴帧，源时间前进 speed 帧 */
+  /** Speed ratio: for every timeline frame, source time advances by speed frames */
   speed: number;
-  /** 图层不透明度 0–1 */
+  /** Layer opacity 0 to 1 */
   opacity: number;
-  /** 图层整体缩放 */
+  /** Whole-layer scale */
   scale: number;
-  /** 图层位移（px，合成坐标系） */
+  /** Layer offset (px, composition coordinates) */
   x: number;
   y: number;
-  /** 卡片专属属性覆盖（缺省值来自卡片 schema） */
+  /** Card-specific property overrides (defaults come from the card schema) */
   props: Record<string, unknown>;
-  /** 时间轨上显示的自定义标签（缺省显示卡片名）——导入成片时的镜头/音效用它标注 */
+  /** Custom label shown on the track (defaults to the card name); shots and SFX from an imported film use it as their tag */
   label?: string;
-  /** 只在与指定上一个视觉片段同轨相接时生效。旧工程没有此字段。 */
+  /** Only takes effect when it touches the specified previous visual clip on the same track. Old projects do not have this field. */
   transitionIn?: CutTransition;
 }
 
@@ -51,9 +51,9 @@ export interface ProjectData {
   fps: number;
   width: number;
   height: number;
-  /** 舞台底色（成片工程 AbsoluteFill 的 background；缺省近黑） */
+  /** Stage background colour (background of the film AbsoluteFill; defaults to near black) */
   background?: string;
-  /** 由哪个成片清单导入（清单 name + total）——`?import=project` 用它判断是否需要重新导入 */
+  /** Which film manifest it was imported from (manifest name + total); `?import=project` uses it to decide whether to re-import */
   source?: string;
   tracks: TrackData[];
 }
@@ -62,7 +62,7 @@ let seq = 0;
 export const uid = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}${(seq++).toString(36)}`;
 
-/** 内容精确结束帧（最晚 clip 结束；导出成片用，不带余量） */
+/** Exact content end frame (end of the latest clip; used for film export, no slack) */
 export const projectEndFrame = (project: ProjectData): number => {
   let end = 0;
   for (const t of project.tracks)
@@ -70,6 +70,6 @@ export const projectEndFrame = (project: ProjectData): number => {
   return end;
 };
 
-/** 工程总时长（帧）：最晚 clip 结束 + 1s 余量，最短 5s（编辑预览用；按工程 fps 换算） */
+/** Total project length (frames): latest clip end + 1s slack, at least 5s (for editing preview; converted at the project fps) */
 export const projectDuration = (project: ProjectData): number =>
   Math.max(5 * project.fps, projectEndFrame(project) + project.fps);

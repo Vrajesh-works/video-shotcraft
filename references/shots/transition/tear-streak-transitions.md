@@ -1,48 +1,57 @@
 ---
 name: tear-streak-transitions
-一句话: 撕裂转场——glitch-displace 噪声撕裂（16 横条错位抖动中硬切），数字故障语义的条带级撕裂
-适用: 高能换页：数字故障/断裂语义；页面完整性不破、能量拉满的条带级撕裂
-时长: 前态 ≥40f + 撕裂 16–24f + 收尾 ≥40f，约 4.5s（135f）
-能量: 高
-标签: effects
+summary: Tear transition. Glitch-displace noise tearing (16 horizontal strips jitter out of register with a hard cut in the middle), a strip-level tear with a digital-glitch meaning
+use_when: High-energy page change: digital glitch / fracture semantics; a strip-level tear where page integrity stays intact and energy is maxed
+duration: prior state >=40f + tear 16-24f + ending >=40f, about 4.5s (135f)
+energy: high
+tags: effects
 ---
 
-## 意图
-本卡管**条带级撕裂**——页面被切成横条高速运动，但每条内容完整。
-这是反复裁决划出的品味分界：碎块系转场三连否（doom-melt 竖条坠落、
-pixel-dissolve 方块翻黑、facade-block 砖块翻飞全部淘汰），条带系过关。碎块读作"页面被破坏"，条带读作"页面在高速
-运动"——完整性不破、能量却拉满。横向撕：条带左右错位抖动 +
-双色剪影重影（RGB split 的克制版：同一页内容的两份单色剪影，只用画面强调色两色，±12px 错开）。
-适用系统故障/瞬间跳变语义——demo 用它做"发布控制台从 Rolling out 99% 跳到 is live"的状态跳变。
+## Intent
+This card covers the **strip-level tear**: the page is sliced into horizontal strips
+moving at high speed, but each strip's content stays whole. This is a taste dividing line
+drawn by repeated rulings: the shard-type transitions were rejected three times in a row
+(doom-melt vertical strips falling, pixel-dissolve squares flipping to black,
+facade-block bricks tumbling were all eliminated) and the strip type passed. Shards read
+as "the page is being destroyed", strips read as "the page moving at high speed":
+integrity intact yet energy maxed. Tearing sideways: strips jitter left and right out of
+register + two-color silhouette ghosting (a restrained version of RGB split: two
+single-color silhouettes of the same page content, using only the frame's two accent
+colors, offset by +/-12px). It suits system glitch / instant jump semantics. The demo uses
+it for a state jump of a "release console going from Rolling out 99% to is live".
 
-## 单式选型
-| 式 | 做法 | 适用 |
-|----|------|------|
-| A glitch-displace | 16 条不等高水平条带（外层裁剪+内层整页 translateY 对位），每条 translateX 由库标 h(i*31+f*7) 驱动 ±70px 抖动，叠双色剪影重影 + 扫描亮线；54f 满幅抖动中硬切 B 页，再抖 6f 至 60f 归位 | 故障/断裂语义；状态跳变（上线、切换版本）；高潮前的暴力换页 |
+## Style selection
+| Style | Approach | Use |
+|----|------|----|
+| A glitch-displace | 16 unequal-height horizontal strips (outer crop + inner full-page translateY registration), each strip's translateX driven by the library's seeded hash h(i*31+f*7) jittering +/-70px, overlaid with two-color silhouette ghosts + scanning bright lines; a hard cut to page B in the full-amplitude jitter at 54f, then jitter another 6f until it returns to position at 60f | Glitch / fracture semantics; state jumps (going live, switching versions); a violent page change before a climax |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 抖幅 | ±70px，按条分能量（约两成不动 / 三成满幅 / 其余轻颤），位移过指数 0.6 推向两端；底层垫完整页防露底缝 | 峰值帧条带错位必须肉眼明显——±12px 级读不出撕裂；全员同幅乱抖像水波 |
-| 包络 | 44–47f out-cubic 冲起 → 平台 → 54–60f 线性消散 | 冲击判例：扩散 out-cubic、消散线性 |
-| 重影 | ±12px 双色剪影（页面内容的强调色单色副本，screen 叠加，随条一起错位，只给错位大的条） | 无重影只是抖不是 glitch；剪影只画内容不画底，暗场上才不发灰 |
-| 切边 / 扫描线 | 错位 >25px 的条上沿 1.5px 亮线、下沿 3px 暗渐变；每帧 2 根随机高度全宽扫描亮线 | 每条都画亮边会读成横格纸——只给重撕条 |
-| 切点掩护 | 54f 曝光 1.28 / 55f 1.12 + 整屏 1.6% 冲击放大 6f 收回；30–31f 两条细条 ±12px 前兆 | 前兆是预备：观众先"感到不对"再撕 |
-| 摘罩 | 60f 起条带、重影、扫描线、filter 全部条件卸载直出裸 B | opacity 0 不算摘；滤镜残留毁真静止 |
-| 收尾 | 75f（余波 40f：区域格青绿波、计数、指标升起 + hold 35f） | R1；余波只在页面内容层，不再有撕裂元素 |
+| Jitter amplitude | +/-70px, energy assigned per strip (about 20% still / 30% full amplitude / the rest light tremor), displacement pushed to the extremes through exponent 0.6; a full page is laid underneath to prevent seams showing the base | On the peak frame the strip offsets must be obvious to the naked eye, as a +/-12px level cannot read as a tear; everyone jittering at the same amplitude looks like water ripples |
+| Envelope | 44-47f out-cubic surge -> plateau -> 54-60f linear dissipation | Impact ruling: spread is out-cubic, dissipation is linear |
+| Ghosting | +/-12px two-color silhouettes (accent-color single-color copies of the page content, screen blend, offset along with the strip, given only to strips with a large offset) | Without ghosting it is only jitter, not glitch; the silhouette draws only the content and not the base, so it does not go gray on a dark field |
+| Cut edge / scan lines | A 1.5px bright line on the top edge and a 3px dark gradient on the bottom edge of strips offset >25px; 2 random-height full-width scanning bright lines per frame | Drawing bright edges on every strip reads as ruled paper; give them only to heavily torn strips |
+| Cut point cover | 54f exposure 1.28 / 55f 1.12 + 1.6% full-screen impact zoom recovered in 6f; two thin strips of +/-12px foreshadowing at 30-31f | The foreshadowing is anticipation: the viewer first "feels something is off" and then it tears |
+| Mask removal | From 60f the strips, ghosting, scan lines and filters are all conditionally unmounted, rendering bare B directly | opacity 0 does not count as removal; a leftover filter ruins true stillness |
+| Ending | 75f (aftermath 40f: zone grid turquoise wave, count, metrics rising + hold 35f) | R1; the aftermath lives only on the page content layer, and no tearing elements remain |
 
-## 已知坑
-- demo 在程序绘制的暗场控制台页（midnight look）上调校——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验；亮底页面上剪影重影改 multiply 才看得见
-- **条带不碎块**——后续同类手法一律做条带：横条各自完整，
-  绝不裂成方块/砖块/独立坠落物（三连否判例，见意图）
-- 高能转场，与 whip-pan/crash 系同片注意能量预算——
-  高能转场挤在一起互相稀释
-- 硬切藏在满幅抖动中（54f 切、60f 归位）——切点暴露在静止帧上
-  就失去了 glitch 的掩护
-- 条带页必须自带不透明底（渐变 + 点阵），暗角与颗粒只在最上层画一次——
-  透明条带会和底层整页叠影，暗角跟着条带错位会露馅
+## Known pitfalls
+- The demo was tuned on a programmatically drawn dark-field console page (midnight look).
+  The parameters are a tuning starting point, not a production-final setting. The first
+  real use must be re-verified against real assets; on a bright-background page the
+  silhouette ghosting must switch to multiply to be visible
+- **Strips, not shards**: later techniques of the same kind are always done as strips.
+  Each horizontal strip stays whole and never splits into squares / bricks / independent
+  falling objects (the three-time rejection ruling, see Intent)
+- A high-energy transition: watch the energy budget when it shares a video with the
+  whip-pan / crash family, as high-energy transitions crowded together dilute each other
+- The hard cut hides in the full-amplitude jitter (cut at 54f, back in place at 60f); a
+  cut point exposed on a still frame loses the glitch's cover
+- The strip page must bring its own opaque base (gradient + dot grid), and the vignette and
+  grain are drawn only once on the top layer. Transparent strips would ghost against the
+  full page beneath, and a vignette that shifts along with the strips gives it away
 
-## 参考实现
+## Reference implementation
 demos/transition/tear-streak-transitions/
-（GlitchDisplace.tsx）
+(GlitchDisplace.tsx)

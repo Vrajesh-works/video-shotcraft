@@ -1,55 +1,67 @@
 ---
 name: transition-hidden-cut
-一句话: 藏切点转场三式——前景遮挡隐形切、对撞开屏、暖色漏光，硬切藏进遮挡/撞击/光峰的 1-3 帧里，观众看不见剪刀
-适用: 两镜衔接处需要"无痕换景"或"仪式感开屏"时（技法卡，与 shot-transitions 三式同层选型）
-时长: n/a（技法卡；各式占用帧数见参数表，从相邻镜头预算里划）
-能量: n/a（技法卡，不占能量位）
+summary: Three hidden-cut transition styles: foreground occlusion invisible cut, head-on collision opening, warm light leak. The hard cut is hidden in 1-3 frames of occlusion / impact / light peak, and the viewer never sees the scissors
+use_when: When a seam between two shots needs a "traceless scene change" or a "ritual opening screen" (technique card, chosen at the same level as the three shot-transitions styles)
+duration: n/a (technique card; the frames each style takes are in the parameter table, carved from the adjacent shots' budgets)
+energy: n/a (technique card, takes no energy slot)
 ---
 
-## 意图
-与 shot-transitions A 式 flash-cut 同族：flash-cut 用一层白闪盖住硬切，
-这三式换了三种"障眼物"——扫过的前景卡片（A）、对撞的撞击帧（B）、
-爬到顶峰的漏光（C）。共同原理是魔术误导：观众的眼睛被大动作/强光
-吸走的那 1-3 帧里完成硬切，回过神来景已经换了，全程"看不见剪刀"。
-flash-cut 是最素的一款；要方向感选 A，要仪式感选 B，要温度选 C。
+## Intent
+In the same family as shot-transitions style A flash-cut: flash-cut covers the hard cut
+with a layer of white flash, and these three styles swap in three kinds of "decoy": a
+foreground card sweeping past (A), the impact frame of a head-on collision (B), and a
+light leak climbing to its peak (C). The shared principle is magician's misdirection: the
+hard cut is done in the 1-3 frames when the viewer's eyes are drawn away by a big motion
+or strong light, and by the time they look back the scene has already changed, with "the
+scissors never seen" throughout. Flash-cut is the plainest option; choose A for a sense of
+direction, B for a sense of ritual, C for warmth.
 
-## 三式选型
-| 式 | 做法 | 适用接缝 |
+## Three-style selection
+| Style | Approach | Seam it suits |
 |----|------|----------|
-| A invisible-cut 前景遮挡隐形切 | 一块贴着镜头掠过的失焦前景物（超画幅、软边 = 失焦+运动模糊）横扫，盖满全屏的遮挡帧内背景 A→B 硬切，前景扫出观众以为还是同一镜 | 想让换景完全无痕的页面→页面；伪"一条 take"的主力款 |
-| B versus-slam 对撞开屏 | 左右两半屏（两张对比海报）带斜切边从画外加速对冲撞合，撞击帧白闪+震屏+VS 盖章，切点就是撞击本身 | 对比/对阵语义的开屏或章节头（新旧方案、双产品、before/after）|
-| C light-leak-burn 暖色漏光 | 三段色温的暖色漏光沿对角线斜扫，光峰帧吞掉旧画面七成以上时硬切新画面，光退散时新画面已就位 | 想要暖调/胶片味的章节过渡；比白闪柔、有方向、有温度 |
+| A invisible-cut foreground occlusion | An out-of-focus foreground object skimming close to the camera (oversized, soft edges = defocus + motion blur) sweeps across, and background A -> B hard cuts inside the occlusion frame that fills the whole screen; after the foreground sweeps out the viewer thinks it is still the same shot | Page -> page where the scene change should leave no trace at all; the workhorse for faking "one take" |
+| B versus-slam head-on collision opening | Two half-screens (two comparison posters) with slanted cut edges accelerate in from off screen and collide; the impact frame has white flash + screen shake + a VS stamp, and the cut point is the impact itself | An opening screen or chapter header with comparison / matchup semantics (old vs new plan, two products, before/after) |
+| C light-leak-burn warm light leak | Warm light leaks in three color temperatures sweep diagonally, a hard cut to the new picture when the light peak frame swallows over 70% of the old picture, and the new picture is already in place by the time the light recedes | A chapter transition that wants a warm tone / film feel; softer than white flash, with direction and warmth |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 遮挡物 | 纯渐变绘制的深棕失焦前景：实心核 2600px + 两侧 340px 软边（总宽 3280），前缘一道赤陶轮廓光；右→左 14f（32–46f），bezier(0.3,0,0.7,1)；切点 = 实心核盖满 0..1920 的那一帧（demo 里 f39，前后各一帧由软边盖住） | 软边渐变本身就是失焦+运动模糊，不必 CameraMotionBlur（12 倍采样太贵）；遮挡物上的明暗叠层要用 mask 限在实心区，否则在透明软边上画出硬边 |
-| A 近物遮光 | 遮挡物前方 640px 软投影（0→0.38→0.5）随之扫过页面 | 卖"贴着镜头掠过"的距离感 |
-| A 一条 take | 全程内容慢横移 +40→−40px（smooth）贯穿切点；切前 A 被拖左 28px（ease-in），切后 B 从右 28px 14f 回稳（ease-out）；B 页排版整体右移 40px 抵消横移终点 | 卖"同一镜被风带了一下"的错觉，是无痕感的一半功劳；横移会吃安全边，终点要预留 |
-| A 因果 | 24f 按下 Render（0.96 缩放 + 压暗 + Rendering… 转圈）→ 扫过 → B「That's a wrap.」渲染完成票根 + 印章弹簧落座、对勾描画 | 遮挡前给一个动作，切后给结果，观众读成"一晃就办好了" |
-| B 斜缝几何 | clip-path polygon 斜边约 78°（缝顶 x=1075→缝底 x=845）；两半屏从 ±1240px 以 ease-in(cubic) 10f 对冲到位（18–28f），按速度横向运动模糊（封顶 36px） | ease-in 加速才有"砸"感；垂直缝读作 PPT 分屏 |
-| B 撞击三件套 | 撞击帧（28f）同发：纸白闪 0.85→0 共 3f + 整机 shake 16px·e^(−t/1.7) 约 5f 收干 + VS 圆章弹簧压出（damping 12 / stiffness 260，scale 1.9→1，一次可见过冲）；另加冲击环 16f + 12 根放射速度线 7f | 三件必须同帧起跑，错开一帧就散；震屏幅度须过肉眼阈值（可感性判例）|
-| B 版式 | 两方做成色块海报：墨黑「The old way」vs 朱红「With video-shotcraft」，各一个 340px 大数字（14 days / 1 prompt）+ 44px 说明 + 32px 清单；撞后数字 1.05→1 回弹（晚 2f），说明左先右后错峰；54f 起底部结论条（镜刻标志 + 品牌口号）压在斜缝上 | 数字本身就是对比结论；建立段放一句设问，墨线预示斜缝（字带处留空不划字） |
-| C 光层 | 3 团沿对角线拉长（1.35:1、转 −34°）的径向渐变椭圆（#c2311a / #ff5a1f / #ffb347，长径 3000/2300/1700px，screen，不用 blur 滤镜）+ 右上缘片门溢光线性光带，沿右上→左下扫 71f | 光团偏移沿扫掠方向拖尾排布，避免完美同心的"手电筒感"；渐变本身就软，省掉 90px 大模糊 |
-| C 光强包络 | ease-in（t²）爬升 28f（24–52，蓄力）→ 峰值帧藏切 → ease-out 收敛 43f（余温）；峰值叠 40% 全屏暖罩 + 近白热核（opacity=intensity³）+ 切点 2f 轻抬 | 爬升慢收敛快会读作故障闪光；热核只在临近峰值烧起来 |
-| C 冲淡 | 峰值时页面 filter：brightness 抬 85%、contrast 降 50%、saturate 降 25%；旧画面标题随光强淡到 ~25% | 这是"烧穿"感的来源——光只叠不冲淡，读作贴了张贴纸；标题不跟着烧淡，切点会看到字突然换掉 |
+| A occluder | Dark brown defocused foreground drawn purely with gradients: solid core 2600px + 340px soft edges on each side (3280 total), a terracotta rim light on the leading edge; right -> left 14f (32-46f), bezier(0.3,0,0.7,1); cut point = the frame where the solid core fully covers 0..1920 (f39 in the demo, with the soft edges covering one frame on each side) | The soft-edge gradient is itself defocus + motion blur, so CameraMotionBlur is not needed (12x sampling is too expensive); the light/dark overlay on the occluder must be limited to the solid area with a mask, otherwise a hard edge is drawn on the transparent soft edge |
+| A close-object shading | A 640px soft cast shadow ahead of the occluder (0 -> 0.38 -> 0.5) sweeps across the page with it | Sells the sense of distance of "skimming close to the camera" |
+| A one take | Throughout, the content moves slowly sideways +40 -> -40px (smooth) across the cut point; before the cut A is dragged left 28px (ease-in), after the cut B settles back from 28px on the right over 14f (ease-out); B page's layout is shifted right 40px as a whole to cancel the end point of the sideways move | Sells the illusion that "the same shot got caught by a gust of wind", and it is half the credit for the traceless feel; the sideways move eats safe margin, so reserve for the end point |
+| A cause and effect | 24f pressing Render (0.96 scale + dimming + Rendering... spinner) -> sweep -> B "That's a wrap." render-complete ticket stub + stamp spring-settling, checkmark drawing | Give an action before the occlusion and a result after the cut, and the viewer reads "done in a blink" |
+| B slanted seam geometry | clip-path polygon slanted edge about 78 deg (seam top x=1075 -> seam bottom x=845); the two half-screens collide into place from +/-1240px with ease-in(cubic) in 10f (18-28f), with horizontal motion blur by speed (capped at 36px) | The ease-in acceleration is what gives the "smash" feel; a vertical seam reads as a PPT split screen |
+| B impact trio | On the impact frame (28f) fire together: paper white flash 0.85 -> 0 over 3f + whole-frame shake 16px*e^(-t/1.7) settled in about 5f + a VS round stamp pressed out with a spring (damping 12 / stiffness 260, scale 1.9 -> 1, one visible overshoot); plus a shock ring 16f + 12 radial speed lines 7f | The three must start on the same frame, and offsetting by one frame breaks them apart; the shake amplitude must pass the naked-eye threshold (perceptibility ruling) |
+| B layout | The two sides are made into color-block posters: ink black "The old way" vs vermilion "With vmotion", each with one 340px big number (14 days / 1 prompt) + 44px description + 32px checklist; after the collision the numbers rebound 1.05 -> 1 (2f late), and the description staggers left first then right; from 54f a bottom conclusion bar (shot-tick logo + brand slogan) presses onto the slanted seam | The numbers themselves are the comparison conclusion; put a rhetorical question in the establishing segment, and an ink line foreshadows the slanted seam (leave the seam area empty with no text) |
+| C light layers | 3 radial gradient ellipses stretched along the diagonal (1.35:1, rotated -34 deg) (#c2311a / #ff5a1f / #ffb347, major axes 3000/2300/1700px, screen, no blur filter) + a linear light band of shutter-gate spill light at the top-right edge, sweeping from top right -> bottom left over 71f | Offset the light blobs trailing along the sweep direction to avoid a perfectly concentric "flashlight feel"; the gradient is already soft, saving a 90px heavy blur |
+| C light intensity envelope | ease-in (t^2) rise 28f (24-52, charging) -> the peak frame hides the cut -> ease-out convergence 43f (afterglow); at the peak overlay a 40% full-screen warm veil + a near-white hot core (opacity=intensity^3) + a light 2f lift at the cut point | A slow rise with a fast convergence reads as a faulty flash; the hot core only burns up near the peak |
+| C washout | At the peak the page filter: brightness raised 85%, contrast lowered 50%, saturate lowered 25%; the old picture's title fades to ~25% with the light intensity | This is the source of the "burned through" feel: if light is only layered and does not wash out, it reads like a sticker pasted on; if the title does not burn out with it, the words suddenly changing is visible at the cut point |
 
-## 已知坑
-- demo 在程序绘制的画面上调校（A 暖沙 video-shotcraft 渲染页 / B 纸面对比海报 / C 暗场 video-shotcraft 取景器夜→黄昏，
-  品牌短句「Frame motion. / Craft the shot.」被光峰切成两半）——
-  参数是调校起点非实战定稿，首次实战须以真实素材回验
-- C 式是 Q4 光效判例解封后首个入库光效手法——严守 Q4 三约束：
-  单点使用（一支片一处，不群发）、正常速度回放自检好看才算过、
-  光效服务切点而非装饰；与 flash-cut 同片混用算两次光效藏切
-- A 式遮挡物必须真的全遮：demo 里实心核 2600px 才留出约 1 帧的全遮窗口
-  （中段速度 ~530px/帧）——改扫掠时长或宽度后先逐帧算/看切点帧有没有露出背景边缘，
-  露一条缝整个魔术就穿帮
-- B 式 VS 字块语义仅适配"对比/对阵"内容——没有两方对峙关系时
-  别当通用转场用；去掉 VS 只留对撞则退化为一款斜缝 wipe，语义要求同降
-- 转场不叠加（规矩同 shot-transitions）：一个接缝只用一式；
-  这三式与 shot-transitions 三式同层选型，同片同类接缝别既用 flash-cut 又用 C 式
-- 分镜表阶段就逐接缝标注（写进"关键动效"列），帧预算从相邻镜头划（R3）
+## Known pitfalls
+- The demo was tuned on programmatically drawn pictures (A warm sand vmotion render
+  page / B paper comparison poster / C dark-field vmotion viewfinder, night -> dusk,
+  with the brand phrase "Frame motion. / Craft the shot." cut in half by the light peak).
+  The parameters are a tuning starting point, not a production-final setting. The first
+  real use must be re-verified against real assets
+- Style C is the first lighting-effect technique admitted to the library after the Q4
+  lighting-effect ruling was lifted. Strictly observe the three Q4 constraints:
+  single-point use (one place per video, not scattered), it only passes if it looks good on
+  a self-check at normal-speed playback, and the lighting serves the cut point and is not
+  decoration; mixing it with flash-cut in the same video counts as two light-effect hidden cuts
+- The style A occluder must truly cover everything: in the demo only the 2600px solid core
+  leaves a full-cover window of about 1 frame (mid-segment speed ~530px/frame). After
+  changing the sweep duration or width, first calculate / check frame by frame whether the
+  cut-point frame exposes the background edge, as one exposed seam gives the whole trick away
+- The style B VS block's semantics only fit "comparison / matchup" content. Without a
+  confrontation between two sides, do not use it as a generic transition; remove the VS and
+  keep only the collision and it degrades into a slanted-seam wipe, with the semantic
+  requirement dropping likewise
+- Transitions do not stack (same rule as shot-transitions): one seam uses one style; these
+  three styles are chosen at the same level as the three shot-transitions styles, so do not
+  use both flash-cut and style C on seams of the same kind in one video
+- Mark each seam already at the storyboard table stage (write it into the "key motion"
+  column), and carve the frame budget from the adjacent shots (R3)
 
-## 参考实现
+## Reference implementation
 demos/transition/transition-hidden-cut/
-（InvisibleCut.tsx / LightLeakBurn.tsx / VersusSlam.tsx）
+(InvisibleCut.tsx / LightLeakBurn.tsx / VersusSlam.tsx)

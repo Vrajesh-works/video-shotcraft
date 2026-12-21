@@ -1,43 +1,36 @@
 ---
 name: tension-camera-moves
-一句话: 情绪运镜两式——bullet-time 冻结环绕、pull-back 拉远孤立，相机替观众"感受"而非"看"
-适用: 情绪节点（震撼/收束）的运镜语言；与 space-camera-moves 的"炫技大动作"互补——这两式动作小、情绪重
-时长: 单式 5–6s（150–170f）；全片合计 ≤2 式（各 ≤1 次）
-能量: A 高 / B 低收
+summary: two emotional camera moves: bullet-time freeze orbit and pull-back isolation, where the camera "feels" for the viewer rather than "looks"
+Use for: the camera language of emotional beats (awe / closing); complements the "showy big moves" of space-camera-moves: these two have small movement and heavy emotion
+duration: 5-6s per form (150-170f); at most 2 forms per video (at most once each)
+energy: A high / B low and closing
 ---
 
-## 意图
-space-camera-moves 三式是"把页面当 3D 实体拍"的高光炫技；这两式相反——
-动作本身克制，全部劲道在情绪语义上：A 说"这一刻值得停下时间看"
-（运动中的元素被冻住、相机绕行审视）；B 说"最后只剩这一件事"
-（后拉中周围逐层熄灭，孤悬一点收束全片）。两式各占一个情绪格，
-是分镜阶段"这一段观众该感到什么"的直接词汇。
+## Intent
+The three forms of space-camera-moves are highlight showmanship that "shoots the page as a 3D object"; these two are the opposite: the movement itself is restrained and all the force is in the emotional meaning: A says "this moment deserves stopping time to look at" (moving elements are frozen and the camera circles to examine); B says "in the end only this one thing is left" (during the pull-back the surroundings go dark layer by layer, and a lone point left hanging closes the whole video). Each form takes its own emotional slot, and they are the direct vocabulary for "what should the viewer feel in this section" at the storyboard stage.
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Choosing between the two forms
+| Form | Method | Use for |
 |----|------|------|
-| A bullet-time-freeze-orbit 冻结环绕 | 图表生长到一半连同柱顶喷出的火花一起冻住（火花悬在半空、拖尾保留），相机在真 3D 场景里绕面板 rotateY 扫 52° 再回，时间恢复接着长完 | 核心数据/图表的加冕时刻；"值得停表看"的一格 |
-| B pull-back-isolation 拉远孤立 | 从发光主卡特写后拉，8 张兄弟卡按距离错峰熄灭、背景沉黑，孤卡悬在暗场中央 | 结尾收束；"全片只为这一个数字"的谢幕 |
+| A bullet-time-freeze-orbit | A chart is frozen halfway through growing together with the sparks bursting from the bar tops (sparks hang in mid-air, trails kept), the camera sweeps rotateY 52 degrees around the panel in a real 3D scene and back, then time resumes and the chart finishes growing | The coronation moment of key data/charts; the slot of "worth stopping the watch to look" |
+| B pull-back-isolation | Pull back from a glowing hero card close-up, 8 sibling cards go dark in a stagger by distance, the background sinks to black, and the lone card hangs in the center of the dark field | Closing; the curtain call of "the whole video exists for this one number" |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 双时钟 | 内容动画吃 `eff`（速度坡道积分：8f smooth 刹停 → 冻结 52f → 8f 恢复），相机吃真实 f | 命门：冻结期内容必须肉眼可见地完全静止，相机却在动——两个时钟各管各的；硬停硬起没有子弹时间的变速感 |
-| A 环绕 | perspective 1800 的 preserve-3d 场景（面板 / 带 z 深度的火花 / 网格地面 / 远处点阵墙）：rotateY 0→-52°（26f smooth）→ 顶点慢漂 12f → 回 0（22f swift），同步 rotateX 抬 6°、推近 160px | 50–55° 是"绕到侧面看"的下限；>70° 面板变纸片穿帮；没有深度参照物（单面板 + 纯色底）读不出是相机在绕 |
-| A 冻住的运动 | 火花拖尾长度、计数器滚动模糊都按内容时钟的速度算 | 冻结时它们保持"运动中"的形态——冻住的是瞬间，不是静物 |
-| B 后拉 | scale 2.2→0.62 / 110f Easing.out(cubic)，origin 锁主卡中心，按 2.2× CSS zoom 布局再缩小 | 前 20f 主卡仍占满画面，开场即特写不需要另加 hold；transform 放大的特写字会糊（Q2） |
-| B 熄灭 | 兄弟卡按 hypot 距离排序，帧 30 起每 8f 一张，16f 内 opacity→0（EASE.out）+ brightness→0.3 + 失焦 5px + 下沉 0.97；背景 60–110f 从亮柔光底交叉沉入带色相深场 | 由近到远熄灭 = "世界向外塌暗"；乱序熄灭读作故障 |
-| B 光晕 | 主卡两层冷白 box-shadow 60–100f 淡入，受光上沿同步浮现 | 光晕是"只剩它"的视觉证词，与沉黑同步才成立 |
-| 收尾 | 两式动作完毕 hold ≥30f（A 只留光的极缓呼吸；B 110–150f 真静止） | R1；B 式是全片句号，静止给足 40f+，可在屏幕空间加一句结语 |
+| A two clocks | content animation consumes `eff` (integral of a speed ramp: 8f smooth brake to a stop -> frozen 52f -> 8f recovery), the camera consumes real f | The lifeline: during the freeze the content must be visibly completely still while the camera keeps moving, with the two clocks each doing their own job; a hard stop and hard start has no speed-change feel of bullet time |
+| A orbit | a preserve-3d scene at perspective 1800 (panel / sparks with z depth / grid floor / a distant dot wall): rotateY 0 -> -52 degrees (26f smooth) -> slow drift at the apex 12f -> back to 0 (22f swift), with rotateX raised 6 degrees and a push-in of 160px in sync | 50-55 degrees is the lower limit for "circling to the side"; over 70 degrees the panel becomes a sheet of paper and breaks the illusion; without depth reference objects (a single panel + a solid background) it does not read as the camera circling |
+| A frozen motion | spark trail length and counter roll blur are computed from the speed on the content clock | While frozen they keep the form of "in motion": what is frozen is an instant, not a still life |
+| B pull-back | scale 2.2 -> 0.62 / 110f Easing.out(cubic), origin locked to the hero card center, laid out at 2.2x with CSS zoom and then scaled down | For the first 20f the hero card still fills the frame, so the opening is already a close-up and no extra hold is needed; close-up text enlarged with transform goes blurry (Q2) |
+| B going dark | sibling cards sorted by hypot distance, one every 8f from frame 30, over 16f opacity -> 0 (EASE.out) + brightness -> 0.3 + 5px defocus + sinking 0.97; the background cross-sinks over 60-110f from a bright soft-light base into a tinted deep field | Going dark from near to far = "the world collapsing into darkness outward"; going dark out of order reads as a glitch |
+| B glow | two cool-white box-shadow layers on the hero card fade in over 60-100f, with the lit top edge appearing in sync | The glow is the visual testimony of "only this is left" and only works when synchronized with the sink to black |
+| Ending | after both forms finish, hold >=30f (A keeps only a very slow breathing of light; B is truly still over 110-150f) | R1; the B form is the full stop of the whole video, give the stillness 40f+, and a closing line can be added in screen space |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- A 式与 speed-ramp-freeze/impact-feedback 同为时间操纵，同一镜头别叠用
-  （帧 remap 互相打架）；A 的冻结是"停给你看"+相机动，speed-ramp-freeze 的
-  定格是"停下来标注"——选语义不选形似
-- B 式放结尾时后接 outro-group-photo-launch 会打架（一收一放），二选一
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- A and speed-ramp-freeze/impact-feedback are all time manipulation, so do not stack them in the same shot (the frame remaps fight each other); A's freeze is "stop to show you" + the camera moving, while speed-ramp-freeze's freeze is "stop to annotate": choose by semantics, not by similar looks
+- If B is placed at the end and followed by outro-group-photo-launch, they fight (one closes, one releases); pick one of the two
 
-## 参考实现
+## Reference implementation
 demos/camera/tension-camera-moves/
-（BulletTimeFreezeOrbit.tsx / PullBackIsolation.tsx）
+(BulletTimeFreezeOrbit.tsx / PullBackIsolation.tsx)

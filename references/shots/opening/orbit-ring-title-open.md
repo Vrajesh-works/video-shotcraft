@@ -1,87 +1,89 @@
 ---
 name: orbit-ring-title-open
-一句话: 石墨暗场上八张 16:9 暗色内容卡按 45° 均布在 720×380 椭圆上匀速公转（卡身永不倾斜，纵深只由 sin θ 给出 ±12% 缩放、z 序与远处压暗失焦），环撑开期间卡内容冻结首帧、f24 之后八张一起开播；居中两级标题逐字解糊下沉落定，关键词到位那一刻荧光马克块自左横扫铺满、扫过处字反白为墨，mono 副行随后浮出；可选末段整行失焦淡出、环继续转着交棒下一镜
-适用: 开场第一镜 = 「这个产品有一整套东西」；素材库/模板库/功能矩阵/案例集的门面拍；需要用真实运动的产品画面托住一句主张，而不是把截图摆成静态九宫格
-时长: 150f（5s@30fps；马克块 f64 落定后 2.9s 稳态巡回 + 极缓推近；开 HANDOFF_EXIT 时 f118 起退场交棒）
-能量: 中（唯一的持续运动是匀速公转，全片只有马克块横扫一次冲击）
-标签: ui-entrance
+summary: On a graphite dark stage, eight 16:9 dark content cards evenly spaced at 45 degrees orbit at constant speed on a 720x380 ellipse (card faces never tilt, depth is given only by sin theta as +-12% scale, z-order and far-side dimming/defocus). While the ring expands the card contents are frozen on their first frame, and after f24 all eight start playing together. A centered two-level title de-blurs letter by letter and sinks into place, at the instant the keyword lands a fluorescent marker block sweeps in from the left to fill it, the letters it passes turn to ink in reverse, and a mono sub-line floats up afterward. Optionally in the last part the whole line defocuses and fades out, the ring still turning, handing off to the next shot.
+use_when: The first opener shot = "this product has a whole set of things"; the front-door shot for asset libraries/template libraries/feature matrices/case collections; when you need real motion of the product picture to carry a claim, rather than laying screenshots out as a static grid
+duration: 150f (5s@30fps; after the marker block lands at f64, 2.9s of steady-state touring + a very slow push-in; with HANDOFF_EXIT on, the exit and handoff start at f118)
+energy: Medium (the only continuous motion is the constant-speed orbit, the whole piece has just one impact, the marker block sweep)
+tags: ui-entrance
 ---
 
-## 意图
-开场想说"我们有一整套东西"，最常见的做法是把截图排成网格——但网格是静止的，观众
-读到的是"一堆图片"，不是"一套会动的产品"。这张卡把陈列改成**环形巡回**：八张卡沿
-椭圆匀速公转，永远有卡在进画、有卡在出画，画面自带"还有更多"的暗示，而标题稳稳
-钉在正中间不受影响。
+## Intent
+When an opener wants to say "we have a whole set of things", the most common approach is to lay screenshots out in a grid, but a grid is static, and what viewers
+read is "a pile of pictures", not "a set of moving products". This card changes the display into a **ring tour**: eight cards orbit
+at constant speed along an ellipse, there are always cards entering the frame and cards leaving it, the frame carries its own hint of "there is more", and the title stays steadily
+pinned in the dead center unaffected.
 
-关键的取舍是**卡内容要真的在播**。静态截图上环，观众只会认出"轮播图"；卡里跑着真
-动效，同一个环立刻变成"产品在工作"。但八张卡同时开播会八个动效抢戏，谁也读不进去
-——所以入场期把卡内容**冻结在首帧**，等环撑开、标题起手之后再统一开播。观众的注意
-力顺序因此是：先认出这是一圈产品画面 → 读标题 → 才注意到卡里都在动。
+The key trade-off is that **the card contents must really be playing**. Put static screenshots on the ring and viewers only recognize a "carousel"; with real
+motion running inside the cards, the same ring instantly becomes "the product at work". But if all eight cards start playing at once, eight animations fight for the scene and none can be read,
+so during the entrance the card contents are **frozen on their first frame**, and they start playing together only after the ring has expanded and the title has begun. The order of viewer
+attention is therefore: first recognize this is a ring of product pictures -> read the title -> only then notice that everything in the cards is moving.
 
-## 动效核心
-- **环上定位**：`θ = -π/2 + i·2π/8 + t·0.3`，`x = 960 + cos θ·RX·ringScale`、
-  `y = 540 + sin θ·RY·ringScale`。RY/RX ≈ 0.53 的椭圆读作"俯视的环"；正圆会读作转盘。
-  椭圆轨道本身画成一圈 16% 透明度的强调色发丝线，入场 0–30f 用 pathLength 描出来
-- **卡身永不倾斜**：卡只跟着 θ 换位置，自身 transform 只有缩放，没有任何旋转。
-  纵深完全交给 `depth = sin θ`（+1 = 画面下方，近；−1 = 上方，远）：
-  `scale = 1 + 0.12·depth`、`zIndex = 10 + round(depth·5)`；远处（depth<0）再叠
-  `blur(1.6·|depth|px)` + 压暗层（景深 + 空气透视），近处带一点顶光。缩放、z 序、
-  明暗必须由同一个 depth 驱动，否则会出现"远处的卡压住近处的卡"
-- **环入场**：f0–24 `ringScale 0.62→1`（expo-out，前 1/3 时间走完八成）从中心撑开；
-  同时逐卡淡入，第 i 张从 `2+1.5i` 帧起 11f 淡入并 0.9→1 长大。撑开与淡入叠在一起，
-  读作"环长出来"而不是"卡片一张张贴上来"
-- **冻结首帧再开播**：卡内容包在 `<Freeze frame={max(0, frame - 24)}>` 里。f24 之前
-  八张卡都停在自己的第 0 帧，f24 起同时进入正常时间轴
-- **卡内坐标解耦**：卡内容按 960×540 作画，外层用 `scale((CW·s)/960)` 缩到卡宽 +
-  `transform-origin: top left`。内容组件不需要知道自己被缩小了，落地换成真实截图或
-  库内其他镜头卡组件时不用改一行。描线类卡用 `pathLength={1}` 做 dash，路径长短不影响首帧
-- **两级标题 blur-slide 逐字**：上行 64px 次级灰（f10 起、错峰 1f、单字 27f），下行
-  156px 主角大字（f18 起、错峰 2f、单字 32f——更重更慢）。每字两条通道同起不同终：
-  解糊走满单字时长（`blur (1-p)·fontSize/6`），下沉只占前 1/3（`translateY (1-p)·fontSize·0.22`），
-  缓动 quint-out。位移先停、模糊后停，字才有"落定后继续对上焦"的手感
-- **马克块横扫 + 反白**：`spring(frame-50, damping 20, stiffness 190)` 驱动 `scaleX`
-  （封顶 1.03），`transform-origin: left center`，块比字宽出左右各 0.14em 垫在字底下。
-  字画两层：白字层裁掉块前沿左侧、墨字层（onAccent）裁掉前沿右侧，前沿位置按
-  `(m·(W+0.28em) − 0.14em)/W` 换算到字盒——扫过即反白，读作"被荧光笔划过"
-- **标题 scrim**：卡层之上、字层之下垫一团暗色径向 scrim，近处卡从标题背后经过时被压暗
-- **hold**：f40–150 整个画面 smooth 推近 2.5%，环继续匀速公转
-- **退场（可选，HANDOFF_EXIT）**：f118 起 10f 整行 `opacity 1→0` + `blur 0→6.5px`，
-  之后只有环在转——成片里接 crash-zoom / 穿浅场直切时打开；单镜头演示停在完整海报
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Motion core
+- **Positioning on the ring**: `θ = -π/2 + i·2π/8 + t·0.3`, `x = 960 + cos θ·RX·ringScale`,
+  `y = 540 + sin θ·RY·ringScale`. An ellipse with RY/RX ~ 0.53 reads as a "ring seen from above"; a perfect circle reads as a turntable.
+  The elliptical orbit itself is drawn as a hairline in accent color at 16% opacity, traced on over 0-30f of the entrance with pathLength
+- **Card faces never tilt**: cards only follow θ to change position, and their own transform is scale only, with no rotation at all.
+  Depth is left entirely to `depth = sin θ` (+1 = bottom of frame, near; -1 = top, far):
+  `scale = 1 + 0.12·depth`, `zIndex = 10 + round(depth·5)`; far cards (depth<0) additionally get
+  `blur(1.6·|depth|px)` + a dimming layer (depth of field + atmospheric perspective), and near cards get a bit of top light. Scale, z-order and
+  light/dark must all be driven by the same depth, otherwise "a far card covers a near card" appears
+- **Ring entrance**: f0-24 `ringScale 0.62->1` (expo-out, eighty percent done in the first third of the time) expanding from the center;
+  at the same time each card fades in, card i starting at frame `2+1.5i` fading in over 11f and growing 0.9->1. Expansion and fade-in overlap,
+  reading as "the ring grows out" rather than "cards are pasted on one by one"
+- **Freeze the first frame, then start playing**: card contents are wrapped in `<Freeze frame={max(0, frame - 24)}>`. Before f24
+  all eight cards sit on their own frame 0, and from f24 they enter the normal timeline together
+- **Decoupled in-card coordinates**: card content is drawn at 960x540, and the outer layer scales it to the card width with `scale((CW·s)/960)` +
+  `transform-origin: top left`. Content components do not need to know they were shrunk, and when landing real screenshots or
+  other shot card components from the library you do not change a single line. Line-drawing cards use `pathLength={1}` for the dash, so path length does not affect the first frame
+- **Two-level title blur-slide letter by letter**: upper line 64px secondary gray (starts f10, stagger 1f, 27f per letter), lower line
+  156px hero large type (starts f18, stagger 2f, 32f per letter, heavier and slower). Each letter has two channels starting together but ending differently:
+  de-blur runs the full letter duration (`blur (1-p)·fontSize/6`), the sink takes only the first third (`translateY (1-p)·fontSize·0.22`),
+  with quint-out easing. The displacement stops first and the blur stops later, giving the letter the feel of "still coming into focus after landing"
+- **Marker block sweep + reverse**: `spring(frame-50, damping 20, stiffness 190)` drives `scaleX`
+  (capped at 1.03), `transform-origin: left center`, the block extends 0.14em beyond the word on each side, sitting under the letters.
+  The text is drawn in two layers: the white text layer is clipped to the left of the block's leading edge, the ink text layer (onAccent) is clipped to the right of the leading edge,
+  with the leading edge position converted to the text box by `(m·(W+0.28em) - 0.14em)/W`. Wherever it sweeps the text turns reversed, reading as "highlighted by a marker"
+- **Title scrim**: a dark radial scrim sits above the card layer and below the text layer, so near cards passing behind the title are dimmed
+- **hold**: f40-150, the whole picture pushes in smoothly by 2.5%, and the ring keeps orbiting at constant speed
+- **Exit (optional, HANDOFF_EXIT)**: from f118 over 10f the whole line goes `opacity 1->0` + `blur 0->6.5px`,
+  after which only the ring is turning. Turn it on when connecting to a crash-zoom / a straight cut through a light scene in the finished piece; for a single-shot demo stop at the complete poster
+
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 椭圆半径 | RX=720 / RY=380（卡 400×225） | RY/RX≈0.53 是"俯视环"的甜点；比值 →1 读作正圆转盘，→0.3 卡会在上下缘挤成一条 |
-| 卡数 | 8（方位角间隔 45°） | 8 张在这个半径上任意转角互不遮挡；≥10 张必须同步加大 RX/RY，否则近处卡压边 |
-| 公转速度 | 0.3 rad/s（5s 转约 86°） | **别因为"看起来慢"就调快**：>0.5 rad/s 时卡扫过画面边缘会有频闪感，且喧宾夺主 |
-| 环入场 | f0–24，scale .62→1，expo-out | <15f 像弹窗；>30f 标题起手时环还在长，两件事互相盖 |
-| 逐卡淡入 | 第 i 张 `2+1.5i` 帧起 11f | 步长 1.5f 刚够读出"依次"；>3f 最后一张会晚到标题之后 |
-| 开播帧 | PLAY_START=24f | 必须 ≥ 环撑开结束帧；提前会让八个动效在入场期一起抢戏 |
-| 纵深 | 缩放 ±12%，远处失焦 ≤1.6px + 压暗 | 缩放 >15% 顶部卡会缩成图标，环读作"透视隧道"；失焦 >3px 远处卡读作脏 |
-| 标题 | 上行 64px/500 灰 + 下行 156px/600 白 | 环一直在动，主角行必须够大够重才压得住；两行同字号会失去层级 |
-| 逐字节奏 | 上行错峰 1f/单字 27f；下行错峰 2f/单字 32f | 错峰 1–2f 是"整体解糊"的手感；≥3f 会读成逐字打字机 |
-| 马克块 | f50 起，spring damping 20，荧光黄绿 #c6f432 | damping <14 会回弹出色块边缘；暗场里它是唯一高饱和色块，别给第二处 |
-| 副行 | video-shotcraft 标志 + 小写字标 30px + mono 26px「SHOT RECIPE CARDS」（字距 0.2em），f60 起 16f 浮出 | 大字距 mono 是"产品代号"的读法；跟标题同字体会读作第二行标题；别写卡片数这类会过时的数字 |
-| 退场（可选） | f118–128，blur 0→6.5px | 整行统一失焦；**逐字退场会读作第二次入场** |
-## 已知坑
-- **卡不能跟着 θ 倾斜**。给卡加 `rotate(θ)` 后环立刻从"陈列"变成"过山车"，而且卡内
-  文字会歪，可读性直接归零。卡只换位置，不换角度
-- 卡内容首帧必须自带静态骨架（底色/边框/标签/暗底轨迹）。冻结期显示的就是第 0 帧，
-  如果卡的动效是"从零画出来"，入场那 24f 就是八张空白卡。demo 里每个占位卡都补了
-  暗底 sparkline / 淡稿线 / 常驻提示符，就是为了让首帧不空
-- `zIndex` 必须跟着 depth 走。只做缩放不排 z 序时，DOM 顺序会让后面的卡压住前面的，
-  近大远小的立体感当场作废
-- 马克色块和字的层级是一对：色块 `zIndex:0` + 字 `position:relative; zIndex:1`。漏掉
-  字上的 relative，色块会盖住字（stacking context 里 static 元素排在 positioned 之后）
-- 标题 `white-space: nowrap` 是马克块的前提——块的左右外扩 0.14em 与反白裁切都假设高亮
-  词组在同一行盒里。换行后色块会跨行断裂成两截。改了高亮词的字数要同步改前沿换算里的 W
-- 环是背景层但它一直在动，所以**不要在环上再叠第二个动的东西**（粒子、扫光、渐变
-  呼吸）。已经有一个持续运动在场，第二个会让画面读不出主次
-- 与 `carousel-3d` 的分工：那张卡是真 3D（`rotateY + translateZ` + backface-hidden），
-  卡会转到环背面，适合无缝 loop 的纯陈列；这张卡是 2D 椭圆伪纵深，卡永远正面朝观众，
-  适合"环托底 + 前景标题"的开场。要卡片翻面用前者，要标题压得住用后者
-- demo 的八张卡是原创通用 DOM 占位（暗色产品卡 + 唯一荧光强调色，卡框阴影/明暗随纵深变化），不含任何产品截图；
-  落地时整块替换成你自己的镜头卡组件或真实页面截图即可，环的语法一行都不用改
+| Ellipse radius | RX=720 / RY=380 (card 400x225) | RY/RX~0.53 is the sweet spot of a "ring seen from above"; a ratio -> 1 reads as a circular turntable, -> 0.3 and the cards bunch into a strip at the top and bottom edges |
+| Card count | 8 (azimuth spacing 45 deg) | 8 cards at this radius never occlude each other at any rotation angle; >=10 cards require enlarging RX/RY in sync, otherwise near cards crowd the edge |
+| Orbit speed | 0.3 rad/s (about 86 deg in 5s) | **Do not speed it up just because it "looks slow"**: above 0.5 rad/s cards sweeping the frame edge strobe, and it upstages the title |
+| Ring entrance | f0-24, scale .62->1, expo-out | <15f feels like a popup; >30f and the ring is still growing when the title starts, with the two things covering each other |
+| Per-card fade-in | card i from frame `2+1.5i`, 11f | A step of 1.5f is just enough to read as "in sequence"; >3f and the last card arrives after the title |
+| Start-playing frame | PLAY_START=24f | Must be >= the frame where the ring finishes expanding; earlier makes eight animations fight for the scene during the entrance |
+| Depth | scale +-12%, far defocus <=1.6px + dimming | Scale >15% and the top cards shrink to icons, and the ring reads as a "perspective tunnel"; defocus >3px and far cards read as dirty |
+| Title | upper line 64px/500 gray + lower line 156px/600 white | The ring keeps moving, so the hero line must be large and heavy enough to hold it down; two lines at the same size lose hierarchy |
+| Per-letter rhythm | upper line stagger 1f/27f per letter; lower line stagger 2f/32f per letter | A stagger of 1-2f gives the feel of "the whole thing de-blurring together"; >=3f reads as a letter-by-letter typewriter |
+| Marker block | from f50, spring damping 20, fluorescent yellow-green #c6f432 | damping <14 bounces past the block edge; on a dark stage it is the only highly saturated block, so do not give a second one |
+| Sub-line | vmotion mark + lowercase wordmark 30px + mono 26px "SHOT RECIPE CARDS" (letterspacing 0.2em), from f60 floating up over 16f | Wide-letterspaced mono is the reading of a "product codename"; the same font as the title reads as a second title line; do not write numbers like card counts that go out of date |
+| Exit (optional) | f118-128, blur 0->6.5px | The whole line defocuses uniformly; **a per-letter exit reads as a second entrance** |
 
-## 参考实现
+## Known pitfalls
+- **Cards must not tilt with θ**. Adding `rotate(θ)` to the cards instantly turns the ring from a "display" into a "roller coaster", and the text
+  inside the cards is skewed, so readability drops straight to zero. Cards change position, not angle
+- Card contents must carry a static skeleton on the first frame (base color/border/label/dark base track). What shows during the freeze is frame 0,
+  and if the card's motion is "drawn from nothing", the 24f of entrance is eight blank cards. Every placeholder card in the demo has been given a
+  dark base sparkline / faint draft lines / a persistent prompt, precisely so the first frame is not empty
+- `zIndex` must follow depth. With scale only and no z-ordering, DOM order lets the back cards cover the front ones,
+  and the near-large-far-small three-dimensionality is voided on the spot
+- The marker block and the text layering are a pair: block `zIndex:0` + text `position:relative; zIndex:1`. Without
+  the relative on the text, the block covers the text (in a stacking context static elements are ordered after positioned ones)
+- The title's `white-space: nowrap` is a prerequisite for the marker block: the block's 0.14em outward extension on each side and the reverse clipping both assume the highlighted
+  phrase is in one line box. After a line break the block splits into two pieces across lines. When you change the character count of the highlighted phrase, change W in the leading-edge conversion in sync
+- The ring is a background layer but it keeps moving, so **do not stack a second moving thing on the ring** (particles, sweep light, gradient
+  breathing). With one continuous motion already in play, a second makes the frame unreadable in terms of primary and secondary
+- Division of labor with `carousel-3d`: that card is real 3D (`rotateY + translateZ` + backface-hidden),
+  cards rotate to the back of the ring, suited to loop-friendly pure display; this card is a 2D elliptical fake depth, with cards always facing the viewer,
+  suited to an opener of "ring as the base + a foreground title". For flipping cards use the former, for a title that holds down use the latter
+- The demo's eight cards are original generic DOM placeholders (dark product cards + a single fluorescent accent color, with card shadow/light-dark varying with depth), containing no product screenshots;
+  when landing, replace the whole block with your own shot card components or real page screenshots, and not one line of the ring's grammar needs to change
+
+## Reference implementation
 demos/opening/orbit-ring-title-open/
-（OrbitRingTitleOpen.tsx）
+(OrbitRingTitleOpen.tsx)

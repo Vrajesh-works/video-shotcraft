@@ -6,21 +6,21 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import type { ExportError } from "./src/export-errors";
 
-// @proj = 外部成片工程源码（本机经 workbench/proj 符号链接接入，不进库；scripts/open.mjs 负责链接）。
-// 未链接时自动落到 proj-stub 降级实现：工程可构建可运行，素材 tab 显示接入提示。
-// @demos = 仓库 demos/（相对符号链接 demosrc，进库）——158 张镜头卡的 demo 源码直接当动效库。
-// preserveSymlinks 让两者按虚拟路径解析，其 'react'/'remotion' 裸导入
-// 落到本工程 node_modules（避免双实例）；src/proj.d.ts 让 tsc 不检查外部源码。
+// @proj = external film project source (linked on this machine through the workbench/proj symlink, not committed; scripts/open.mjs creates the link).
+// When nothing is linked it falls back to the proj-stub implementation: the project still builds and runs, and the Media tab shows a hint on how to connect one.
+// @demos = the repo demos/ folder (through the relative symlink demosrc, committed): the demo source of every shot card is used directly as the motion library.
+// preserveSymlinks makes both resolve by virtual path, so their bare 'react'/'remotion' imports
+// land in this project node_modules (avoiding two instances); src/proj.d.ts keeps tsc from checking the external source.
 const root = fileURLToPath(new URL(".", import.meta.url));
-// 工程链接了但没写 src/workbench.ts 清单时也回退到 stub（工作台只 import @proj/workbench 这一个模块）
+// A linked project without a src/workbench.ts manifest also falls back to the stub (the workbench imports only the single module @proj/workbench)
 const proj = existsSync(path.join(root, "proj", "workbench.ts")) ? "proj" : "proj-stub";
 
-/** 导出成片：dev server 内起 Remotion CLI 渲染，
- *  前端 POST /api/export 提交工程 JSON，轮询 GET /api/export/:id 取进度。 */
+/** Film export: the dev server starts the Remotion CLI to render,
+ *  the frontend POSTs the project JSON to /api/export and polls GET /api/export/:id for progress. */
 type ExportJob = {
   status: "running" | "done" | "error";
   progress: number; // 0..1
-  output: string; // 相对 workbench 的输出路径
+  output: string; // output path relative to workbench
   lastLine: string;
   logTail: string[];
   error?: ExportError;
@@ -33,7 +33,7 @@ const renderExportPlugin = (): Plugin => {
   return {
     name: "wb-render-export",
     configureServer(server) {
-      // 每个任务结束（成功/失败/同步失败）都即时删除 props 文件；启动时清掉历史残留
+      // Delete the props file as soon as each job ends (success / failure / synchronous failure); leftovers from earlier runs are cleaned at startup
       const exportsDir = path.join(root, "exports");
       if (existsSync(exportsDir)) {
         for (const f of readdirSync(exportsDir)) {
@@ -48,7 +48,7 @@ const renderExportPlugin = (): Plugin => {
         };
         const sub = (req.url ?? "/").split("?")[0];
 
-        // POST /api/export —— 提交渲染
+        // POST /api/export: submit a render
         if (req.method === "POST" && (sub === "/" || sub === "")) {
           if ([...jobs.values()].some((j) => j.status === "running")) {
             send(409, { error: { code: "alreadyRunning" } satisfies ExportError });
@@ -70,7 +70,7 @@ const renderExportPlugin = (): Plugin => {
             mkdirSync(outDir, { recursive: true });
             const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
             const safeName =
-              (project.name ?? "工程").replace(/[^\w一-龥·-]+/g, "_").slice(0, 40) || "工程";
+              (project.name ?? "project").replace(/[^\p{L}\p{N}_·-]+/gu, "_").slice(0, 40) || "project";
             const output = `exports/${safeName}-${stamp}.mp4`;
             const propsFile = path.join(outDir, `.props-${id}.json`);
             writeFileSync(propsFile, JSON.stringify({ project, renderExact: true }));
@@ -90,17 +90,17 @@ const renderExportPlugin = (): Plugin => {
               for (const line of lines) {
                 job.lastLine = line.trim();
                 job.logTail = [...job.logTail, line.trim()].slice(-40);
-                // Remotion CLI 进度形如 "Rendered 123/5544"，取最后一处 a/b
+                // Remotion CLI progress looks like "Rendered 123/5544"; take the last a/b
                 const m = [...line.matchAll(/(\d+)\/(\d+)/g)].pop();
                 if (m && Number(m[2]) > 0) job.progress = Number(m[1]) / Number(m[2]);
               }
             };
 
-            // Remotion 静态服务器默认拒绝服务符号链接（lstat 到 symlink 一律 404），
-            // 而 public/ 下全是指向成片工程 / 仓库素材库的符号链接——渲染前先解引用同步成
-            // 真实文件目录，再用 --public-dir 指过去。cardpreviews 仅 UI 用，排除。
+            // The Remotion static server refuses to serve symlinks by default (an lstat that finds a symlink is always a 404),
+            // and public/ is full of symlinks to the film project / repo media library, so before rendering dereference and sync it into
+            // a real directory and point --public-dir at it.
             const renderPublic = path.join(root, ".render-public");
-            // Windows 无 rsync：改用 fs.cpSync 做同等的「解引用同步」（dereference 展开符号链接）
+            // Windows has no rsync: use fs.cpSync for the same "dereferencing sync" (dereference expands symlinks)
             const syncErr = (() => {
               try {
                 rmSync(renderPublic, { recursive: true, force: true });
@@ -108,7 +108,8 @@ const renderExportPlugin = (): Plugin => {
                 cpSync(path.join(root, "public"), renderPublic, {
                   recursive: true,
                   dereference: true,
-                  filter: (src: string) => path.basename(src) !== "cardpreviews",
+                  // An explicit filter keeps cpSync on its JS path, which reports broken symlinks instead of skipping them silently
+                  filter: () => true,
                 });
                 return null;
               } catch (e) {
@@ -124,8 +125,8 @@ const renderExportPlugin = (): Plugin => {
               return;
             }
             {
-              // Windows 上 .bin/remotion 是 shell 脚本，直接 spawn 会 ENOENT；
-              // 统一走 node + CLI 的 JS 入口，跨平台可靠。
+              // On Windows .bin/remotion is a shell script and spawning it directly gives ENOENT;
+              // go through node plus the JS entry of the CLI, which is reliable across platforms.
               const cliEntry = path.join(root, "node_modules", "@remotion", "cli", "remotion-cli.js");
               const child = spawn(
                 process.execPath,
@@ -149,12 +150,12 @@ const renderExportPlugin = (): Plugin => {
               child.stdout.on("data", onChunk);
               child.stderr.on("data", onChunk);
               child.on("close", (code) => {
-                dropProps(); // Remotion CLI 启动时已读完 props，成功失败都不再需要
+                dropProps(); // the Remotion CLI has already read the props at startup, so they are not needed after success or failure
                 if (job.error?.code === "spawnFailed") return;
                 job.status = code === 0 ? "done" : "error";
                 if (code === 0) job.progress = 1;
                 else {
-                  // 把最有信息量的错误行顶到 UI（否则 lastLine 常是堆栈尾行）
+                  // Put the most informative error line in the UI (lastLine is often the tail of a stack trace)
                   const err = job.logTail.find((l) => l.includes("Error"));
                   if (err) job.lastLine = err;
                   job.error = { code: "renderFailed", details: job.lastLine || undefined };
@@ -166,14 +167,14 @@ const renderExportPlugin = (): Plugin => {
           return;
         }
 
-        // GET /api/export/:id —— 查进度
+        // GET /api/export/:id: query progress
         const m = sub.match(/^\/([a-z0-9]+)(\/reveal)?$/);
         const job = m ? jobs.get(m[1]) : undefined;
         if (!job) {
           send(404, { error: { code: "notFound" } satisfies ExportError });
           return;
         }
-        // POST /api/export/:id/reveal —— Finder 里显示成片
+        // POST /api/export/:id/reveal: show the film in Finder
         if (req.method === "POST" && m![2]) {
           if (process.platform === "darwin") spawn("open", ["-R", path.join(root, job.output)]);
           send(200, { ok: true });
@@ -187,12 +188,12 @@ const renderExportPlugin = (): Plugin => {
 
 export default defineConfig({
   plugins: [react(), renderExportPlugin()],
-  // 5198：与 video-talkcraft 的工作台（5199）错开，两边可同时开
+  // 5198: fixed port (strict) so the URL printed by open.mjs is always valid
   server: { port: 5198, strictPort: true },
   resolve: {
     preserveSymlinks: true,
     alias: { "@proj": path.join(root, proj), "@demos": path.join(root, "demosrc") },
   },
-  // 外部工程 / demo 源码经符号链接进来，依赖预构建要认得它们的裸导入
+  // External project / demo source arrives through symlinks, so dependency pre-bundling must recognise their bare imports
   optimizeDeps: { include: ["react", "react-dom", "remotion", "@remotion/motion-blur"] },
 });

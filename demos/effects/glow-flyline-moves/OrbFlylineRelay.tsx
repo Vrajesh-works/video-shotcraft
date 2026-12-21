@@ -1,35 +1,35 @@
-// orb-flyline-relay｜光斑飞线接力——氛围层（光斑）与事件层（飞线）同帧共振：飞线落点那一帧，
-// 节点背后的光斑一起涨亮一拍，背景给前景"搭腔"。
+// orb-flyline-relay: light spot flyline relay: the ambient layer (light spots) and the event layer (flylines) resonate on the same frame: on the frame a flyline lands,
+// the light spot behind the node surges brighter for a beat, the background "answering" the foreground.
 //
-// 第二轮重设计（午夜接力 · 三颗玻璃节点）：
-// - look = midnight（深蓝夜 · 电光蓝 · 青）。三张灰卡换成 video-shotcraft 出片流程的三颗 240px 玻璃节点
-//   「Brief → Storyboard → Ship」（品牌轮由语音 AI「Tessel」的 Listen → Understand → Act 换来），横向起伏排布（中间高、两边低），飞线是节点之间的
-//   一跳一跳的弧——读作"接力"而不是连线图。每颗节点背后各有一团 720–820px 的光斑（电光蓝 / 青 / 堇蓝），
-//   连同节点一起轻微漂移。
-// - 共振（组合命门）：飞线落点帧 = 节点点亮帧 = 背后光斑 surge 起点帧（同一个常量），光斑 5f 涨到
-//   1+1.6 倍亮度并放大 12%、15f 消散；节点同帧描边脉冲 + 一圈冲击环。错开 ≥2f 就读不出"搭腔"。
-// - 飞线：白芯 + 青蓝两层辉光，亮头领跑带彗尾，生长曲线起步蓄力、进站减速；到站 4f 后整条线 14f 消散
-//   成一串细点虚线（能量已经交出去，只留下路径），与 flyline-arc 的"常驻线"区分。
-// - 收束：C 点亮后 72px 标题「Say it once. video-shotcraft does the rest.」逐词升起（品牌名用青色），
-//   光斑 110–140f out-sine 收敛冻结，末 25f 真静止。
-// - 镜头：全程 1→1.04 极缓推进，焦点随接力从 A 漂到 C（起止无速度突变）。
+// Second-round redesign (midnight relay, three glass nodes):
+// - look = midnight (deep blue night, electric blue, cyan). The three gray cards are replaced by three 240px glass nodes of the vmotion film workflow
+//   "Brief -> Storyboard -> Ship" (the brand round swapped in for the voice AI "Tessel" Listen -> Understand -> Act), laid out horizontally with undulation (middle high, sides low), and the flylines are hop-by-hop
+//   arcs between the nodes, reading as a "relay" rather than a connection diagram. Behind each node sits a 720-820px light spot (electric blue / cyan / violet-blue),
+//   drifting slightly along with the nodes.
+// - Resonance (the key to the composition): flyline landing frame = node lit frame = surge start frame of the light spot behind it (one shared constant), the light spot rises in 5f to
+//   1+1.6 times brightness and scales up 12%, dissipating over 15f; on the same frame the node gets an outline pulse + a ring of impact. Offset by >= 2f and the "answering" is no longer readable.
+// - Flyline: white core + two layers of cyan-blue glow, bright head leading with a comet tail, growth curve with a wind-up at the start and deceleration into the station; 4f after arrival the whole line dissipates over 14f
+//   into a row of fine dotted dashes (the energy has been handed over, only the path remains), distinguishing it from flyline-arc's "persistent line".
+// - Wrap-up: after C lights up a 72px headline "Say it once. vmotion does the rest." rises word by word (the brand name in cyan),
+//   the light spots converge and freeze with out-sine over 110-140f, and the last 25f are truly still.
+// - Camera: 1->1.04 very slow push-in throughout, the focus drifts from A to C with the relay (no velocity jumps at start or end).
 //
-// 时间表（30fps，共 165f）：
-//   0–20     光斑亮起，三颗节点错峰升起（0 / 4 / 8f）；A 10f 点亮（自带光斑）
-//   22–48    线 1 A→B（26f）
-//   48       B 点亮 = B 光斑 surge（同帧）
-//   58–82    线 2 B→C（24f）
-//   82       C 点亮 = C 光斑 surge（同帧）
-//   92–122   标题逐词升起；两条线已消散为细点虚线
-//   110–140  光斑漂移 out-sine 收敛冻结
-//   140–165  真静止 hold
+// Timeline (30fps, 165f total):
+//   0-20     light spots light up, three nodes rise staggered (0 / 4 / 8f); A lights at 10f (with its own light spot)
+//   22-48    line 1 A->B (26f)
+//   48       B lights = B light spot surge (same frame)
+//   58-82    line 2 B->C (24f)
+//   82       C lights = C light spot surge (same frame)
+//   92-122   headline rises word by word; both lines have dissipated into fine dotted dashes
+//   110-140  light spot drift converges and freezes with out-sine
+//   140-165  truly still hold
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, bezier, mix, ramp } from '../../_fixtures/Polish';
 import { LOOKS, Stage, TextReveal, alpha, type } from '../../_fixtures/Look';
 import { BRAND } from '../../_fixtures/Brand';
 
-export const ORB_FLYLINE_RELAY_DURATION = 165; // 5.5s：动作 f98 前结束、光斑 f140 冻结、末 25f 真静止
+export const ORB_FLYLINE_RELAY_DURATION = 165; // 5.5s: action ends before f98, light spots freeze at f140, the last 25f truly still
 
 const L = LOOKS.midnight;
 const TAU = Math.PI * 2;
@@ -48,14 +48,14 @@ const h = (n: number) => {
 };
 const grow = bezier(0.45, 0, 0.2, 1);
 
-// 漂移时间：0–110 同速，110–140 out-sine 收敛（起始斜率 = 1），之后冻结
+// Drift time: 0-110 at the same speed, 110-140 out-sine convergence (initial slope = 1), frozen after that
 const T0 = 110, TS = 30;
 const drift = (f: number) => (f <= T0 ? f : T0 + (2 * TS / Math.PI) * Math.sin((Math.PI / 2) * Math.min(1, (f - T0) / TS)));
 
-// ───────────── 节点 ─────────────
+// ───────────── Nodes ─────────────
 const R = 120;
-const LIT_B = 48; // 线 1 落点 = B 点亮 = B 光斑 surge
-const LIT_C = 82; // 线 2 落点 = C 点亮 = C 光斑 surge
+const LIT_B = 48; // line 1 landing = B lit = B light spot surge
+const LIT_C = 82; // line 2 landing = C lit = C light spot surge
 
 type NodeDef = { x: number; y: number; label: string; sub: string; litAt: number; inAt: number; orb: string; orbSize: number; seed: number; icon: React.ReactNode };
 const ICON_STROKE = { fill: 'none', strokeWidth: 7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -74,7 +74,7 @@ const NODES: NodeDef[] = [
   },
 ];
 
-// 涨亮一拍：5f out 起升，15f 消散
+// Surge for a beat: 5f out rise, 15f dissipation
 const surge = (f: number, at: number) => (f < at ? 0 : f <= at + 5 ? ramp(f, at, 5, EASE.out) : 1 - ramp(f, at + 5, 15, EASE.swift));
 
 const edge = (n: NodeDef, deg: number): Pt => ({ x: n.x + R * Math.cos((deg * Math.PI) / 180), y: n.y + R * Math.sin((deg * Math.PI) / 180) });
@@ -94,8 +94,8 @@ const Flyline: React.FC<{ f: number; ln: typeof LINES[number] }> = ({ f, ln }) =
   if (f < start) return null;
   const e = grow(Math.min(1, (f - start) / dur));
   const growing = f < start + dur;
-  const fade = 1 - ramp(f, start + dur + 4, 14, EASE.swift); // 到站 4f 后整条消散
-  const dots = ramp(f, start + dur + 6, 14, EASE.out); // 留下细点虚线路径
+  const fade = 1 - ramp(f, start + dur + 4, 14, EASE.swift); // the whole line dissipates 4f after arrival
+  const dots = ramp(f, start + dur + 6, 14, EASE.out); // leaves a fine dotted-dash path
   const pts: Pt[] = [];
   const n = Math.max(2, Math.ceil(e * N) + 1);
   for (let i = 0; i < n; i++) pts.push(bez(p0, p1, p2, p3, Math.min(i / N, e)));
@@ -141,7 +141,7 @@ const Node: React.FC<{ f: number; n: NodeDef; ox: number; oy: number }> = ({ f, 
   const c = n.orb;
   return (
     <div style={{ position: 'absolute', left: 0, top: 0, opacity: enter }}>
-      {/* 冲击环 */}
+      {/* Impact ring */}
       {ring > 0 && ring < 1 && (
         <div style={{
           position: 'absolute', left: x, top: y, width: 0, height: 0,
@@ -153,7 +153,7 @@ const Node: React.FC<{ f: number; n: NodeDef; ox: number; oy: number }> = ({ f, 
           }} />
         </div>
       )}
-      {/* 玻璃节点 */}
+      {/* Glass nodes */}
       <div style={{
         position: 'absolute', left: x - R, top: y - R, width: 2 * R, height: 2 * R, borderRadius: '50%',
         background: `radial-gradient(circle at 50% 28%, ${alpha('#2a3a66', 0.92)} 0%, ${alpha('#121a30', 0.94)} 62%, ${alpha('#0b1122', 0.96)} 100%)`,
@@ -164,7 +164,7 @@ const Node: React.FC<{ f: number; n: NodeDef; ox: number; oy: number }> = ({ f, 
           <g stroke={lit > 0.5 ? '#ffffff' : L.ink3} style={{ filter: lit > 0.5 ? `drop-shadow(0 0 10px ${alpha(c, 0.8)})` : undefined }}>{n.icon}</g>
         </svg>
       </div>
-      {/* 标签 */}
+      {/* Labels */}
       <div style={{ position: 'absolute', left: x - 260, width: 520, top: y + R + 34, textAlign: 'center' }}>
         <div style={{ ...type(52, 650), color: lit > 0.5 ? L.ink : L.ink3 }}>{n.label}</div>
         <div style={{ ...type(32, 450), color: lit > 0.5 ? L.ink2 : alpha(L.ink3, 0.7), marginTop: 10, ...(n.label === 'Ship' ? { fontFamily: FONT.mono, letterSpacing: '0em' } : null) }}>{n.sub}</div>
@@ -180,7 +180,7 @@ export const OrbFlylineRelay: React.FC = () => {
   const fx = mix(700, 1200, ramp(f, 10, 100, EASE.smooth));
   const orbIn = 0.3 + 0.7 * ramp(f, 0, 20, EASE.out);
 
-  // 节点与光斑一起轻漂（节点漂得少 = 视差：光斑在后）
+  // Nodes and light spots drift slightly together (nodes drift less = parallax: light spots are behind)
   const offs = NODES.map((n) => {
     const a = h(n.seed * 7 + 1) * TAU, b = h(n.seed * 7 + 2) * TAU;
     return {
@@ -188,14 +188,14 @@ export const OrbFlylineRelay: React.FC = () => {
     };
   });
 
-  const nodeOffs = offs.map((o) => ({ ox: o.ox * 0.22, oy: o.oy * 0.22 })); // 节点只漂 22%：光斑在后、节点在前的视差
+  const nodeOffs = offs.map((o) => ({ ox: o.ox * 0.22, oy: o.oy * 0.22 })); // nodes drift only 22%: light spots behind and nodes in front give parallax
 
   return (
     <AbsoluteFill style={{ background: L.bg[2] }}>
       <Stage look={L} keyLight={{ x: 0.5, y: -0.05 }} fill={null} intensity={0.8} />
 
       <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: `${fx}px 470px` }}>
-        {/* 光斑：每颗节点背后一团；点亮后常亮，落点帧同帧 surge */}
+        {/* Light spots: one behind each node; always lit after lighting, surging on the same frame at the landing frame */}
         {NODES.map((n, i) => {
           const s = surge(f, n.litAt);
           const base = n.litAt <= 10 ? 0.4 + 0.6 * ramp(f, n.litAt, 10, EASE.out) : 0.35 + 0.65 * ramp(f, n.litAt, 8, EASE.out);
@@ -218,7 +218,7 @@ export const OrbFlylineRelay: React.FC = () => {
               <stop offset="100%" stopColor={alpha(L.accent, 0)} />
             </radialGradient>
           </defs>
-          {/* 飞线坐标跟随节点漂移：端点按节点偏移整体平移 */}
+          {/* Flyline coordinates follow the node drift: endpoints shift with the node offsets */}
           {LINES.map((ln, i) => {
             const a = nodeOffs[i], b = nodeOffs[i + 1];
             const shift = (p: Pt, w: number) => ({ x: p.x + mix(a.ox, b.ox, w), y: p.y + mix(a.oy, b.oy, w) });
@@ -230,7 +230,7 @@ export const OrbFlylineRelay: React.FC = () => {
         {NODES.map((n, i) => <Node key={i} f={f} n={n} ox={nodeOffs[i].ox} oy={nodeOffs[i].oy} />)}
       </AbsoluteFill>
 
-      {/* 收束标题（不随镜头推进，稳在画面下缘） */}
+      {/* Closing headline (does not move with the camera push, sits steady at the lower edge of the frame) */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 862, textAlign: 'center' }}>
         <TextReveal text={`Say it once. ${BRAND.name} does the rest.`} by="word" variant="rise" start={92} each={18} gap={3.5}
           style={{ ...type(72, 700), color: L.ink }}

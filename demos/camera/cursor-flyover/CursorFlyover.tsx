@@ -1,40 +1,40 @@
-// cursor-flyover — 光标导游的四站巡览（第二轮重设计）
-// 手法不变：整页俯瞰 → 相机依次飞到四个功能区特写，光标同步到位指点、点击并留下涟漪，界面即时响应。
+// cursor-flyover: a four-stop tour guided by a cursor (second-round redesign)
+// The move is unchanged: overview of the whole page → the camera flies in turn to close-ups of four feature areas, the cursor arrives in sync to point, click and leave a ripple, and the interface responds immediately.
 //
-// 设计决定
-// - look：porcelain（冷白 + 钴蓝，SaaS 交互演示）。产品是 video-shotcraft 的工作台总览，按 1:1 原生排版画在
-//   2400×1500 的世界画布上（不再是 480×270 设计坐标放大），俯瞰 0.66x 是全貌、特写 1.3x 字号 ≥40px 可读。
-// - 只留讲清手法的四个模块，每个都有一次"点了就有反应"的交互：
-//   ① Frames rendered：分段控件点 90D → 大数字换档（旧值上滑淡出、新值从线下升起）+ 12 根柱子错峰弹到新高度
-//   ② Shot previews：点曲线上的数据点 → 引导线下落、数据点放大、tooltip 过冲弹出
-//   ③ Release flags：点开关 → 滑块弹簧滑过去、轨道染钴蓝、灰度进度条 0→25% 走起
-//   ④ Top shots：点第二行 → 行底染色 + 左侧强调条 + 勾选框描出对勾
-//   最后相机拉回俯瞰，四处状态同时在场——尾帧是一张"巡览结束"的全家福海报。
-// - 光标是"手"，相机是"眼"：光标先走（swift 16f，一条轻弧），相机晚 2f 起步、晚 6f 落定（smooth 20f），
-//   光标在目标上"瞄"一拍再按下（3f 缩到 0.84，过冲回弹）；途中相机额外拉远 ~8% 再推回（hop），
-//   按屏幕速度加方向性运动模糊。光标逐帧按 1/s 反缩放，屏幕上恒为 40px。
+// Design decisions
+// - look: porcelain (cool white + cobalt blue, a SaaS interaction demo). The product is vmotion's workbench overview, drawn 1:1 in native layout on a
+//   2400×1500 world canvas (no longer scaled up from 480×270 design coordinates), overview at 0.66x shows the whole thing, close-ups at 1.3x have type >=40px and are readable.
+// - Only the four modules that explain the move are kept, each with one "click and it reacts" interaction:
+//   1. Frames rendered: click 90D on the segmented control → the big number changes gear (old value slides up and fades, new value rises from below the line) + 12 bars bounce to their new heights staggered
+//   2. Shot previews: click a data point on the curve → guide line drops, the data point grows, the tooltip pops out with overshoot
+//   3. Release flags: click the switch → the thumb slides over with a spring, the track turns cobalt, a gray progress bar runs 0→25%
+//   4. Top shots: click the second row → row background tints + a left accent bar + the checkbox draws its check mark
+//   Finally the camera pulls back to the overview, with all four states present at once: the last frame is a "tour finished" family-photo poster.
+// - The cursor is the "hand", the camera is the "eye": the cursor goes first (swift 16f, a light arc), the camera starts 2f later and settles 6f later (smooth 20f),
+//   the cursor "aims" on the target for a beat before pressing (3f shrinking to 0.84, overshoot bounce); en route the camera additionally pulls back ~8% and returns (hop),
+//   with directional motion blur by screen speed. The cursor is inversely scaled by 1/s each frame, so it stays 40px on screen.
 //
-// 时间表（30fps，240f = 8s）
-//   0–22     俯瞰：整台 0.62→0.66 缓推落定，光标在画面中央
-//   22–66    第 1 站：22 光标起步 / 24–44 相机飞行 / 44 按下 / 46 起界面响应 / 停留到 66
-//   66–110   第 2 站（同结构，各 +44f）
-//   110–154  第 3 站
-//   154–198  第 4 站
-//   198–222  拉回俯瞰（smooth 24f），四处状态同框
-//   222–239  hold：极缓推近 1%
+// Timeline (30fps, 240f = 8s)
+//   0-22     Overview: the whole thing eases in 0.62→0.66 and settles, cursor at the center of the frame
+//   22-66    Stop 1: 22 cursor starts / 24-44 camera flight / 44 press / 46 interface starts responding / dwell until 66
+//   66-110   Stop 2 (same structure, +44f each)
+//   110-154  Stop 3
+//   154-198  Stop 4
+//   198-222  Pull back to the overview (smooth 24f), four states in the same frame
+//   222-239  hold: very slow 1% push-in
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, SpeedBlur, bezier, mix, ramp, softShadow } from '../../_fixtures/Polish';
 import { LOOKS, Stage, alpha, springAt, type } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const CURSOR_FLYOVER_DURATION = 240; // 8s @30fps
 
 const L = LOOKS.porcelain;
 const ACC = L.accent;
-const UP = '#0f9d76'; // 正向涨幅（accent2 压暗一档，白底上够对比）
+const UP = '#0f9d76'; // positive growth (accent2 darkened one notch, enough contrast on white)
 
-// ───────── 世界布局（px） ─────────
+// ───────── World layout (px) ─────────
 const WW = 2400, WH = 1500;
 const MOD = {
   rev: { x: 60, y: 150, w: 1120, h: 640 },
@@ -44,19 +44,19 @@ const MOD = {
 };
 const center = (m: { x: number; y: number; w: number; h: number }) => ({ x: m.x + m.w / 2, y: m.y + m.h / 2 });
 
-// 折线：12 点，第 9 点是点击目标（模块内坐标）
+// Polyline: 12 points, the 9th point is the click target (module-local coordinates)
 const CH = { x: 64, y: 190, w: 992, h: 360 };
 const LY = [0.62, 0.55, 0.58, 0.46, 0.5, 0.4, 0.44, 0.33, 0.37, 0.24, 0.3, 0.18];
 const ptX = (i: number) => CH.x + (i / (LY.length - 1)) * CH.w;
 const ptY = (i: number) => CH.y + LY[i] * CH.h;
 const HOT = 9;
 
-// 四个点击目标（世界坐标）
+// The four click targets (world coordinates)
 const TARGETS = [
-  { x: MOD.rev.x + MOD.rev.w - 40 - 60, y: MOD.rev.y + 40 + 30 }, // 90D 分段
-  { x: MOD.users.x + ptX(HOT), y: MOD.users.y + ptY(HOT) }, // 数据点
-  { x: MOD.flags.x + MOD.flags.w - 64 - 46, y: MOD.flags.y + 196 + 31 }, // 第一行开关
-  { x: MOD.accts.x + 100, y: MOD.accts.y + 196 + 104 + 50 }, // 第二行勾选框
+  { x: MOD.rev.x + MOD.rev.w - 40 - 60, y: MOD.rev.y + 40 + 30 }, // 90D segment
+  { x: MOD.users.x + ptX(HOT), y: MOD.users.y + ptY(HOT) }, // data point
+  { x: MOD.flags.x + MOD.flags.w - 64 - 46, y: MOD.flags.y + 196 + 31 }, // first-row switch
+  { x: MOD.accts.x + 100, y: MOD.accts.y + 196 + 104 + 50 }, // second-row checkbox
 ];
 const CAMS = [
   { x: WW / 2, y: WH / 2 + 30, s: 0.66 },
@@ -65,14 +65,14 @@ const CAMS = [
   { ...center(MOD.flags), s: 1.3 },
   { ...center(MOD.accts), s: 1.3 },
 ];
-const LEG0 = 22; // 第 1 站光标起步
-const LEG = 44; // 每站周期
+const LEG0 = 22; // stop 1 cursor start
+const LEG = 44; // period per stop
 const legStart = (k: number) => LEG0 + k * LEG;
 const clickAt = (k: number) => legStart(k) + 22;
-const BACK = 198; // 拉回俯瞰
-const CAM_EASE = bezier(0.55, 0, 0.18, 1); // 起步干脆、落位很软
+const BACK = 198; // pull back to overview
+const CAM_EASE = bezier(0.55, 0, 0.18, 1); // crisp start, very soft landing
 
-// 相机（帧的纯函数，可取小数帧）
+// Camera (a pure function of frame, fractional frames allowed)
 const camAt = (f: number) => {
   let { x, y, s } = CAMS[0];
   s *= mix(0.94, 1, ramp(f, 0, 22, EASE.snappy));
@@ -89,7 +89,7 @@ const camAt = (f: number) => {
   return { x, y, s };
 };
 
-// 光标（世界坐标）：先于相机出发，轻弧线
+// Cursor (world coordinates): leaves ahead of the camera, a light arc
 const cursorAt = (f: number) => {
   let x = WW / 2 + 40, y = WH / 2 + 80;
   for (let k = 0; k < 4; k++) {
@@ -105,10 +105,10 @@ const cursorAt = (f: number) => {
   return { x, y };
 };
 
-// 点击后的界面响应进度
+// Interface response progress after the click
 const resp = (f: number, k: number, dur = 16, ease = EASE.snappy) => ramp(f, clickAt(k) + 2, dur, ease);
 
-// ───────── 模块外壳 ─────────
+// ───────── Module shell ─────────
 const Module: React.FC<{ m: { x: number; y: number; w: number; h: number }; title: string; meta: string; active: number; children: React.ReactNode }> = ({ m, title, meta, active, children }) => (
   <div style={{
     position: 'absolute', left: m.x, top: m.y, width: m.w, height: m.h, borderRadius: 28, background: L.surface, overflow: 'hidden',
@@ -127,10 +127,10 @@ const REV_BARS_B = [0.3, 0.38, 0.45, 0.42, 0.55, 0.62, 0.58, 0.7, 0.76, 0.82, 0.
 const Revenue: React.FC<{ f: number }> = ({ f }) => {
   const r = resp(f, 0);
   const seg = ['7D', '30D', '90D'];
-  const sel = ramp(f, clickAt(0), 8, EASE.snappy); // 分段滑块 30D → 90D
+  const sel = ramp(f, clickAt(0), 8, EASE.snappy); // segmented control thumb 30D → 90D
   return (
     <Module m={MOD.rev} title="Frames rendered" meta={sel > 0.5 ? 'Last 90 days' : 'Last 30 days'} active={r}>
-      {/* 分段控件：滑块平移 */}
+      {/* segmented control: thumb translates */}
       <div style={{ position: 'absolute', right: 40, top: 40, width: 360, height: 60, borderRadius: 16, background: L.surface2, border: `1.5px solid ${L.line}` }}>
         <div style={{ position: 'absolute', top: 5, left: 5 + mix(118, 236, sel), width: 114, height: 47, borderRadius: 12, background: '#ffffff', boxShadow: softShadow(3, { color: L.shadow }) }} />
         {seg.map((s, i) => (
@@ -140,7 +140,7 @@ const Revenue: React.FC<{ f: number }> = ({ f }) => {
           }}>{s}</div>
         ))}
       </div>
-      {/* 大数字换档 */}
+      {/* big number changes gear */}
       <div style={{ position: 'absolute', left: 60, top: 168, height: 170, width: 700, overflow: 'hidden' }}>
         {[{ v: '2.48M', p: -r }, { v: '7.31M', p: 1 - r }].map(({ v, p }, i) => (
           <div key={i} style={{
@@ -153,7 +153,7 @@ const Revenue: React.FC<{ f: number }> = ({ f }) => {
         position: 'absolute', right: 64, top: 236, height: 52, padding: '0 20px', borderRadius: 26, display: 'flex', alignItems: 'center', gap: 8,
         background: alpha(UP, 0.1), color: UP, ...type(30, 700),
       }}>▲ {r > 0.5 ? '24.6%' : '18.2%'}</div>
-      {/* 柱子：点击后错峰弹到新高度 */}
+      {/* bars: after the click they bounce staggered to the new height */}
       <div style={{ position: 'absolute', left: 64, right: 64, bottom: 64, height: 200, display: 'flex', alignItems: 'flex-end', gap: 18 }}>
         {REV_BARS_A.map((a, i) => {
           const sp = f < clickAt(0) + 2 ? 0 : springAt(f, clickAt(0) + 2 + i * 1.4, { damping: 15, stiffness: 190 });
@@ -203,14 +203,14 @@ const Users: React.FC<{ f: number }> = ({ f }) => {
         ))}
         <path d={`${LINE} L${CH.x + CH.w},${base} L${CH.x},${base} Z`} fill="url(#cf2-area)" />
         <path d={LINE} fill="none" stroke={ACC} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-        {/* 引导线自上而下落到底 */}
+        {/* guide line drops from top to bottom */}
         <line x1={hx} x2={hx} y1={hy} y2={hy + (base - hy) * guide} stroke={ACC} strokeWidth={2} strokeDasharray="6 6" opacity={0.8} />
         <circle cx={hx} cy={hy} r={9 + 7 * tip} fill="#ffffff" stroke={ACC} strokeWidth={5} />
         {['Sep 1', 'Sep 8', 'Sep 15', 'Sep 22', 'Sep 29'].map((m, i) => (
           <text key={m} x={CH.x + (i * CH.w) / 4} y={base + 48} fill={L.ink3} fontSize={24} fontFamily={FONT.sans} textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>{m}</text>
         ))}
       </svg>
-      {/* tooltip：过冲弹出 */}
+      {/* tooltip: pops out with overshoot */}
       <div style={{
         position: 'absolute', left: hx - 150, top: hy - 168, width: 300, height: 124, borderRadius: 20, padding: '20px 26px', boxSizing: 'border-box',
         background: L.ink, color: '#ffffff', boxShadow: softShadow(24, { color: L.shadow, strength: 1.4 }),
@@ -230,7 +230,7 @@ const Users: React.FC<{ f: number }> = ({ f }) => {
 const FLAGS = [
   { n: 'Beat-synced cuts', d: 'Snap every cut to the music grid' },
   { n: 'Film-grade SFX', d: 'Layer whooshes and hits per shot' },
-  { n: 'JianYing export', d: 'Open the edit as a JianYing draft' },
+  { n: 'Project export', d: 'Open the edit as a Project draft' },
 ];
 const Toggle: React.FC<{ on: number }> = ({ on }) => (
   <div style={{ position: 'relative', width: 92, height: 54, borderRadius: 27, background: on > 0.5 ? ACC : '#d5dbe6' }}>
@@ -266,7 +266,7 @@ const Flags: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// ④ Top shots（镜头卡 · 分类 · 本月渲染次数）
+// 4. Top shots (shot cards, category, renders this month)
 const ACCTS = [
   { n: 'Crash zoom', p: 'Camera', v: '4,280' },
   { n: 'Cursor flyover', p: 'Camera', v: '3,125' },
@@ -287,7 +287,7 @@ const Accounts: React.FC<{ f: number }> = ({ f }) => {
             borderTop: i && sel < 0.01 && i !== 2 ? `1.5px solid ${L.line}` : '1.5px solid transparent',
           }}>
             <div style={{ position: 'absolute', left: 0, top: 22, width: 6, height: 56, borderRadius: 3, background: ACC, transform: `scaleY(${sel.toFixed(3)})` }} />
-            {/* 勾选框 */}
+            {/* checkbox */}
             <div style={{
               position: 'absolute', left: 42, top: 32, width: 36, height: 36, borderRadius: 10, boxSizing: 'border-box',
               border: `2.5px solid ${sel > 0.3 ? ACC : '#c4cbd8'}`, background: sel > 0.3 ? ACC : '#ffffff',
@@ -308,7 +308,7 @@ const Accounts: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// 光标：macOS 式箭头（黑芯白边 + 两层影），屏幕恒为 40px
+// Cursor: macOS-style arrow (black core with white edge + two layers of shadow), constant 40px on screen
 const Cursor: React.FC<{ press: number }> = ({ press }) => (
   <svg viewBox="0 0 24 24" width={40} height={40} style={{
     position: 'absolute', left: -3, top: -2, overflow: 'visible',
@@ -330,7 +330,7 @@ export const CursorFlyover: React.FC = () => {
   const cur = cursorAt(frame);
   const cx = 960 + (cur.x - cam.x) * cam.s;
   const cy = 540 + (cur.y - cam.y) * cam.s;
-  // 按下：每站 clickAt 前 1.5f 压下、之后过冲回弹
+  // press: pressed 1.5f before each stop's clickAt, then overshoots and bounces back
   let press = 0;
   let ripple = -1;
   for (let k = 0; k < 4; k++) {
@@ -348,15 +348,15 @@ export const CursorFlyover: React.FC = () => {
           transform: `translate(${(960 - cam.x * cam.s).toFixed(2)}px, ${(540 - cam.y * cam.s).toFixed(2)}px) scale(${cam.s.toFixed(5)})`,
           opacity: intro,
         }}>
-          {/* 应用窗口底板 */}
+          {/* app window base plate */}
           <div style={{
             position: 'absolute', left: -40, top: -30, width: WW + 80, height: WH + 60, borderRadius: 48,
             background: `linear-gradient(180deg, #f4f7fb, #edf1f7)`, border: `1.5px solid ${L.line}`,
             boxShadow: `inset 0 2px 0 #ffffff, ${softShadow(40, { color: L.shadow, strength: 1.2 })}`,
           }} />
-          {/* 顶栏 */}
+          {/* top bar */}
           <div style={{ position: 'absolute', left: 60, top: 36, right: 60, height: 76, display: 'flex', alignItems: 'center' }}>
-            <ShotcraftMark size={60} tone="light" />
+            <VmotionMark size={60} tone="light" />
             <div style={{ marginLeft: 18, fontFamily: BRAND.font, fontSize: 38, fontWeight: 700, letterSpacing: '0.03em', lineHeight: 1, color: BRAND.ink }}>{BRAND.name}</div>
             <div style={{ marginLeft: 72, display: 'flex', gap: 14 }}>
               {['Overview', 'Shots', 'Renders', 'Releases'].map((t, i) => (
@@ -374,7 +374,7 @@ export const CursorFlyover: React.FC = () => {
           <Accounts f={frame} />
         </div>
       </SpeedBlur>
-      {/* 点击涟漪 + 光标（屏幕空间，恒定尺寸） */}
+      {/* click ripple + cursor (screen space, constant size) */}
       {ripple >= 0 && (
         <div style={{
           position: 'absolute', left: cx - 40, top: cy - 40, width: 80, height: 80, borderRadius: 40,

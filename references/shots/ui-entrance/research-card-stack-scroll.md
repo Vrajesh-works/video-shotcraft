@@ -1,57 +1,42 @@
 ---
 name: research-card-stack-scroll
-一句话: 深色论文卡每 12 帧一张沿右下轴线飞入中心叠压，落位带 1 帧压缩，只有最上一张全清晰渲染标题+作者+摘要，下方卡按堆积深度递增模糊变暗只露标题条，背景横向 grid 同步下移做速度参照
-适用: "读了大量资料/处理了海量文档"的量级交代；研究类、检索类、批处理类产品的能力镜头
-时长: 约 4.8s（144f@30fps）
-能量: 中高（匀速高频，无爆发但持续压迫）
+summary: Dark paper cards fly into the center along a lower-right axis, one every 12 frames, and pile up, with a 1-frame squash on landing. Only the topmost card is rendered fully sharp with title + authors + abstract; the cards below get progressively blurrier and darker with pile depth, showing only a title bar, and the background horizontal grid moves down in sync as a speed reference.
+use_when: Establishing scale for "read a huge amount of material / processed a massive number of documents"; capability shots for research, retrieval and batch-processing products
+duration: about 4.8s (144f@30fps)
+energy: medium-high (constant high frequency, no burst but sustained pressure)
 ---
 
-## 意图
-要说的是"数量"，但一次给 13 张卡会读成一堵墙。改成流水线：卡一张一张进，每张都被
-读过（最上一张永远是全文渲染的那张），读完就沉进堆里变模糊。观众感受到的是持续不断
-的吞吐量，而不是一个静态的堆。背景 grid 同速下移是速度参照——没有它，堆积会读作
-"卡在原地缩小"。
+## Intent
+What it wants to say is "quantity", but giving 13 cards at once reads as a wall. Turned into an assembly line, cards enter one by one, each one gets read (the topmost is always the one with the full text rendered), and once read it sinks into the pile and blurs. The viewer feels a continuous throughput rather than a static pile. The background grid moving down at the same speed is a speed reference; without it the piling would read as "cards stuck in place and shrinking".
 
-## 动效核心
-- 时间轴用真实帧号而非归一化 t：内部 `F=144`，每张卡的本地时间 `e = t*144 - i*12`，
-  一切编排（入场、堆积、深度）都以 `PER=12` 帧为节拍单位写死
-- 入场是 6 帧短促动作：`seg(clamp((e+6)/6), 0, 1, E.outCubic)`——注意起点是 `e=-6`，
-  即卡在自己的节拍到达前 6 帧就开始飞，`translateY(-40→0)` + `scale(0.94→1)`
-- 落位 squash：`e ∈ [0, 1.6)` 时 y 轴 scale 额外乘 0.97，只压 1.6 帧——短到读不出是
-  变形，只读作"砸实了"
-- 堆积漂移：落位后 `drift = e/12*30`，每个节拍向下 30px、向右 `XOFF=9`px，形成微微
-  向右下的轴线；轴线的存在让 13 张卡不是同心叠放而是有厚度的一叠
-- 深度衰减：`depth = min(1, drift/(30*3))`——三个节拍内衰减到底，`blur(depth*4)` +
-  `brightness(1-depth*0.25)`；再往下 `(drift-30*3.2)/(30*1.6)` 把 opacity 拉到 0 回收
-- 焦点唯一：`focus = floor(f/12)`，只有 `i === focus` 的卡显示 body（作者行 + 4 条摘要
-  骨架），其余卡的 body 直接 `opacity:0` 只留标题——"正在读的那一张"永远只有一张
-- 背景 grid：`translateY((f/12*30*S) % 24)`，位移量与卡的 drift 用同一个 `GAP=30`
-  推导，所以 grid 与卡堆严格同速；对 24px 取模让它无缝循环
+## Motion core
+- The timeline uses real frame numbers rather than normalized t: internally `F=144`, each card's local time is `e = t*144 - i*12`, and all choreography (entrance, piling, depth) is hardcoded in units of the `PER=12` frame beat.
+- The entrance is a short 6-frame motion: `seg(clamp((e+6)/6), 0, 1, E.outCubic)`. Note the start is `e=-6`, that is, the card starts flying 6 frames before its own beat arrives, with `translateY(-40 to 0)` + `scale(0.94 to 1)`.
+- Landing squash: when `e` is in [0, 1.6), the y-axis scale is additionally multiplied by 0.97, pressing for only 1.6 frames, short enough not to read as a deformation and only as "slammed solid".
+- Pile drift: after landing `drift = e/12*30`, so each beat moves 30px down and `XOFF=9`px right, forming a slight lower-right axis. The existence of the axis makes the 13 cards a pile with thickness rather than concentric stacking.
+- Depth falloff: `depth = min(1, drift/(30*3))` decays fully within three beats, with `blur(depth*4)` + `brightness(1-depth*0.25)`; further down, `(drift-30*3.2)/(30*1.6)` pulls opacity to 0 for recycling.
+- Single focus: `focus = floor(f/12)`, and only the card where `i === focus` shows its body (author line + 4 abstract skeleton bars). The other cards' body is set directly to `opacity:0`, keeping only the title: there is always exactly one "card being read".
+- Background grid: `translateY((f/12*30*S) % 24)`. The offset is derived from the same `GAP=30` as the card drift, so the grid and the pile move at strictly the same speed; the modulo of 24px makes it loop without a seam.
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameters
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 节拍 | PER=12 帧/张，13 张 | 12f 是"紧但看得清"的下限；<8f 标题来不及读，>20f 量级感垮掉变成逐张展示 |
-| 入场行程 | 6 帧（outCubic），提前量 -6 帧 | 行程只有节拍的一半 → 每张在下一张来之前已经落定；行程 ≥ PER 时会有两张同时在飞 |
-| 入场位移/缩放 | `translateY(-40→0)`、`scale 0.94→1` | 40px 相对 96px 卡高是小幅——卡是"落进去"不是"飞进来"；缩放差只有 0.06，再大就读作弹窗 |
-| 落位压缩 | 1.6 帧，y 轴 ×0.97 | 3% 是刚好能感知的量；>6% 或时长 >3f 会看出橡皮变形 |
-| 堆积轴线 | 每节拍 y+30px、x+9px | 9/30 的比值决定轴线斜度；x 归零会变成正下方同心叠压，厚度感消失 |
-| 深度衰减 | `depth = drift/90`，blur 0→4px、brightness 1→0.75 | 90px（3 个节拍）内衰减完 → 画面里始终只有约 3 张是"半清晰"的；衰减距离拉长会让下方糊卡堆太厚，画面变脏 |
-| 回收窗 | `drift > 96px` 起淡出，48px 内到 0 | 回收太早会看到卡在画面中央消失；太晚 13 张全在场，DOM 与 blur 开销都上去 |
-| 内容坐标系 | 逻辑 420×250，整体 `scale(min(W/420, H/250))` | 所有像素值写在逻辑坐标系里，改画布尺寸不用重排；卡 296×96、字号 9.5px 都是逻辑值 |
+| Beat | PER=12 frames per card, 13 cards | 12f is the lower limit of "tight but legible"; below 8f the title cannot be read, above 20f the sense of scale collapses into card-by-card display |
+| Entrance travel | 6 frames (outCubic), lead -6 frames | Travel is half the beat, so each card has settled before the next arrives; with travel at or above PER two cards are in flight at once |
+| Entrance offset / scale | `translateY(-40 to 0)`, `scale 0.94 to 1` | 40px relative to a 96px card height is small: the card "drops in" rather than "flies in"; the scale difference is only 0.06, and more reads as a popup |
+| Landing squash | 1.6 frames, y-axis x0.97 | 3% is just perceptible; above 6% or longer than 3f it shows as rubber deformation |
+| Pile axis | Each beat y+30px, x+9px | The 9/30 ratio sets the axis slope; with x at zero it becomes concentric stacking straight down and the thickness feel vanishes |
+| Depth falloff | `depth = drift/90`, blur 0 to 4px, brightness 1 to 0.75 | Decays fully within 90px (3 beats), so only about 3 cards in the picture are ever "half sharp"; a longer decay distance makes the blurred pile below too thick and the picture dirty |
+| Recycle window | Fade-out starts at `drift > 96px`, reaching 0 within 48px | Recycling too early shows cards vanishing in the middle of the frame; too late and all 13 are present, raising DOM and blur cost |
+| Content coordinate system | Logical 420x250, whole thing `scale(min(W/420, H/250))` | All pixel values are written in the logical coordinate system, so changing the canvas size needs no re-layout; the 296x96 card and 9.5px font size are logical values |
 
-## 已知坑
-- 卡数与节拍是绑定的：`13 张 × 12 帧 = 156 帧 > F=144`，末两张在 t=1 时仍在入场途中，
-  末帧不是干净的静态。要做定格结尾，把卡数压到 `F/PER - 1` 以内（12 帧节拍下 ≤11 张）
-- `focus = floor(f/12)` 会超出卡数上界（f=144 时 focus=12，正好是最后一张）——加卡数
-  或改节拍后要确认 focus 不会长期指向不存在的索引，否则出现"没有任何一张是清晰的"
-- 全部时间常量都写死在 144 帧的假设上（`F=144`, `fr=f/F`）。改时长必须同时改 F，
-  否则节拍会随时长伸缩，12 帧的紧凑感丢失
-- 标题是 13 条真实感的论文标题占位、`preprint:24xx` 编号由索引生成，落地要换成项目
-  真实文档标题；`rand(i*5+k)` 生成的摘要骨架条宽度是确定性伪随机，不要换成 Math.random
-- 深色卡（`INK` 底 + `#2A2A2A` 描边）压在 `#FAFAFA` 浅底上是这套对比度的前提；卡色
-  改浅后 `brightness(0.75)` 的深度衰减几乎看不出来，需要改用 opacity 或灰度衰减
+## Known pitfalls
+- The card count and beat are bound: `13 cards x 12 frames = 156 frames > F=144`, so the last two cards are still entering at t=1 and the last frame is not a clean static. For a frozen ending, keep the card count within `F/PER - 1` (at most 11 at a 12-frame beat).
+- `focus = floor(f/12)` can exceed the card count upper bound (at f=144 focus=12, exactly the last card): after adding cards or changing the beat, confirm focus does not point at a nonexistent index for long, or you get "no card is sharp".
+- All time constants are hardcoded on the assumption of 144 frames (`F=144`, `fr=f/F`). Changing the duration must change F too, or the beat stretches with duration and the tight 12-frame feel is lost.
+- The titles are 13 realistic-looking paper title placeholders and the `preprint:24xx` numbers are generated from the index; for production replace them with the project's real document titles. The abstract skeleton bar widths generated by `rand(i*5+k)` are deterministic pseudo-random, so do not replace them with Math.random.
+- Dark cards (`INK` base + `#2A2A2A` outline) over a `#FAFAFA` light base are a precondition of this contrast. With lighter cards the depth falloff of `brightness(0.75)` is barely visible, and you need to switch to opacity or grayscale falloff.
 
-## 参考实现
+## Reference implementation
 demos/ui-entrance/research-card-stack-scroll/
-（ResearchCardStackScroll.tsx）
+(ResearchCardStackScroll.tsx)

@@ -1,398 +1,392 @@
-# pipeline — 八阶段制作流水线
+# pipeline: the eight-stage production pipeline
 
-八阶段，方向性问题不进昂贵的逐镜头阶段。
-实证细节来自多支已交付宣传片的复盘（模板片见 `template/`）。
+Eight stages, so that directional questions never enter the expensive shot-by-shot stages.
+Empirical details come from retrospectives on several delivered promo films (the template film is in `template/`).
 
-## 目录
+## Contents
 
-- 阶段 0：产品理解与执行约束
-- 阶段 1：视觉方向与 styleframe
-- 阶段 2：功能到镜头映射
-- 阶段 3：分镜与制作放行
-- 阶段 4：最终素材采集
-- 阶段 5：逐镜头实现
-- 阶段 6：声音设计
-- 阶段 7：独立终检与交付
+- Stage 0: Product understanding and execution constraints
+- Stage 1: Visual direction and styleframe
+- Stage 2: Feature-to-shot mapping
+- Stage 3: Storyboard and production release
+- Stage 4: Final asset capture
+- Stage 5: Shot-by-shot implementation
+- Stage 6: Sound design
+- Stage 7: Independent final review and delivery
 
-本文件是**自主自由创作**的完整流水线：阶段 0–3 的判断由 Agent 根据项目内容
-自主完成并记录，不逐阶段等待用户确认，然后连续进入阶段 4–7。用户已给出的
-用途、受众、功能、画幅、音频或数据要求都是硬约束。
+This file is the complete pipeline for **autonomous free creation**: the judgments of stages 0-3 are made and recorded by the Agent from the project content,
+without waiting for user confirmation at each stage, and it then continues straight into stages 4-7. The purpose, audience, features, aspect ratio,
+audio or data requirements the user has already given are hard constraints.
 
-直接使用 Ink Press 模板不进入本流水线，按 `template/TEMPLATE.md` 的原有替换
-流程执行；模板文档引用阶段 4 时只借用其中的素材采集方法。
+Using the Ink Press template directly does not go through this pipeline; follow the original replacement flow in `template/TEMPLATE.md`. When the template
+documents refer to stage 4, they borrow only its asset capture method.
 
-**共同创作从 `guided-free-creation.md` 进入本文件时，不要从头重跑。** 该流程
-已经完成并确认阶段 0–3；直接从阶段 4 最终素材采集继续，不重新询问或重新设计。
+**When co-creation enters this file from `guided-free-creation.md`, do not rerun from the start.** That flow
+has already completed and confirmed stages 0-3; continue directly from stage 4, final asset capture, without asking again or redesigning.
 
-两处执行原则（实战复盘已吸收）：
+Two execution principles (absorbed from real-project retrospectives):
 
-1. **最终设计 spec 与分镜共同构成制作放行。** 分镜表长在设计 spec 里
-   （`| # | 时间 | 镜头 | 关键动效 |` 四列）；确认放行不重新打开已确认的
-   业务或创意问题，只补实现必要的未决项。
-2. **验收贯穿全程，不是最后一个阶段。** 每个镜头任务以 `npx remotion still`
-   静帧肉眼验收收尾（产物按版本归档 `out/qa/`），每轮反馈修改后整片重渲。
-   阶段 7 只是把这套贯穿动作升级为对照 aesthetic-rules.md 的正式自检报告。
+1. **The final design spec and storyboard together form the production release.** The storyboard table lives in the design spec
+   (four columns `| # | Time | Shot | Key motion |`); confirming the release does not reopen business or creative questions
+   already confirmed, and only fills in open items needed for implementation.
+2. **Acceptance runs through the whole process and is not the last stage.** Every shot task ends with visual acceptance of a `npx remotion still`
+   still frame (outputs archived by version in `out/qa/`), and the whole film is re-rendered after each round of feedback edits.
+   Stage 7 only upgrades this running routine into a formal self-check report against aesthetic-rules.md.
 
-另注顺序弹性：styleframe 可以先用 HTML 与少量安全预检素材；重要的是**逐镜头
-实现开始前最终素材必须依据已定案的分镜采集**——素材方向错误拖到逐镜头阶段后
-才暴露，代价是整套场景报废。
-
----
-
-## 阶段 0：产品理解与执行约束
-
-在写视频代码或采集最终素材前，只读检查项目的定位、主要功能、页面状态、视觉
-tokens、启动方式和数据风险。根据项目证据和用户已有描述，生成产品简报与需求到
-执行决策表，明确用途、受众、核心卖点、必须展示功能、时长/画幅/语言、音频和
-数据口径对本片的实际影响。
-
-自主自由创作由 Agent 对缺省项作动态判断并写入设计 spec，不暂停要求用户确认。
-用户指定了 BGM 时，先按 `references/music-beat-sync.md` 分析节奏；未指定时由 Agent
-根据产品与发布场景在阶段 6 选型。公开演示数据可在确认其公开属性后使用；客户、
-个人、内部、密钥、实时或其他敏感数据一律先虚构、脱敏或冻结。
-
-**产出**：产品简报；需求到执行决策表；明确的数据与音频约束。
+A note on flexible ordering: the styleframe may first use HTML and a few safely pre-checked assets; what matters is that **before shot-by-shot
+implementation starts, the final assets must be captured according to the settled storyboard**. If an asset direction is wrong and only shows up
+after the shot-by-shot stage, the whole set of scenes is scrapped.
 
 ---
 
-## 阶段 1：视觉方向与 styleframe
+## Stage 0: Product understanding and execution constraints
 
-**目标**：用最便宜的产物锁定全片色板、字体、光感与运镜气质，
-让所有方向性争论发生在写第一行 Remotion 代码之前。
+Before writing video code or capturing final assets, do a read-only check of the project's positioning, main features, page states, visual
+tokens, launch method and data risks. From project evidence and what the user has already described, produce a product brief and a requirements-to-execution
+decision table, making clear how the purpose, audience, core selling points, must-show features, duration / aspect ratio / language, audio and
+data policy actually affect this film.
 
-**具体操作**：
+In autonomous free creation the Agent makes dynamic judgments on omitted items and writes them into the design spec, without pausing for user confirmation.
+When the user has specified a BGM, first analyze its rhythm per `references/music-beat-sync.md`; when not specified, the Agent
+chooses one at stage 6 according to the product and release scenario. Public demo data may be used once its public status is confirmed; customer,
+personal, internal, secret, live or other sensitive data must always be fictionalized, redacted or frozen first.
 
-1. 根据当前项目生成最多 3 个文字方向。每个方向附一组**动效性格 tokens**
-   （推导法见下方“品牌→动效参数”表），但不要把 Ink Press 作为固定选项。
-2. Agent 依据产品视觉、用途和受众自主选择最合适的方向，并把选择与取舍写入
-   设计 spec；不暂停等待用户选择。
-3. 对选定方向**不渲染视频、不写 Remotion 代码**，写一个纯 HTML/CSS
-   styleframe 页，包含 2–3 张 1920×1080 静态关键画面。
-4. 用 Playwright/Puppeteer 截图验证字体、色板、材质、构图、光感与信息密度；
-   缓动和运镜速度仍以 tokens、Gallery 样片或短运动测试判断。若已有严格品牌规范
-   或明确参考片，可记录理由后跳过 styleframe。
-5. 若用户给了参考片：下载后 ffmpeg 抽帧（`select=eq(n,…)` 抽 ~100 帧、
-   `tile=4x5` 拼 contact sheet），逐个动画/转场/特效做 motion breakdown，
-   写成"手法｜参考片实现｜取舍"三列表进设计 spec——**选择性适配，
-   不强行套用**。图片参考同理：它描述的是"某一类镜头"的感觉，
-   不是全片风格令。
+**Output**: product brief; requirements-to-execution decision table; clear data and audio constraints.
 
-**品牌→动效参数推导**。不凭手感挑 easing/时长，先把品牌放到两根轴上，
-再从最近的预设起步：
+---
 
-- **能量轴**：低（沉稳/premium/机构感）↔ 高（运动/startup/娱乐）——
-  决定时长、过冲、squash 幅度；
-- **调性轴**：严肃（金融/医疗/enterprise）↔ 活泼（消费/社交/儿童）——
-  决定路径曲直、次级动作多寡。产品视觉本身是证据（锐利几何形→工程感，
-  圆角+亮色→柔和活泼）；用户口述的品牌词覆盖视觉推断。
+## Stage 1: Visual direction and styleframe
 
-| 预设（品类） | 主时长@30fps | 入场 easing | 过冲 | squash |
+**Goal**: lock the whole film's color palette, typography, lighting and camera temperament with the cheapest artifact,
+so that every directional argument happens before the first line of Remotion code is written.
+
+**Steps**:
+
+1. From the current project, generate up to 3 text directions. Attach to each direction a set of **motion personality tokens**
+   (derivation method in the "brand to motion parameters" table below), but do not treat Ink Press as a fixed option.
+2. The Agent chooses the best-fitting direction on its own from the product visuals, purpose and audience, and writes the choice and trade-offs into the
+   design spec; it does not pause for the user to choose.
+3. For the selected direction **do not render video and do not write Remotion code**; write one pure HTML/CSS
+   styleframe page with 2-3 static 1920x1080 key frames.
+4. Verify typography, palette, materials, composition, lighting and information density by screenshots with Playwright/Puppeteer;
+   easing and camera speed are still judged from tokens, the shot cards' demos or a short motion test. If strict brand guidelines
+   or a clear reference film already exist, you may record the reason and skip the styleframe.
+5. If the user supplied a reference film: after downloading, extract frames with ffmpeg (`select=eq(n,...)` for about 100 frames,
+   `tile=4x5` to make a contact sheet), do a motion breakdown of each animation / transition / effect,
+   and write a three-column table "technique | reference film's implementation | adopt or drop" into the design spec: **selective adaptation,
+   no forced application**. The same goes for image references: they describe the feel of "one kind of shot",
+   not a film-wide style rule.
+
+**Brand-to-motion parameter derivation**. Do not choose easing / duration by feel; first place the brand on two axes,
+then start from the nearest preset:
+
+- **Energy axis**: low (calm / premium / institutional) to high (sports / startup / entertainment),
+  which decides duration, overshoot and squash amount;
+- **Tone axis**: serious (finance / medical / enterprise) to playful (consumer / social / kids),
+  which decides path straightness and the amount of secondary action. The product visuals themselves are evidence (sharp geometry means engineering feel,
+  rounded corners + bright colors mean soft and playful); brand words stated by the user override visual inference.
+
+| Preset (category) | Main duration @30fps | Entrance easing | Overshoot | squash |
 |---|---|---|---|---|
-| 专业信赖（fintech/enterprise/B2B）| ~21f | bezier(0,0,0.2,1) | 1.0 不弹 | 0 |
-| 精致高端（奢侈品/时尚）| ~48f | bezier(0.4,0,0.6,1) | ≤1.02 | 0 |
-| 活力大胆（体育/游戏/startup）| ~18f | bezier(0.16,1,0.3,1) | 1.12 | 0.25 |
-| 活泼愉悦（消费/社交）| ~27f | bezier(0.34,1.56,0.64,1) | 1.08 | 0.18 |
-| 平静关怀（健康/教育）| ~42f | ease-in-out 对称 | 1.0 | ≤0.04 |
-| 亲和友好（小微/社区）| ~26f | bezier(0.25,0.46,0.45,0.94) | 1.04 | 0.08 |
+| Professional trust (fintech / enterprise / B2B) | ~21f | bezier(0,0,0.2,1) | 1.0 no bounce | 0 |
+| Refined premium (luxury / fashion) | ~48f | bezier(0.4,0,0.6,1) | <=1.02 | 0 |
+| Energetic bold (sports / games / startup) | ~18f | bezier(0.16,1,0.3,1) | 1.12 | 0.25 |
+| Lively delight (consumer / social) | ~27f | bezier(0.34,1.56,0.64,1) | 1.08 | 0.18 |
+| Calm care (health / education) | ~42f | ease-in-out symmetric | 1.0 | <=0.04 |
+| Warm friendly (small business / community) | ~26f | bezier(0.25,0.46,0.45,0.94) | 1.04 | 0.08 |
 
-用法：定预设 → 按两轴微调 → tokens 写进设计 spec。自检两条：
-①用三个词描述成片动效，与品牌词对得上吗；②同一套 tokens 必须同时管
-入场/转场/hold 节奏——一个品牌一种动效嗓音，混用两套读作拼盘。
-注意预设值与库内硬判例冲突时判例赢：落地要弹的场合 y1 必须 >1，
-"专业信赖不弹"指的是无落地隐喻的淡入/推移类动作。
+Usage: pick the preset, fine-tune along the two axes, and write the tokens into the design spec. Two self-checks:
+(1) describe the finished film's motion in three words: do they match the brand words; (2) the same set of tokens must govern
+entrances, transitions and hold rhythm: one brand, one motion voice, and mixing two sets reads as a patchwork.
+Note that when a preset value conflicts with a hard precedent in the library, the precedent wins: where a landing must bounce, y1 must be >1,
+and "professional trust does not bounce" refers to fade / slide actions that carry no landing metaphor.
 
-**产出**：选定方向的 styleframe；色板/字体/光感 tokens + 动效性格 tokens；
-（有参考片时）motion breakdown 表。
+**Output**: a styleframe for the selected direction; palette / typography / lighting tokens + motion personality tokens;
+(when a reference film exists) the motion breakdown table.
 
-**常见坑**：
+**Common pitfalls**:
 
-- 用渲染视频做风格提案：太贵，改方向的心理成本也高。静态帧足够定调。
-- 参考驱动的风格 move 全局一刀切：风格化机位逐镜头决定（信息密集的
-  列表/堆叠镜头正视更可读）。
-
----
-
-## 阶段 2：功能到镜头映射
-
-**目标**：为每个必须展示的功能选定合适的运动语法，不在此阶段提前写完整分镜。
-
-**具体操作**：
-
-1. **先列产品功能清单，逐一对应镜头**。核心功能漏拍等于返工；
-   一种动画手法（飞入/堆叠/翻页）全片只当一次主角，同质化即返工信号。
-2. 扫描 `references/shots/` 全部卡片的 frontmatter，根据用途、能量、建议时长、
-   限制和所需页面状态，为每项功能选择首选与备选卡；Agent 自主定案并记录依据。
-3. 完整读取选中卡片，并按“参考实现”定位准确 demo 源码。没有合适卡片时可新写，
-   但必须在设计 spec 中说明范围与验证风险。
-
-**产出**：功能到镜头映射表；选中卡名、变体、demo 源码和参考样片定位。
+- Making style proposals with rendered video: too expensive, and the psychological cost of changing direction is high too. Static frames are enough to set the tone.
+- Applying a reference-driven style move globally in one sweep: decide stylized camera positions shot by shot (information-dense
+  list / stack shots are more readable head-on).
 
 ---
 
-## 阶段 3：分镜与制作放行
+## Stage 2: Feature-to-shot mapping
 
-**目标**：把已定案的功能与镜头映射排成有能量曲线的完整镜头序列，并转成帧级
-实施计划。自主自由创作由 Agent 自行放行，不暂停等待确认。
+**Goal**: choose a suitable motion grammar for each must-show feature, without writing the full storyboard ahead of time at this stage.
 
-**具体操作**：
+**Steps**:
 
-1. 先查 `references/sequences/` 有无适用的桥段模板；有则按其填空流程分配段位
-   与帧预算，再把映射好的镜头排成低能量开场→功能段与呼吸位交替→高能量收尾。
-2. **已有指定 BGM 时**：先出音乐结构表（满能量起点/breakdown 拍号，
-   见 music-beat-sync.md §2），镜头边界全部锚到拍号，最强 hit 分给
-   全片 2–3 个大 slam；breakdown 段天然是品牌呼吸位。
-3. 写完整分镜表：镜头顺序、时长、功能信息、具体页面状态、镜头卡与变体、主动作、
-   素材来源、字幕、转场和 SFX。每镜只讲一个主要动效。
-4. 排时间线时**预留 hold/rest 帧预算**：品牌字标落定 hold ≥1s（30f）、
-   批量动效收尾 0.5s 静止、开场主体动作 ≥3s。节奏返工是单向的——
-   过快必返工、放慢从未被否。
-5. Agent 检查分镜与产品简报、需求决策、视觉方向和镜头映射一致后自行放行，
-   把分镜转译成帧级时间轴进实施计划：
-   `| shot | from | duration | 内容 |`（卡点片则 from/to 全用 `beatF(n)`
-   表达），并给每镜头指定源文件与验收帧号。
+1. **First list the product's features and map each to a shot**. A core feature left unshot means rework;
+   one animation technique (fly-in / stack / page turn) is the protagonist only once in the film, and homogeneity is a rework signal.
+2. Scan the frontmatter of all cards in `references/shots/` and, by purpose, energy, suggested duration,
+   limits and required page state, choose a first and a backup card for each feature; the Agent settles this on its own and records the reasoning.
+3. Read the chosen cards in full and locate the exact demo source through "Reference implementation". When no suitable card exists a new one may be written,
+   but the scope and verification risk must be explained in the design spec.
 
-**产出**：设计 spec（含风格 tokens + motion breakdown + 分镜表）；
-帧级时间轴。
-
-**常见坑**：
-
-- 没对功能清单，凭手感排镜头：核心功能漏拍、动画手法同质化，两种都返工。
-- 开场贪多：开场信息宁少而聚焦，一个主角、一条完整动作弧。
-- 时长预算不含呼吸位：动效排满每一帧，后期逐镜头补 hold 等于全线挪帧。
+**Output**: the feature-to-shot mapping table; chosen card names, variants and demo source locations.
 
 ---
 
-## 阶段 4：最终素材采集
+## Stage 3: Storyboard and production release
 
-**前置条件**：最终设计 spec 与分镜已经放行。共同创作以用户确认作为放行；自主
-自由创作以 Agent 完成一致性检查并记录为放行。此前为 styleframe 采过的少量安全
-截图只能作为方向验证，不得直接替代最终素材。
+**Goal**: arrange the settled feature-to-shot mapping into a complete shot sequence with an energy curve, and turn it into a frame-level
+implementation plan. In autonomous free creation the Agent releases it on its own, without pausing for confirmation.
 
-**目标**：严格按最终分镜拿到全部镜头所需的真实页面素材，包括全页纹理、元素
-切片和坐标表，为 2.5D 运镜与页面空间动画打地基。
+**Steps**:
 
-**具体操作**：
+1. First check whether `references/sequences/` has an applicable sequence template; if so, allocate slots
+   and frame budgets by its fill-in process, then arrange the mapped shots as low-energy opening, then feature segments alternating with breathing slots, then high-energy close.
+2. **When a BGM is already specified**: first produce a music structure table (full-energy start point / breakdown beat numbers,
+   see music-beat-sync.md section 2), anchor all shot boundaries to beat numbers, and give the strongest hits to
+   the film's 2-3 big slams; breakdown sections are naturally the brand's breathing slots.
+3. Write the full storyboard table: shot order, duration, feature information, concrete page state, shot card and variant, main action,
+   asset source, captions, transition and SFX. Each shot tells only one main motion.
+4. When laying out the timeline, **reserve a hold/rest frame budget**: hold for at least 1s (30f) after the brand wordmark settles,
+   0.5s of stillness at the end of batch motion, and at least 3s for the opening's main action. Rhythm rework is one-directional:
+   too fast always gets reworked, and slowing down has never been rejected.
+5. After the Agent checks that the storyboard matches the product brief, requirement decisions, visual direction and shot mapping, it releases it on its own,
+   and translates the storyboard into a frame-level timeline in the implementation plan:
+   `| shot | from | duration | content |` (for beat-synced films from/to are all written as `beatF(n)`),
+   assigning each shot a source file and acceptance frame numbers.
 
-1. 起产品本地 dev server（桌面端产品则用窗口截图工具，同样出三件套）。
-2. 复制 `assets/scripts/capture-template.mjs` 进项目，改 BASE_URL 与选择器，
-   跑一次产出三件套：
-   - **全页 2x 截图**：viewport 1920×1080、`deviceScaleFactor: 2`；截图前
-     `document.fonts.ready` + 600ms settle，实时同步页额外再等 1.5–2s。
-   - **per-element cutout**：按语义选择器逐元素截图；悬浮件用透明底，需要
-     “卡片飞入空板”的镜头则额外截空 backplate。
-   - **layout.json**：记录每个元素在整页坐标系下的 `{x,y,w,h}` bbox 与每页
-     `pageH`，供飞行目标位、遮罩位置和入场区域直接使用。
-3. 支持按页/按元素增量重采。活数据源先按阶段 0 的数据口径冻结、虚构或脱敏，
-   再进行最终采集。
+**Output**: the design spec (with style tokens + motion breakdown + storyboard table);
+the frame-level timeline.
 
-**产出**：`public/textures/` 全页图、元素切片与空 backplate；`layout.json`；
-可重跑的 capture 脚本。
+**Common pitfalls**:
 
-**常见坑**：
-
-- 在分镜放行前做全量采集：页面状态和素材范围尚未确定，会造成重复采集。
-- 手搓 HTML 复刻既有页面：复刻默认走真实截图；手搓 UI 只用于非复刻场景。
-- 活数据源不锁定，或只截整页不记录 layout 坐标。
-
----
-
-## 阶段 5：逐镜头实现
-
-**前置条件**：需已有可跑的 Remotion 项目（30fps、1920×1080，`src/index.ts`
-注册 Composition；新项目可 `npx create-video@latest` 初始化后把
-`assets/lib/` 组件 copy 进去；走模板路线则直接从 `template/` 起步）。
-
-**目标**：按帧级时间轴逐镜头落地，每镜头完成即自证质量——
-验收在这个阶段就开始，不留到最后。
-
-**具体操作**：
-
-1. **每镜头先解析再三读**（硬规则，不可跳）：用
-   `gallery/api/library.json` 校验卡名和 `style-key` → 读对应配方卡全文 →
-   按卡片“参考实现”定位并读准确的 demo TSX 全文 → copy `assets/lib/`
-   对应组件进项目。同时保存该 style 的 Gallery 参考样片路径，供实现对照和终检。
-   标为“仅供参考，需要自定义实现”的样式不默认推荐，用户明确点名后才可实现并
-   标注风险；标为“缺少预览”的样式不得声称已按动态样片复刻。
-   demo 代码是调校过的参数真相（缓动、时值配比、
-   摘罩时机、已知坑的规避写法都在里面）——允许按目标产品做适配性
-   改动，但配方卡"已知坑/命门"标注的参数不得降档，质量标准只升不降。
-   凭卡名和理解新写＝放弃全部调校积累，实测质感差一档。
-2. **PageCam 是一切"真实页面"镜头的地基**：整页纹理 + 关键帧 2.5D 相机 +
-   页面空间 overlay，children 按页面 CSS px 定位、与 layout.json 共坐标系。
-3. **预打包 + 单浏览器静帧验收（最高频动作）**：大纹理/备份文件（`.orig*`）移出
-   `public/`，每镜头在计划里写死 2 个验收帧号，完成即跑单浏览器批量静帧脚本
-   `assets/scripts/render-stills-fast.mjs`（传 `src/index.ts` 会重新打包，有 Remotion CLI
-   时读取项目配置。打包成功后完整替换 `build/`，不保留已删素材；只替换空目录或已有 Remotion bundle，
-   源码入口和静帧产物必须在打包目录之外。
-   传 `build` 则原样复用、跳过打包）：通过 `openBrowser('chrome', { chromeMode: 'headless-shell' })`
-   打开 **1 个** Chrome 实例并向 `selectComposition` / `renderStill` 传 **`puppeteerInstance`**
-   （切勿传会被静默忽略的 `browserInstance`，也避免并发拉起多条 `npx remotion still` CLI
-   导致多浏览器抢占 CPU），预打包后 5 张 1080p 静帧实测约 `1.8s`，不含打包时间（单卡验收也可直接 `npx remotion still
-   build <Comp> out/qa/<name>.png --frame=<N>`）。自己肉眼检查构图/穿帮/文字锐度后才算完成。
-   含说明字、角标、图例或关键线条的镜头，按 [审美规则 Q11](aesthetic-rules.md)
-   测量成片的实际字高与线宽，再等比缩到 480px 宽复查；交付横、竖两版时分别验收。
-   静帧产物按迭代版本归档 `out/qa/`，用户贴帧反馈时可直接对号。
-4. **每轮修改后整片渲染与单工程多语参数化**：先运行
-   `npx remotion bundle src/index.ts --out-dir=build` 生成打包产物（`template/.gitignore`
-   已忽略 `build/`），再执行 `npx remotion render build <Comp> out/promo.mp4`
-   （如需多语言版本，在**同一工程内**用 `inputProps` 驱动文案字典与本地化素材，通过
-   `--props=props-<lang>.json` 从同一份 `build/` 渲染各语种，不复制第二套工程目录），
-   再用 `ffmpeg -i out/promo.mp4 -vf "select=eq(n,…)"` 从成片抽关键帧回看。
-   实际形态是"改哪个镜头就 still 哪几帧，然后整片重渲"，成本可接受且杜绝接缝意外。
-5. 像素级自检备小工具：裁剪放大看文字锐度（crop）、两帧像素 diff、
-   量元素 bbox 对构图。
-6. **确定性与并发字体铁律**：禁 `Date.now()` / `Math.random()` / 无参 `new Date()`。
-   一切伪随机用固定种子（mulberry32/哈希函数，seed 从 index 派生），自托管
-   `FontFace` 子集在组件渲染期同步调用 `useState(() => delayRender('fonts'))` 并显式声明
-   `unicodeRange`，保证 `--concurrency` 多标签页并发截图逐帧可复现、零回退字体闪烁。
-7. 对照 `references/aesthetic-rules.md` 边做边自检（不等阶段 7）：
-   落地要弹的缓动 y1 必须 >1、光效裁进圆角、3D 下文字糊先查
-   栅格化路径（CSS `zoom` 布局级放大，而非 transform scale）而不是调 DoF；
-   单张纹理宽高控制在 `<= 4096px`（避开 ANGLE WebGL `8192px` 上限），大面积模糊底图
-   离线预烘焙，不在 `>1.2x` 缩放层上挂运行期 `filter: blur()` / `backdrop-filter` /
-   SVG `<feGaussianBlur>`。
-8. 指代含糊的用户反馈（"第一个标题"）先确认对象再动手；改错立即整
-   commit revert 重来，不在错误版本上打补丁——每个改动独立 commit
-   以便干净回滚。
-9. **为交付后的动效工作台留好接口**（`references/workbench.md` §2–3）：时间表只写一份
-   （`SHOTS` 是唯一事实源，字幕表 / SFX 钉帧 / 转场点从它派生并 `export`）；镜头的语境级
-   参数（文案 / 颜色 / 字号 / 位置）做成带默认值的 props，节奏命门保持常量；
-   `src/workbench.ts` 里 import 这些表、给每个单元补 `component` / `props` / `schema`。
-   模板路线已自带（`template/src/workbench.ts`），自由创作在时间线定稿后补写，
-   交付前 `cd workbench && npm run parity` 证明拆解无损。
-
-**产出**：逐镜头 commit；`out/qa/` 静帧档案；每轮全片渲染 mp4；`src/workbench.ts` 清单。
-
-**阶段输出**：整片渲染视频（每轮迭代一版）+ 关键静帧。自主自由创作不因该输出
-暂停等待确认；用户主动反馈时再纳入下一轮。
-用户可能以"从成片截帧贴图"方式给反馈，双方基于帧评审。
-
-**常见坑**：
-
-- 首检交给用户：交付前必须自己抽帧看片，"镜头视角很差，
-  而且有小抖动"这种问题不该由用户发现。
-- 跳过 demo 代码直接写：参数是几轮真实裁决调校出来的，
-  新写的版本几乎必然回踩已知坑。
-- 产品宣传片默认不加手持 shake；相机噪声只在明确追求纪实感时用。
-- 装饰性 glint/泛光群发：批量元素入场靠运动本身。单点高质量光效可做，
-  群发即廉价。
-- 3D 推进下文字发糊：根因是纹理源分辨率/栅格化路径，先查素材链路
-  （2x 纹理 + CSS zoom + 关键元素 4x 单独截图），别先动相机和景深。
-- 飞入动画终点悬空：元素必须落进页面布局的真实槽位（嵌入、归位、
-  排进滚动流），悬浮在页面上方不落地会显得假。
+- Arranging shots by feel without checking the feature list: core features left unshot and homogeneous animation techniques both mean rework.
+- Overloading the opening: keep opening information small and focused, one protagonist and one complete action arc.
+- A duration budget with no breathing slots: motion fills every frame, and adding holds shot by shot later means shifting frames across the whole film.
 
 ---
 
-## 阶段 6：声音设计
+## Stage 4: Final asset capture
 
-**目标**：BGM 定全片能量骨架，SFX 逐拍钉在动效关键帧上，
-音色符合"产品宣传片"片种而非 UI 事件语义。
+**Precondition**: the final design spec and storyboard have been released. In co-creation the user's confirmation is the release; in autonomous
+free creation the release is the Agent completing a consistency check and recording it. The few safe
+screenshots taken earlier for the styleframe serve only as direction verification and must not directly replace the final assets.
 
-**前置条件（最贵的顺序教训）**：**画面时间线锁定后才开始。**
-画面每动一次，钉帧表就要全体重对。若画面确实又改了，收尾动作固定
-包含"全表 SFX 帧号重对"，音画错位是必查项。
+**Goal**: strictly following the final storyboard, get all the real page assets every shot needs, including full-page textures, element
+slices and coordinate tables, laying the foundation for 2.5D camera moves and page-space animation.
 
-**具体操作**（细节与判例见 `references/sound-design.md`）：
+**Steps**:
 
-1. 读 `references/sound-design.md` 与 `references/sfx-sourcing.md`，根据分镜里的
-   动作、材质、时长和音色从 Freesound 搜索 SFX。新项目不从模板或共享本地库挑音。
-   默认 CC0，允许署名时可选 CC BY；相关性与声源匹配优先，下载量/评分人数仅作辅助。
-2. 用 `assets/scripts/sfx-source.py get` 下载到工程 `public/audio/sfx/`，核对详情页许可，
-   保存 `audio-manifest.json` 与 `FREESOUND-CREDITS.md`。脚本下载的是 MP3 预览，
-   不当成原始无损音频；原音质要求按素材页支持的流程获取并重新测量。
-3. **BGM**：已指定则沿用前期节奏分析；未指定则结合产品方向选择，可使用
-   `assets/audio/bgm/` 备选。候选必须垫进成片试听，音量按实测给 SFX/配音留空间。
-   BGM 独立受 `bgm` inputProp 控制，从同一时间线交付带 BGM / 无 BGM（保留 SFX）两版。
-4. 音色按片种和实际声源判断：运镜 whoosh、落地 impact、铺垫 riser、光效 sparkle、
-   转场 transition；点击/开关/碎裂要有拟音。合成反馈提示音只在有明确叙事理由时使用。
-5. **中央 SFX 表 + 相对钉帧**：`{ from, src, volume }[]`，逐条注释动作，
-   `from` 用 `SHOTS.x.from + offset` 或 `beatF(n)`，不写裸绝对帧号；
-   按 sound-design §4.6 扣除音源峰值与输出音轨偏移。Remotion 使用工程内固定文件。
-6. 下载时的分析记录用于确定播放窗口、增益和候选峰值。>5s 动作样本显式给
-   `durationInFrames`，环境声按段落铺，impact 混响保留自然尾音。处理后重新分析并更新
-   文件哈希与修改记录；10ms 能量峰不是 LUFS/true peak，也不自动等于语义落点。
-7. 连发防机枪感：不同样本交替、音量递减、间隔贴动画加速，密集段收成 swoosh。
-   强鼓点片只给画面独有动作配 SFX，重音留给分镜中的少量峰值。
-8. 在成片语境里试听并验峰，确认拟音可听见、不削波、不盖住必要人声。
-   元数据和测量不能冒充试听结论；候选尚未试听时如实记录。
-9. 若分镜采用结尾三拍句式，用 Freesound 的 riser→impact→sparkle 贴实际动作，
-   不照抄模板音源名/帧号。下载失败不静默用旧库替代，按结果只重试失败项。
+1. Start the product's local dev server (for desktop products use a window screenshot tool, producing the same three-piece set).
+2. Copy `assets/scripts/capture-template.mjs` into the project, change BASE_URL and the selectors,
+   and run it once to produce the three-piece set:
+   - **Full-page 2x screenshot**: viewport 1920x1080, `deviceScaleFactor: 2`; before the screenshot
+     `document.fonts.ready` + a 600ms settle, and live-synced pages wait another 1.5-2s.
+   - **Per-element cutouts**: screenshot element by element by semantic selector; floating pieces use a transparent background, and shots that need
+     "cards flying onto an empty board" additionally capture an empty backplate.
+   - **layout.json**: records each element's `{x,y,w,h}` bbox in the full-page coordinate system and each page's
+     `pageH`, for direct use by fly-in targets, mask positions and entrance regions.
+3. Support incremental recapture by page / element. Live data sources are first frozen, fictionalized or redacted per the stage 0 data policy
+   before final capture.
 
-**产出**：带声整片；SFX 相对钉帧表；工程内固定音频、来源许可清单、署名文件与分析记录。
-CC BY 素材的署名随交付提供，发布时进入说明或成片署名。
+**Output**: `public/textures/` full-page images, element slices and empty backplates; `layout.json`;
+a re-runnable capture script.
 
-**阶段输出**：带声整片渲染。自主自由创作继续进入终检，不暂停等待确认。
+**Common pitfalls**:
 
-**常见坑**：
-
-- 画面未锁定就精确钉音，后续变更漏掉 SFX 复核。
-- 只看下载量选到不匹配的声源，或把合成提示音当成真实 UI 拟音。
-- 长样本不设播放窗口，或照抄增益而忽略素材本身峰值。
-- 将 MP3 预览当原始无损音频、许可只留搜索标签、CC BY 署名只留在工程中。
-- 直接在渲染时间线引用远程 URL，网络变化导致成片不可复现。
+- Doing a full capture before the storyboard is released: page states and asset scope are not settled yet, causing repeated captures.
+- Hand-building HTML to recreate an existing page: recreation goes through real screenshots by default; hand-built UI is only for non-recreation scenes.
+- Not freezing live data sources, or screenshotting the whole page without recording layout coordinates.
 
 ---
 
-## 阶段 7：验收
+## Stage 5: Shot-by-shot implementation
 
-**目标**：把贯穿全程的静帧/整片自检升级为一次正式的全片过检，
-同时验证成片是否忠实执行当前模式下确认或记录的产品简报、需求到执行决策表、视觉方向、镜头映射和分镜，
-对照终检与审美准则逐条出报告，然后终渲交付。
+**Precondition**: there must already be a runnable Remotion project (30fps, 1920x1080, with Compositions registered in `src/index.ts`;
+a new project can be initialized with `npx create-video@latest` and then the
+`assets/lib/` components copied in; on the template route start directly from `template/`).
 
-**具体操作**：
+**Goal**: implement shot by shot according to the frame-level timeline, proving quality as each shot is done:
+acceptance begins at this stage and is not left to the end.
 
-1. 全片渲染最新版，ffmpeg 抽全部关键帧（每镜头至少：入场中、
-   动作峰值、落定后三帧）。配了 BGM 的片子在此处就渲出两版——带 BGM 版
-   和无 BGM 版（保留 SFX），无 BGM 版靠阶段 6 预留的 `bgm` inputProp
-   从同一时间线渲出：写一个 `props-nobgm.json`（内容 `{"bgm":false}`）
-   然后 `npx remotion render … --props=props-nobgm.json`（跨平台可靠；
-   macOS/Linux 也可内联 `--props='{"bgm":false}'`，Windows shell 会剥掉
-   内联 JSON 的双引号，必须走文件）。不另建工程、不用 ffmpeg 后期抽轨。
-   命名区分（如 `promo.mp4` / `promo-nobgm.mp4`）。
-2. **独立终检（必做）**：派一个干净上下文的 subagent 做第三方审查。
-   不给它制作过程中的辩解、修改历史或“应该通过”的暗示，只提供：最新版成片
-   （配 BGM 的片子含两版，供 A8 校验）、
-   抽出的关键帧、创作模式、产品简报、需求到执行决策表、确认或记录的视觉方向/tokens、styleframe 或跳过理由、
-   功能到镜头映射、
-   Gallery 卡名与具体变体、`library.json` 中对应记录、卡片文档定位到的准确
-   demo TSX、Gallery 参考样片或从中抽出的关键帧、最终分镜、选中的镜头卡、
-   `references/final-review.md` 和 `references/aesthetic-rules.md`。
-3. 审查 Agent 按 `final-review.md` 检查产品目标、功能完整性、视觉方向一致性、
-   镜头卡/变体还原度、分镜一致性、数据安全、音画同步和视觉技术质量。逐镜头
-   看帧+看片，给出 "F2 ✗（第 340 帧缺少已确认的知识图谱功能）" 或
-   "Q2 ✗（第 615 帧文字发糊）" 式结论，每条问题附可复核帧号/截图。
-   镜头卡适配不要求和 Gallery 样片像素级相同，但必须保留动作语法、关键时值、
-   已知坑/命门参数和用户点名的具体变体。
-4. 内容级自查：每个镜头问"给了什么新信息"，重复镜头/重复 tagline 删；
-   文案按最终画面重写一遍，纯动画段落也要有解说 caption，不留哑巴段落。
-5. 音画对齐终检：逐条 SFX 对帧回放，确认无错位（时间线若在阶段 6 后
-   还动过，先重对再验）。卡点片按 music-beat-sync.md §5 做渲后回测，
-   全部切点误差 ≤3f 才算过。
-6. 审查报告的修复项回到阶段 3/5/6 小循环：方案或分镜偏差回阶段 3，画面实现
-   问题回阶段 5，声音问题回阶段 6；直到 checklist 通过后终渲出片。
-   终渲重复步骤 1 的双版本渲染——配 BGM 的片子交付带 BGM / 无 BGM 两版，
-   无 BGM 版方便用户后期自配音乐或平台配乐。
+**Steps**:
 
-**产出**：独立审查报告（final-review + aesthetic-rules checklist + 帧号证据）
-+ 终渲成片（带 BGM / 无 BGM 两版）。
+1. **For each shot, resolve, then read three things** (a hard rule, not skippable): confirm the card name and variant against the shot cards in `references/shots/`, then read the corresponding recipe card in full,
+   then, following the card's "Reference implementation", locate and read the exact demo TSX in full, then copy the `assets/lib/`
+   components into the project.
+   Styles marked "reference only, needs custom implementation" are not recommended by default, and may be implemented only after the user names them explicitly,
+   with the risk noted.
+   The demo code is the tuned source of truth for parameters (easing, duration ratios,
+   mask-off timing and the workarounds for known pitfalls are all in it). It may be adapted to the target product,
+   but parameters marked as "known pitfalls / crux" on the recipe card must not be downgraded, and the quality bar only goes up.
+   Writing it fresh from the card name and your own understanding means giving up all the tuning accumulated, and the measured texture is a notch worse.
+2. **PageCam is the foundation of every "real page" shot**: full-page texture + keyframed 2.5D camera +
+   page-space overlay, with children positioned in page CSS px, in the same coordinate system as layout.json.
+3. **Pre-bundle + single-browser still acceptance (the highest-frequency action)**: move large textures / backup files (`.orig*`) out of
+   `public/`, hardcode 2 acceptance frame numbers per shot in the plan, and run the single-browser batch still script
+   `assets/scripts/render-stills-fast.mjs` as soon as the shot is done (passing `src/index.ts` re-bundles, and when a Remotion CLI exists
+   it reads the project config. After a successful bundle it fully replaces `build/`, keeping no deleted assets; it replaces only an empty directory or an existing Remotion bundle,
+   and the source entry and still outputs must be outside the bundle directory.
+   Passing `build` reuses it as is and skips bundling): it opens **1** Chrome instance via `openBrowser('chrome', { chromeMode: 'headless-shell' })`
+   and passes **`puppeteerInstance`** to `selectComposition` / `renderStill`
+   (never pass `browserInstance`, which is silently ignored, and also avoid launching several `npx remotion still` CLIs concurrently,
+   which makes many browsers fight over the CPU). After pre-bundling, 5 1080p stills measured about `1.8s`, not counting bundling time (single-card acceptance can also run `npx remotion still
+   build <Comp> out/qa/<name>.png --frame=<N>` directly). Only after you have visually checked composition, glitches and text sharpness yourself is it done.
+   For shots containing captions, corner tags, legends or key lines, follow [aesthetic rule Q11](aesthetic-rules.md)
+   to measure the actual text height and line width on the finished film, then scale proportionally to 480px wide and recheck; when delivering both landscape and portrait, accept each separately.
+   Archive still outputs by iteration version in `out/qa/`, so that when the user pastes frame feedback you can match it directly.
+4. **Whole-film render after each round of edits, and single-project multilingual parameterization**: first run
+   `npx remotion bundle src/index.ts --out-dir=build` to produce the bundle (`template/.gitignore`
+   already ignores `build/`), then run `npx remotion render build <Comp> out/promo.mp4`
+   (for multilingual versions, use `inputProps` in the **same project** to drive a copy dictionary and localized assets, and render each language from the same `build/` via
+   `--props=props-<lang>.json`, without duplicating a second project directory),
+   then use `ffmpeg -i out/promo.mp4 -vf "select=eq(n,...)"` to extract keyframes from the finished film for review.
+   The actual form is "still the frames of whichever shot you changed, then re-render the whole film", a cost that is acceptable and eliminates surprises at the seams.
+5. Keep small tools for pixel-level self-checks: crop and enlarge to see text sharpness (crop), two-frame pixel diff,
+   measuring element bboxes against composition.
+6. **Iron rules of determinism and concurrent fonts**: no `Date.now()` / `Math.random()` / argument-less `new Date()`.
+   All pseudo-randomness uses a fixed seed (mulberry32 / hash function, with the seed derived from the index), and self-hosted
+   `FontFace` subsets call `useState(() => delayRender('fonts'))` synchronously during component render and explicitly declare
+   `unicodeRange`, ensuring multi-tab concurrent screenshots under `--concurrency` are reproducible frame by frame with zero fallback-font flashes.
+7. Self-check against `references/aesthetic-rules.md` as you go (without waiting for stage 7):
+   an easing for a landing that must bounce needs y1 >1, light effects are clipped into the rounded corners, when text blurs under 3D check
+   the rasterization path first (CSS `zoom` layout-level enlargement, not transform scale) rather than tuning DoF;
+   keep a single texture's width and height `<= 4096px` (avoiding the ANGLE WebGL `8192px` limit), pre-bake large blurred background images
+   offline, and do not put a runtime `filter: blur()` / `backdrop-filter` /
+   SVG `<feGaussianBlur>` on layers scaled by `>1.2x`.
+8. For vague user feedback ("the first title"), confirm the referent before acting; if a change lands wrong, revert the whole
+   commit immediately and start over, without patching on top of a wrong version: keep each change as its own commit
+   for clean rollback.
+9. **Leave an interface for the post-delivery motion workbench** (`references/workbench.md` sections 2-3): write the timetable only once
+   (`SHOTS` is the single source of truth, and the caption table / SFX pins / transition points are derived from it and `export`ed); make a shot's context-level
+   parameters (copy / color / font size / position) props with defaults, and keep rhythm-crux values constants;
+   `src/workbench.ts` imports these tables and adds `component` / `props` / `schema` for each unit.
+   The template route already includes this (`template/src/workbench.ts`), and in free creation it is added after the timeline is final;
+   before delivery run `cd workbench && npm run parity` to prove the breakdown is lossless.
 
-**交付物**：审查报告 + 成片两版（带 BGM + 无 BGM）。
+**Output**: per-shot commits; the `out/qa/` still archive; a whole-film mp4 render each round; the `src/workbench.ts` manifest.
 
-交付后先 `node workbench/scripts/open.mjs <工程目录>` 主动打开动效工作台（浏览器自动
-把成片拆成多轨，用户可视化微调后直接导出；见 `references/workbench.md`），再在最后按
-1-2-3 依次说三件事：① 发布时推荐（非强制）在简介 @ 一下
-skill 作者（三个平台账号都带链接）；② 邀请把成片放到作品展示页（用日常语言
-说，可留自己的账号）；③ 可以导出剪映工程文件（需要则读
-`references/jianying-export.md` 执行）。逐条口径与账号链接见 `SKILL.md`
-「交付收尾」。
+**Stage output**: the whole-film rendered video (one version per iteration) + key stills. Autonomous free creation does not
+pause for confirmation on this output; user feedback is folded into the next round when the user volunteers it.
+The user may give feedback by "screenshotting frames from the finished film and pasting them", and both sides review on frames.
 
-**常见坑**：
+**Common pitfalls**:
 
-- 把验收当"最后才做的事"：本阶段只是收口。若前五阶段没做静帧自检，
-  这里堆积的问题量会让 checklist 失去意义——验收贯穿全程是定式。
-- 自检报告流于"全部 ✓"：用户会读清屏幕上每个字、会自己截帧对比——
-  报告里每条结论都应附可复核的帧号/截图。
-- 制作 agent 自己出审查报告：确认偏差不可避免，独立 subagent 审查
-  不可省略。
-- 只查“好不好看”不查“是否符合当前模式的制作基准”：功能漏拍、视觉方向漂移、
-  镜头变体用错和未经确认的数据都属于终检失败。
+- Leaving the first inspection to the user: you must extract frames and watch the film yourself before delivery; problems like "the shot's viewing angle is bad,
+  and there is a small shake" should not be discovered by the user.
+- Skipping the demo code and writing from scratch: the parameters were tuned through several rounds of real rulings,
+  and a freshly written version almost certainly steps on known pitfalls.
+- Product promo films default to no handheld shake; camera noise is used only when a documentary feel is explicitly pursued.
+- Broadcasting decorative glint / bloom: batch element entrances rely on the motion itself. A single-point high-quality light effect is fine,
+  but broadcast is cheap.
+- Blurry text under a 3D push-in: the root cause is the texture source resolution / rasterization path, so check the asset chain first
+  (2x texture + CSS zoom + separate 4x screenshots of key elements), and do not touch the camera and depth of field first.
+- A fly-in animation whose end point hovers in the air: elements must land in real slots of the page layout (embed, settle,
+  line up into the scroll flow); hovering above the page without landing looks fake.
+
+---
+
+## Stage 6: Sound design
+
+**Goal**: BGM sets the whole film's energy skeleton, SFX are pinned beat by beat to motion keyframes,
+and the timbre fits the "product promo film" genre and not UI event semantics.
+
+**Precondition (the most expensive lesson about order)**: **start only after the picture timeline is locked.**
+Every time the picture moves, the whole pin table must be re-aligned. If the picture really changed again, the closing action always
+includes "re-align the whole SFX table's frame numbers", and audio-picture misalignment is a must-check.
+
+**Steps** (details and precedents in `references/sound-design.md`):
+
+1. Read `references/sound-design.md` and `references/sfx-sourcing.md`, and search Freesound for SFX according to the storyboard's
+   actions, materials, durations and timbres. A new project does not pick sounds from the template or a shared local library.
+   Default to CC0, and CC BY is optional where attribution is allowed; relevance and source match come first, with download counts / rating counts only as support.
+2. Download to the project's `public/audio/sfx/` with `assets/scripts/sfx-source.py get`, check the license on the detail page,
+   and save `audio-manifest.json` and `FREESOUND-CREDITS.md`. What the script downloads is an MP3 preview,
+   not to be treated as the original lossless audio; for original sound quality requirements, obtain it through the flow supported by the asset page and remeasure.
+3. **BGM**: when one is specified, reuse the earlier rhythm analysis; when not, choose one with the product direction in mind, and `assets/audio/bgm/`
+   may supply alternatives. Candidates must be auditioned laid under the finished film, with the volume leaving room for SFX / voiceover by measurement.
+   BGM is controlled independently by the `bgm` inputProp, and two versions, with BGM and without BGM (SFX kept), are delivered from the same timeline.
+4. Judge timbre by film genre and the actual sound source: camera-move whoosh, landing impact, build-up riser, light effect sparkle,
+   transition transition; clicks / switches / shatters need foley. Synthetic feedback chimes are used only with a clear narrative reason.
+5. **Central SFX table + relative pinning**: `{ from, src, volume }[]`, with each entry commented with its action,
+   and `from` using `SHOTS.x.from + offset` or `beatF(n)`, never a bare absolute frame number;
+   deduct the source peak and output track offset per sound-design section 4.6. Remotion uses fixed files inside the project.
+6. The analysis record from download is used to decide the playback window, gain and candidate peak. For action samples longer than 5s give an explicit
+   `durationInFrames`, lay ambience by segment, and keep the natural tail of impact reverb. After processing, reanalyze and update
+   the file hash and modification record; a 10ms energy peak is not LUFS/true peak and does not automatically equal the semantic landing point.
+7. Anti machine-gun for repeated hits: alternate different samples, step the volume down, make the spacing follow the animation's acceleration, and collapse dense sections into a swoosh.
+   In strong-kick films give SFX only to actions unique to the picture, and save accents for the few peaks in the storyboard.
+8. Audition and verify peaks in the finished film's context, confirming foley is audible, does not clip, and does not cover necessary voice.
+   Metadata and measurements cannot stand in for an audition conclusion; record honestly when a candidate has not yet been auditioned.
+9. If the storyboard uses a three-beat ending phrase, match Freesound's riser, impact, sparkle to the actual actions,
+   without copying the template's source names / frame numbers. A failed download is not silently replaced from an old library; retry only the failed items as results indicate.
+
+**Output**: the finished film with sound; the SFX relative pin table; the fixed in-project audio, source license list, attribution file and analysis record.
+Attribution for CC BY material ships with the delivery, and at release goes into the description or the film's credits.
+
+**Stage output**: the whole-film render with sound. Autonomous free creation continues into final review without pausing for confirmation.
+
+**Common pitfalls**:
+
+- Pinning sound precisely before the picture is locked, and missing the SFX recheck on later changes.
+- Choosing by download count alone and getting an unmatched source, or treating a synthetic chime as real UI foley.
+- Not setting a playback window for a long sample, or copying a gain while ignoring the material's own peak.
+- Treating an MP3 preview as original lossless audio, leaving the license as only a search tag, or leaving CC BY attribution only inside the project.
+- Referencing remote URLs directly in the render timeline, so network changes make the finished film non-reproducible.
+
+---
+
+## Stage 7: Acceptance
+
+**Goal**: upgrade the still-frame / whole-film self-checks running through the whole process into one formal whole-film inspection,
+while also verifying that the finished film faithfully executes the product brief, requirements-to-execution decision table, visual direction, shot mapping and storyboard
+confirmed or recorded in the current mode; produce a report item by item against the final review and the aesthetic rules, then do the final render and deliver.
+
+**Steps**:
+
+1. Render the latest version of the whole film and extract all keyframes with ffmpeg (at least three per shot: mid-entrance,
+   action peak, after settling). For a film with BGM render two versions here: with BGM
+   and without BGM (SFX kept); the no-BGM version is rendered from the same timeline via the `bgm` inputProp reserved at stage 6:
+   write a `props-nobgm.json` (content `{"bgm":false}`)
+   and then `npx remotion render ... --props=props-nobgm.json` (reliable across platforms;
+   on macOS/Linux you may also inline `--props='{"bgm":false}'`, but the Windows shell strips the double quotes of
+   inline JSON, so a file must be used). Do not create another project, and do not strip the track with ffmpeg afterward.
+   Distinguish the names (such as `promo.mp4` / `promo-nobgm.mp4`).
+2. **Independent final review (required)**: dispatch a subagent with a clean context for a third-party review.
+   Do not give it excuses from the production process, the edit history or hints that it "should pass"; provide only: the latest finished film
+   (both versions for a film with BGM, for the A8 check),
+   the extracted keyframes, the creation mode, the product brief, the requirements-to-execution decision table, the confirmed or recorded visual direction / tokens, the styleframe or the reason it was skipped,
+   the feature-to-shot mapping,
+   the shot card names and specific variants, the exact
+   demo TSX located by the card documents, the final storyboard, the chosen shot cards,
+   `references/final-review.md` and `references/aesthetic-rules.md`.
+3. The review Agent checks product goals, feature completeness, visual direction consistency,
+   shot card / variant fidelity, storyboard consistency, data safety, audio-picture sync and visual technical quality per `final-review.md`. Going shot by shot,
+   looking at frames and at the film, it gives conclusions like "F2 ✗ (frame 340 lacks the confirmed knowledge graph feature)" or
+   "Q2 ✗ (text blurry at frame 615)", with each issue attached to a verifiable frame number / screenshot.
+   Shot card adaptation is not required to be pixel-identical to the card's demo, but it must keep the motion grammar, key durations,
+   known-pitfall / crux parameters and the specific variants the user named.
+4. Content-level self-check: for each shot ask "what new information does it give", and delete repeated shots / repeated taglines;
+   rewrite the copy against the final picture, and give pure animation segments narration captions too, leaving no mute segments.
+5. Final audio-picture alignment check: play back each SFX at its frame and confirm there is no misalignment (if the timeline moved
+   after stage 6, re-align first and then verify). For beat-synced films do the post-render backtest per music-beat-sync.md section 5;
+   it passes only if all cut-point errors are <=3f.
+6. Fix items from the review report go back to stages 3/5/6 as small loops: plan or storyboard deviations back to stage 3, picture implementation
+   problems back to stage 5, sound problems back to stage 6; once the checklist passes, do the final render.
+   The final render repeats the two-version render of step 1: a film with BGM is delivered in two versions, with BGM / without BGM,
+   and the no-BGM version lets the user add their own music or platform music afterward.
+
+**Output**: the independent review report (final-review + aesthetic-rules checklist + frame-number evidence)
++ the final-render film (two versions, with BGM / without BGM).
+
+**Deliverables**: review report + the film in two versions (with BGM + without BGM).
+
+After delivery, first proactively open the motion workbench with `node workbench/scripts/open.mjs <project directory>` (the browser automatically
+splits the film into multiple tracks, and the user can fine-tune visually and export directly; see `references/workbench.md`).
+
+**Common pitfalls**:
+
+- Treating acceptance as "the last thing to do": this stage is only the wrap-up. If the first five stages skipped still-frame self-checks,
+  the volume of problems piled up here makes the checklist meaningless: acceptance running through the whole process is the standing pattern.
+- A self-check report that degenerates into "all ✓": the user reads every word on screen and screenshots frames to compare,
+  so every conclusion in the report should come with a verifiable frame number / screenshot.
+- The production agent writing its own review report: confirmation bias is unavoidable, and the independent subagent review
+  cannot be omitted.
+- Checking only "does it look good" and not "does it meet the production baseline of the current mode": a missing feature shot, visual direction drift,
+  a wrongly used shot variant and unconfirmed data all count as final review failures.

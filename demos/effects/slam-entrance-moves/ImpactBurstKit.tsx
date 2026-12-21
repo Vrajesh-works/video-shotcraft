@@ -1,29 +1,29 @@
-// 落点冲击套件（impact-burst-kit）——主卡从镜头前砸进页面里的空槽位，落点帧同帧起爆
-// 冲击环 + 碎屑迸发 + 震屏；冲击波前沿扫到左右邻卡的那一帧（按半径-距离反解 = 落点后 3f），
-// 早已驻场的邻卡被可见地向外推开、再阻尼弹回——"这一下震到了邻居"。
+// impact-burst-kit: the hero card slams from in front of the lens into an empty slot on the page, and on the landing frame an explosion goes off on the same frame:
+// impact ring + debris burst + screen shake; on the frame the shockwave front sweeps to the neighboring cards on the left and right (solved inversely from radius-distance = 3f after landing),
+// the neighbor cards that have long been on stage are visibly pushed outward and then spring back with damping: "that hit shook the neighbors".
 //
-// 第二轮重设计（瓷白规格页 · Launch film 砸入）：
-// - look = porcelain（冷白 · 钴蓝）。页面是 video-shotcraft 的成片规格区：眉题标志 + 标题「One prompt to a finished promo.」，
-//   三张 470×600 规格卡——Teaser / Walkthrough 两张白卡开场就在，中间是一个虚线空槽；主角 Launch film 卡是深墨蓝底
-//   （全片唯一的暗面 = 视觉重心），112px 时长、钴蓝 CTA，落定后头顶弹出「DIRECTOR'S CUT」签。
-// - 节奏「悬 — 砸 — 震 — 传 — 落」：0–16f 主卡悬在槽位上方的镜头前（scale 1.55→1.6、上提 20px、景深虚化，
-//   槽位里的接触影随高度变实）→ 16–22f 六帧 ease-in 加速砸落 → 22f 落点帧：卡片压扁 3f 再弹簧回正 +
-//   钴蓝冲击环（白色压力盘打底，扩散 out-cubic / 消散线性解耦）+ 18 片碎屑 + 8px 震屏 4f →
-//   25f 环前沿过邻卡中心：邻卡外推 34px + 旋转 ±3.5°，包络 cos(t/2)·e^(−t/8)，40f 硬钳 0，推开那一下给水平拖影。
-// - 落定后 28f「DIRECTOR'S CUT」签弹簧弹出，邻卡 ~65f 归位，此后整版真静止（只留极缓推镜）。
+// Second-round redesign (porcelain spec page, Launch film slams in):
+// - look = porcelain (cool white, cobalt blue). The page is the vmotion finished-film spec section: eyebrow logo + headline "One prompt to a finished promo.",
+//   three 470x600 spec cards: the Teaser / Walkthrough white cards are on stage from the start, with a dashed empty slot in the middle; the hero Launch film card is on a deep ink blue base
+//   (the only dark surface in the whole film = visual center of gravity), 112px duration, a cobalt CTA, and once settled a "DIRECTOR'S CUT" tag pops above its head.
+// - Rhythm "hang, slam, shake, pass, settle": 0-16f the hero card hangs in front of the lens above the slot (scale 1.55->1.6, lifted 20px, depth-of-field blur,
+//   the contact shadow in the slot sharpens with height) -> 16-22f six frames of ease-in accelerating slam -> 22f landing frame: the card squashes for 3f then springs back +
+//   a cobalt impact ring (a white pressure disc underneath, expansion out-cubic / dissipation linear, decoupled) + 18 pieces of debris + 8px screen shake for 4f ->
+//   25f the ring front passes the neighbor card centers: neighbors push out 34px + rotate +/-3.5deg, envelope cos(t/2)*e^(-t/8), hard-clamped to 0 at 40f, with horizontal smear on the push.
+// - After settling, at 28f the "DIRECTOR'S CUT" tag springs out, the neighbors return to place by ~65f, and from then on the whole layout is truly still (only a very slow camera push remains).
 //
-// 时间表（30fps，共 140f）：
-//   0–16    邻卡驻场 ≥15f；主卡悬停蓄力（上提 + 放大 + 虚化），空槽可见
-//   16–22   砸落（主动作 6f，ease-in）
-//   22–38   落点：压扁回弹、冲击环 16f、碎屑 22f、震屏 4f
-//   25–65   邻卡被波及：外推 → 阻尼弹回 → 硬钳归零
-//   28–40   DIRECTOR'S CUT 签弹出
-//   65–140  hold（75f）
+// Timeline (30fps, 140f total):
+//   0-16    neighbors on stage >= 15f; hero hangs and loads up (lift + enlarge + blur), empty slot visible
+//   16-22   slam (main action 6f, ease-in)
+//   22-38   landing: squash and rebound, impact ring 16f, debris 22f, screen shake 4f
+//   25-65   neighbors affected: outward push -> damped spring back -> hard clamp to zero
+//   28-40   DIRECTOR'S CUT tag pops out
+//   65-140  hold (75f)
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE, FONT, SpeedBlur, bezier, mix, ramp, softShadow } from '../../_fixtures/Polish';
 import { LOOKS, Stage, alpha, springAt } from '../../_fixtures/Look';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 export const IMPACT_BURST_KIT_DURATION = 140;
 
@@ -38,7 +38,7 @@ const CX = 960;
 const CY = Y + CH / 2; // 600
 const IMPACT = 22;
 const DROP0 = 16;
-// 冲击环半径 100→1100（16f out-cubic）。前沿到邻卡中心距 514px：(514−100)/1000=0.414 → p≈0.163 → 2.6f → 取 +3f
+// Impact ring radius 100->1100 (16f out-cubic). The front reaches the neighbor card center at a distance of 514px: (514-100)/1000=0.414 -> p~0.163 -> 2.6f -> take +3f
 const HIT = IMPACT + 3;
 const EASE_IN_CUBIC = bezier(0.55, 0.055, 0.675, 0.19);
 
@@ -47,7 +47,7 @@ const rnd = (n: number) => {
   return x - Math.floor(x);
 };
 
-// 碎屑：钴蓝碎片 + 白纸屑，上半球为主
+// Debris: cobalt shards + white paper bits, mostly in the upper hemisphere
 const BITS = Array.from({ length: 18 }, (_, i) => ({
   ang: -Math.PI / 2 + (rnd(i + 1) - 0.5) * Math.PI * 1.75,
   dist: 260 + rnd(i + 40) * 300,
@@ -57,7 +57,7 @@ const BITS = Array.from({ length: 18 }, (_, i) => ({
   ratio: 0.35 + rnd(i + 9) * 0.5,
 }));
 
-// 邻卡被推开的阻尼包络：t=0 瞬时到 1，余弦衰减，40f 后钳 0 保证真静止
+// Damped envelope of the neighbors being pushed: instantly 1 at t=0, cosine decay, clamped to 0 after 40f to guarantee a truly still end
 const pushEnv = (f: number) => {
   const t = f - HIT;
   if (t < 0 || t >= 40) return 0;
@@ -72,11 +72,11 @@ const Check: React.FC<{ c: string }> = ({ c }) => (
 );
 
 type Plan = { name: string; price: string; unit: string; blurb: string; feats: string[]; cta: string; hero?: boolean };
-// video-shotcraft 的三种成片规格：大数字是片长（演示值），主角是 Launch film
+// The three finished-film specs of vmotion: the big number is the film length (demo value), and the hero is Launch film
 const PLANS: Plan[] = [
   { name: 'Teaser', price: '15s', unit: '9:16 social', blurb: 'For a social drop.', feats: ['Crash-zoom open', 'Beat-synced cuts', 'Logo sting'], cta: 'Cut a teaser' },
   { name: 'Launch film', price: '60s', unit: '16:9 · 1080p', blurb: 'Your product, in motion.', feats: ['Real page captures', '2.5D camera moves', 'Film-grade SFX'], cta: 'Render launch film', hero: true },
-  { name: 'Walkthrough', price: '90s', unit: 'with voiceover', blurb: 'Every feature, shot by shot.', feats: ['Cursor flyovers', 'Callout zooms', 'JianYing export'], cta: 'Storyboard it' },
+  { name: 'Walkthrough', price: '90s', unit: 'with voiceover', blurb: 'Every feature, shot by shot.', feats: ['Cursor flyovers', 'Callout zooms', 'Project export'], cta: 'Storyboard it' },
 ];
 
 const PlanCard: React.FC<{ p: Plan }> = ({ p }) => {
@@ -116,7 +116,7 @@ const PlanCard: React.FC<{ p: Plan }> = ({ p }) => {
 export const ImpactBurstKit: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // ── 主卡（Launch film）：0–16 悬停蓄力 → 16–22 加速砸落 → 22 起压扁回弹
+  // -- Hero card (Launch film): 0-16 hang and load -> 16-22 accelerating slam -> from 22 squash and rebound
   const wind = ramp(frame, 0, DROP0, EASE.smooth);
   const drop = ramp(frame, DROP0, IMPACT - DROP0, EASE_IN_CUBIC);
   const hoverScale = 1.55 + 0.05 * wind;
@@ -130,7 +130,7 @@ export const ImpactBurstKit: React.FC = () => {
   const sy = mScale * (1 - 0.085 * squash);
   const mOp = ramp(frame, 0, 5, EASE.out);
 
-  // ── 冲击环 + 压力盘
+  // -- Impact ring + pressure disc
   const ringP = ramp(frame, IMPACT, 16, EASE.snappy);
   const ringLin = ramp(frame, IMPACT, 16, EASE.linear);
   const ringOn = frame >= IMPACT && frame < IMPACT + 16;
@@ -138,18 +138,18 @@ export const ImpactBurstKit: React.FC = () => {
   const ringOp = mix(0.95, 0, ringLin);
   const ringW = mix(10, 1.5, ringP);
 
-  // ── 碎屑 22f
+  // -- Debris 22f
   const pT = ramp(frame, IMPACT, 22, EASE.out);
   const pLin = ramp(frame, IMPACT, 22, EASE.linear);
   const pOn = frame >= IMPACT && frame < IMPACT + 22;
 
-  // ── 邻卡波及
+  // -- Neighbors affected
   const env = pushEnv(frame);
   const pushX = 34 * env;
   const pushRot = 3.5 * env;
   const pushV = 34 * (pushEnv(frame + 0.5) - pushEnv(frame - 0.5));
 
-  // ── 震屏 4f，8px 衰减
+  // -- Screen shake 4f, 8px decay
   let shakeX = 0;
   let shakeY = 0;
   if (frame >= IMPACT && frame < IMPACT + 4) {
@@ -166,17 +166,17 @@ export const ImpactBurstKit: React.FC = () => {
     <AbsoluteFill style={{ overflow: 'hidden' }}>
       <Stage look={L} keyLight={{ x: 0.5, y: 0.12 }} fill={{ x: 0.5, y: 1.0 }} />
       <div style={{ position: 'absolute', inset: 0, transform: `translate(${shakeX.toFixed(2)}px, ${shakeY.toFixed(2)}px) scale(${push.toFixed(5)})` }}>
-        {/* 页面标题区：本来就在 */}
+        {/* Page headline area: already there from the start */}
         <div style={{ position: 'absolute', left: X0, top: 104, fontFamily: FONT.sans, color: L.ink }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, font: `700 24px ${FONT.mono}`, letterSpacing: '0.06em', color: L.accent }}>
-            <ShotcraftMark size={34} tone="light" />
+            <VmotionMark size={34} tone="light" />
             <span style={{ color: L.ink }}>{BRAND.name}</span>
             <span>· formats</span>
           </div>
           <div style={{ marginTop: 14, font: `780 76px ${FONT.sans}`, letterSpacing: '-0.045em', lineHeight: 1 }}>One prompt to a finished promo.</div>
         </div>
 
-        {/* 中间空槽：虚线槽位 + 随下落变实的接触影 */}
+        {/* Middle empty slot: dashed slot + a contact shadow that firms up as the card falls */}
         <div style={{ position: 'absolute', left: X0 + CW + GAP, top: Y, width: CW, height: CH, borderRadius: 30, border: `2px dashed ${alpha(L.accent, 0.3)}`, background: alpha(L.accent, 0.035), opacity: 1 - ramp(frame, IMPACT, 3, EASE.out) }} />
         <div style={{
           position: 'absolute', left: X0 + CW + GAP - 30, top: Y + CH - 60, width: CW + 60, height: 120, borderRadius: '50%',
@@ -184,7 +184,7 @@ export const ImpactBurstKit: React.FC = () => {
           opacity: frame < IMPACT ? mix(0.25, 1, drop) : 1 - ramp(frame, IMPACT, 4, EASE.out), transform: `scale(${mix(1.5, 1, drop).toFixed(3)})`,
         }} />
 
-        {/* 左右邻卡：被冲击波推开再弹回 */}
+        {/* Left and right neighbor cards: pushed away by the shockwave and then spring back */}
         {[0, 2].map((k) => {
           const dir = k === 0 ? -1 : 1;
           return (
@@ -199,7 +199,7 @@ export const ImpactBurstKit: React.FC = () => {
           );
         })}
 
-        {/* 压力盘：落点一瞬的白色气浪（打底，让钴蓝环在亮底上读得出来） */}
+        {/* Pressure disc: the white blast of air at the instant of landing (underlay, so the cobalt ring reads on a bright ground) */}
         {ringOn && (
           <div style={{
             position: 'absolute', left: CX - ringR * 0.9, top: CY - ringR * 0.9, width: ringR * 1.8, height: ringR * 1.8, borderRadius: '50%',
@@ -207,7 +207,7 @@ export const ImpactBurstKit: React.FC = () => {
           }} />
         )}
 
-        {/* 主卡 Launch film */}
+        {/* Hero card Launch film */}
         <div style={{
           position: 'absolute', left: X0 + CW + GAP, top: Y + mDy, width: CW, height: CH, borderRadius: 30, opacity: mOp,
           background: `linear-gradient(170deg, #1a2550 0%, ${NAVY} 55%, #0a1026 100%)`,
@@ -215,12 +215,12 @@ export const ImpactBurstKit: React.FC = () => {
           transform: `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`, transformOrigin: '50% 100%',
           filter: dof > 0.4 ? `blur(${dof.toFixed(2)}px)` : undefined,
         }}>
-          {/* 顶部钴蓝辉光 */}
+          {/* Top cobalt glow */}
           <div style={{ position: 'absolute', inset: 0, borderRadius: 30, overflow: 'hidden' }}>
             <div style={{ position: 'absolute', left: -80, right: -80, top: -260, height: 420, background: `radial-gradient(ellipse 50% 50% at 50% 50%, ${alpha(L.accent, 0.45)} 0%, ${alpha(L.accent, 0)} 70%)` }} />
           </div>
           <PlanCard p={PLANS[1]} />
-          {/* DIRECTOR'S CUT 签：落定后弹出，骑在卡顶缘 */}
+          {/* DIRECTOR'S CUT tag: pops out after settling, riding on the card's top edge */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: -24, display: 'flex', justifyContent: 'center' }}>
             <div style={{
               height: 48, padding: '0 22px', borderRadius: 24, background: L.accent, color: '#ffffff', display: 'flex', alignItems: 'center',
@@ -232,7 +232,7 @@ export const ImpactBurstKit: React.FC = () => {
           </div>
         </div>
 
-        {/* 碎屑（卡上方）：沿飞行方向按速度拉长 */}
+        {/* Debris (above the card): stretched along the flight direction by speed */}
         {pOn && BITS.map((b, i) => {
           const sp = Math.pow(1 - pT, 2 / 3);
           const px = CX + Math.cos(b.ang) * (140 + b.dist * pT);
@@ -250,7 +250,7 @@ export const ImpactBurstKit: React.FC = () => {
           );
         })}
 
-        {/* 冲击环：钴蓝细环 + 柔辉，越扩越细 */}
+        {/* Impact ring: thin cobalt ring + soft glow, thinner as it expands */}
         {ringOn && (
           <div style={{
             position: 'absolute', left: CX - ringR, top: CY - ringR, width: ringR * 2, height: ringR * 2, borderRadius: '50%', boxSizing: 'border-box', opacity: ringOp,

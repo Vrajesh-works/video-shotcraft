@@ -1,56 +1,56 @@
 ---
 name: dataviz-landscape-open
-一句话: 暗场支流线束地景开场——多条流线汇入主干、虚构 ID 标签浮在线上、相机重景深低速飞越
-适用: 品牌级抽象开场（"数据宇宙"隐喻），接亮场产品段或字标；与 glow-flyline-moves 分工：那卡是段落内卡片之间的连线叙事，本卡是开场专用的全画幅地景
-时长: 5–8s（开场氛围段，一支片 ≤1 次；demo 180f）
-能量: 低开缓升（起步位，为后续爬升留空间）
-标签: data、camera
+summary: A dark-stage opener of tributary flow lines forming a landscape. Many flow lines merge into one trunk, fictional ID labels float on the lines, and the camera flies over at low speed with heavy depth of field.
+use_when: Brand-level abstract openers (the "data universe" metaphor), followed by a bright-stage product passage or a wordmark; division of labor with glow-flyline-moves: that card is the connector narrative between cards inside a passage, this card is a full-frame landscape dedicated to openers
+duration: 5-8s (an opener ambience passage, at most once per piece; demo 180f)
+energy: Low open, slow rise (a starting position, leaving room to climb)
+tags: data, camera
 ---
 
-## 意图
-Linear Releases 发布片开场实证的品牌级开场品类：把产品背后的数据世界
-拍成一片**暗场地景**——支流线束从画面深处汇入一条主干（"无数工作流
-汇成一个产品"的隐喻），真实感来自三样东西：①虚构 issue/任务 ID 标签
-浮在线上（demo 用 video-shotcraft 的镜头号 + 运镜名：每条支流是一个镜头，汇成一支成片）（观众认出"这是我每天看到的那种东西"）；②重景深——近景大虚焦
-流过、中景标签清晰可读、远景渐隐，三层纵深让平面 SVG 读作空间；
-③相机低速匀稳飞越——这是氛围段不是炫技段，速度感交给后面的镜头。
-手搓 UI 合规依据：非复刻场景（页面上不存在此画面），按核心理念 1
-修订版走质量+表达明确性门槛。
+## Intent
+A category of brand-level opener proven by the opening of the Linear Releases launch film: shoot the data world behind the product
+as a **dark-stage landscape**. Tributary flow-line bundles merge from deep in the frame into one trunk (the metaphor of "countless workflows
+merging into one product"), and the realism comes from three things: (1) fictional issue/task ID labels
+float on the lines (the demo uses vmotion shot numbers + camera-move names: each tributary is one shot, merging into one finished film) (viewers recognize "this is the kind of thing I see every day"); (2) heavy depth of field: a near-field large out-of-focus
+stream passing by, mid-field labels clearly readable, far-field fading out, and the three layers of depth let a flat SVG read as space;
+(3) a low-speed, steady camera flyover: this is an ambience passage, not a showing-off passage, and the sense of speed is left to the shots that follow.
+Compliance basis for hand-built UI: it is not a replica scene (this picture does not exist on any page), so under the revised version of
+core principle 1 it goes through the quality + clarity-of-expression gate.
 
-## 动作阶段
-| 阶段 | 帧段（@30fps 参考，demo 180f） | 内容 |
+## Action phases
+| Phase | Frame range (@30fps reference, demo 180f) | Content |
 |------|------|------|
-| 1 生长 | f0–70 | 主干由近及远 draw-on 奔向消失点（36f out-cubic，笔尖光点），支流从两侧画外错峰 4–6f 生长、切向汇入 |
-| 2 飞越 | f0–180 | 相机低空沿河道前飞 + 横向缓移（与生长期跨骑），标签 f44–96 非均匀错峰立起，生长完的线上亮脉冲流向汇点 |
-| 3 交棒 | f104–180 | 标签停止新增；消失点亮起一团强调色光，天空落一行大标题；相机 bezier 减速缓停，hold ≥30f |
+| 1 Growth | f0-70 | The trunk is drawn on from near to far toward the vanishing point (36f out-cubic, with a light dot at the pen tip), and tributaries grow from off-screen on both sides staggered 4-6f, merging tangentially |
+| 2 Flyover | f0-180 | The camera flies forward at low altitude along the river course + a slow lateral drift (overlapping the growth period), labels stand up unevenly staggered over f44-96, and bright pulses on the finished lines flow toward the confluence point |
+| 3 Handoff | f104-180 | Labels stop being added; a glow of accent-color light lights up at the vanishing point and a large title lands in the sky; the camera decelerates to a stop on a bezier, hold >=30f |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 线束规模 | 支流 8–14 条汇入 1 条主干（demo 11 条，含 1 条贴镜头掠过的近景支流） | 超过 ~16 条读作屏保/科技模板；主干必须唯一（单主角原则的地景版） |
-| 地景投影 | 线画在真透视地平面上：针孔投影 `sx = 960 + F·(X−camX)/Z'`、`sy = 地平线 + F·camH/Z'`，F 1100、相机高 220、地平线 0.39 帧高 | 平面 SVG 横移要手工凑三层视差；真投影的近大远小、视差、汇聚全部白给 |
-| 汇流拓扑 | 支流以 bezier 切向汇入主干（汇入点切线 = 主干切线），主干走向让消失点落在画面右 1/3 | 垂直相交读作电路图不是水系；消失点居中构图死板 |
-| 景深 | 按投影深度逐段分层：Z' <~1000 进模糊层（blur 11px、线宽 ×1.3）、中景锐利、Z' >2600 起雾化变淡；线宽 = 世界线宽·F/Z' | 近景不虚焦则读作线框图；远景不雾化会在地平线挤成一团亮 |
-| 相机飞越 | 前飞 950 世界单位 / 180f，bezier(0.3,0.3,0.55,1)：开场即在飞、尾段减速缓停；叠横向缓移 −140→110 | 快了变追逐镜头（那是 crash-zoom 的活）；只前推不横移时远近错动弱 |
-| 线段绘制 | 每条线按弧长等距采样后逐段画（逐段线宽/透明度），**butt 端帽** | round 端帽在半透明线上每个接缝叠一圈，整条线读成串珠 |
-| 流动感 | 生长完成后沿线窄峰亮脉冲低速漂向汇点，只在中远景显形（近处一段在屏上很长，逐段明暗读成台阶） | 生长期结束后无流动元素，后半段退化成"路线图飞越"不是"数据流" |
-| 标签 | 中景 5–9 枚（demo 6）：强调色方块图钉落在线上 + 短立杆 + 等宽 ID 胶囊，按 1500/Z' 透视缩放（钳 0.7–1.7）；远的先画近的后画 | **立杆世界高度要远低于相机高度**——杆高≈相机高时所有标签都投影到地平线上挤成一排；位置要逐帧投影核过起止两端都不叠 |
-| 生长节奏 | 主干 30–40f out-cubic 先行，支流每条错峰 3–6f | 全部同帧生长读作 loading 动画 |
-| 收尾 | 交棒帧前 ≥15f 标签停止新增、相机减速不急刹；标题（眉题 + 两行 108px）逐词升起 | 氛围段急刹是一次可见的顿挫（glow-orb 收敛判例同源） |
+| Bundle scale | 8-14 tributaries merging into 1 trunk (demo 11, including 1 near-field tributary that grazes the lens) | Beyond ~16 lines it reads as a screensaver / tech template; the trunk must be unique (the landscape version of the single-hero principle) |
+| Landscape projection | Lines are drawn on a true perspective ground plane: pinhole projection `sx = 960 + F·(X-camX)/Z'`, `sy = horizon + F·camH/Z'`, F 1100, camera height 220, horizon at 0.39 of frame height | A flat SVG panning sideways needs three layers of parallax faked by hand; true projection gives near-large-far-small, parallax and convergence for free |
+| Confluence topology | Tributaries merge into the trunk tangentially on a bezier (tangent at the merge point = trunk tangent), and the trunk's heading puts the vanishing point in the right third of the frame | A perpendicular junction reads as a circuit diagram, not a river system; a vanishing point in the center is a stiff composition |
+| Depth of field | Layered segment by segment by projected depth: Z' <~1000 goes into the blur layer (blur 11px, line width x1.3), mid-field sharp, Z' >2600 starts fogging and fading; line width = world line width·F/Z' | If the near field is not defocused it reads as a wireframe diagram; if the far field does not fog it bunches into a bright clump at the horizon |
+| Camera flyover | Fly forward 950 world units / 180f, bezier(0.3,0.3,0.55,1): already flying at the open, decelerating to a stop in the tail; with a lateral drift of -140->110 on top | Faster becomes a chase shot (that is crash-zoom's job); with forward push only and no lateral drift the near/far offset is weak |
+| Line drawing | Each line is sampled at equal arc-length intervals and drawn segment by segment (per-segment line width/opacity), **butt end caps** | Round end caps overlap a ring at every seam on a semi-transparent line, so the whole line reads as a string of beads |
+| Sense of flow | After growth completes, narrow-peaked bright pulses drift slowly along the lines toward the confluence point, shown only in the mid and far fields (a near segment is very long on screen and per-segment light/dark reads as steps) | With no flowing elements after the growth period, the second half degrades into a "route map flyover" rather than "data flow" |
+| Labels | 5-9 in the mid field (demo 6): an accent-color square pin lands on the line + a short post + a monospaced ID pill, scaled in perspective by 1500/Z' (clamped 0.7-1.7); far ones are drawn first and near ones last | **The world height of the post must be far below the camera height**: when post height ~ camera height all labels project onto the horizon and bunch into one row; positions must be checked frame by frame via projection so that neither the start nor the end overlaps |
+| Growth rhythm | The trunk goes first over 30-40f out-cubic, each tributary staggered 3-6f | Growing everything on the same frame reads as a loading animation |
+| Ending | Labels stop being added >=15f before the handoff frame and the camera decelerates without slamming the brakes; the title (eyebrow + two lines at 108px) rises word by word | A hard brake in an ambience passage is a visible jolt (same source as the glow-orb convergence precedent) |
 
-## 已知坑
-- 借鉴来源：Linear Releases 开场（进化轮 #3 breakdown #7），单例样本
-  ——参数给区间不给教条，首次实战以真实素材回验
-- 与 glow-flyline-moves 别混用在相邻段落：两卡都是"暗场发光线"，
-  背靠背出现读作全片只会一招；同片都要用时中间隔 ≥2 个亮场镜头
-- 暗场进出成本同 glow 卡：接亮场产品段用 shot-transitions 藏切族垫，
-  别生切明暗
-- 线条纯白全亮会糊成蛛网——亮度按层拉开（见参数表），中景才是主角层；
-  主干/支流给 1–2px 微辉光（soft glow）压出"发光线"氛围，全无辉光读作线框图（Q4 单点光效许可内）
-- 标签字号在目标画幅下 ≥18px 等效，否则"可读"沦为装饰噪点（Q6 同源）
-- 声音：铺 riser/低频 pad 底噪，标签浮现不逐枚打点（批量不逐个发声，
-  S2 同源）；交棒帧一次 whoosh/impact 交给下一镜头
+## Known pitfalls
+- Borrowed from: the Linear Releases opener (evolution round #3 breakdown #7), a single sample
+  - parameters are given as ranges, not dogma, and the first production use re-verifies on real assets
+- Do not use it adjacent to glow-flyline-moves: both cards are "glowing lines on a dark stage",
+  and back-to-back they read as the whole piece knowing only one trick; if both are needed in one piece, leave >=2 bright-stage shots in between
+- Dark-stage entry and exit cost the same as the glow card: when connecting to a bright-stage product passage, use the shot-transitions hidden-cut family as a pad,
+  and do not hard-cut between light and dark
+- Pure white lines at full brightness blur into a spider web; spread the brightness by layer (see the parameter table), the mid field is the star layer;
+  give the trunk/tributaries a 1-2px micro glow (soft glow) to press out the "glowing line" atmosphere, and with no glow at all it reads as a wireframe diagram (within the single-point light effect allowance of Q4)
+- Label font size must be >=18px equivalent at the target frame size, otherwise "readable" degrades to decorative noise (same source as Q6)
+- Sound: lay a riser / low-frequency pad as a bed, and do not tick each label as it floats up (batch items do not sound individually,
+  same source as S2); give the handoff frame one whoosh/impact to hand over to the next shot
 
-## 参考实现
+## Reference implementation
 demos/opening/dataviz-landscape-open/
-（DatavizLandscapeOpen.tsx）
+(DatavizLandscapeOpen.tsx)

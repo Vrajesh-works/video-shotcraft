@@ -4,33 +4,33 @@ import { CameraMotionBlur } from '@remotion/motion-blur';
 import { FakeDashboard } from '../../_fixtures/Fixtures';
 import { Backdrop, EASE, Grain, mix, ramp } from '../../_fixtures/Polish';
 
-// drone-dive-landing：上帝视角俯视整页平躺的 dashboard（近垂直俯角、缩小居中），
-// 相机猛扎下来——俯角抬平、页面放大立正，最后一段气垫式长尾减速，
-// 稳稳停在 hero 卡正前方特写。FPV 无人机俯冲降落的运镜翻译。
+// drone-dive-landing: a god's-eye view looking down on a dashboard lying flat (near-vertical downward angle, shrunk and centered),
+// the camera dives hard: the downward angle levels out, the page scales up and stands upright, and the last segment is a hovercraft-style long-tail deceleration
+// that stops steadily in a close-up squarely in front of the hero card. A translation into camera moves of an FPV drone dive landing.
 //
-// 改版要点：页面不再是悬在空白里的一张薄片——它悬停在一块点阵地面之上
-// （地面与页面同处一个 3D 世界，俯冲时点阵向镜头涌来给速度参照），地面上
-// 有同形接触影，随"降落"收紧变实；俯冲前有 ~2.5% 的上提预备；落定后
-// 周边轻压暗、焦点收到 hero 卡，并留 1.2s 呼吸。
+// Revision notes: the page is no longer a thin sheet hanging in empty space: it hovers above a dot-grid ground
+// (the ground and page share one 3D world, and during the dive the dots rush toward the lens as a speed reference), with a same-shape
+// contact shadow on the ground that tightens and solidifies as it "lands"; before the dive there is a ~2.5% lift-up anticipation; after settling
+// the surroundings darken lightly, the focus tightens on the hero card, and 1.2s is left to breathe.
 //
-// hero 卡 = FakeDashboard A 网格左上格：
-// 侧栏 220 + padding 36 = x 256 起，列宽 (1628-56)/3 = 524；
-// 顶栏 72 + padding 36 = y 108 起，行高 (936-28)/2 = 454。
-// 卡中心 (256+262, 108+227) = (518, 335)，全程 transform-origin 钉在这里。
+// hero card = the top-left cell of the FakeDashboard A grid:
+// sidebar 220 + padding 36 = starts at x 256, column width (1628-56)/3 = 524;
+// top bar 72 + padding 36 = starts at y 108, row height (936-28)/2 = 454.
+// Card center (256+262, 108+227) = (518, 335), and the transform-origin is pinned here throughout.
 const HERO = { cx: 518, cy: 335, w: 524, h: 454 };
-const DIVE_START = 24; // 开头 24f：上帝视角建立 + 上提预备
-const DIVE_END = 49; // 主俯冲段 25f，ease-in(cubic) 越冲越快
-const LAND_END = 69; // 气垫段 20f，ease-out(quint) 长尾减速，之后真静止
-const DIVE_SHARE = 0.82; // 俯冲段吃掉 82% 行程，剩 18% 留给气垫
-const PRE_LIFT = 0.025; // 俯冲前相机上提（行程倒退 2.5%）：大动作前的预备
-export const DRONE_DIVE_LANDING_DURATION = 105; // 落定后 hold 36f（1.2s）
+const DIVE_START = 24; // first 24f: god's-eye view established + lift-up anticipation
+const DIVE_END = 49; // main dive segment 25f, ease-in (cubic), faster and faster
+const LAND_END = 69; // hovercraft segment 20f, ease-out (quint) long-tail deceleration, then truly still
+const DIVE_SHARE = 0.82; // the dive segment takes 82% of the travel, leaving 18% for the hovercraft
+const PRE_LIFT = 0.025; // camera lifts before the dive (travel backs up 2.5%): anticipation before the big move
+export const DRONE_DIVE_LANDING_DURATION = 105; // hold 36f (1.2s) after settling
 
-// 页面按终点放大倍数布局（CSS zoom），再整体 scale(1/Z) 缩回：
-// 3D 合成层按 1.35 倍分辨率栅格化，终点特写的文字不糊（审美准则 Q2）
+// The page is laid out at the end-point magnification (CSS zoom), then scaled back as a whole with scale(1/Z):
+// the 3D compositing layer is rasterized at 1.35x resolution, so the end-point close-up text is not blurry (aesthetic rule Q2)
 const Z = 1.35;
-const LIFT = 150; // 起始悬停高度（页面局部 px，经世界 scale 后约 60px）
+const LIFT = 150; // starting hover height (page-local px, about 60px after the world scale)
 
-// 一条行程 p：预备（-2.5%）→ 俯冲 → 气垫
+// One travel p: anticipation (-2.5%) → dive → hovercraft
 const travel = (frame: number) => {
   const pre = -PRE_LIFT * ramp(frame, 4, DIVE_START - 4, EASE.smooth);
   if (frame < DIVE_START) return pre;
@@ -50,7 +50,7 @@ const travel = (frame: number) => {
   );
 };
 
-// 地面点阵：以 hero 为中心铺开的大平面，径向渐隐到远处，不画出硬边
+// Ground dot grid: a large plane spread out centered on the hero, radially fading to the distance, with no hard edge drawn
 const FLOOR = { x: -2400, y: -1500, w: 6720, h: 3300 };
 const floorStyle: React.CSSProperties = {
   position: 'absolute',
@@ -69,23 +69,23 @@ const Scene: React.FC = () => {
   const frame = useCurrentFrame();
   const p = travel(frame);
 
-  // 三轴联动，全部由同一条 p 驱动（同一台"相机"的一次连续机动）
-  const rotX = mix(72, 0, p); // 俯角抬平
-  const scale = mix(0.42, 1.35, p); // 缩小全景 → hero 特写
-  // 平移：起点让整页平躺在画面中央；终点 hero 卡中心正对画面中心
+  // three axes linked, all driven by the same p (one continuous maneuver of the same "camera")
+  const rotX = mix(72, 0, p); // downward angle levels out
+  const scale = mix(0.42, 1.35, p); // shrunk overview → hero close-up
+  // translation: at the start the whole page lies flat at the center of the frame; at the end the hero card center faces the frame center
   const tx = mix(256, 960 - HERO.cx, p);
   const ty = mix(170, 540 - HERO.cy, p);
 
-  // 降落：悬停高度随行程收到 0（气垫段末尾正好触地）
+  // landing: the hover height shrinks to 0 with the travel (touching ground exactly at the end of the hovercraft segment)
   const lift = LIFT * Math.pow(1 - Math.min(1, Math.max(0, p)), 1.4);
-  // 接触影：高时大而虚、偏下右（主光左上），落地时收干变实
+  // contact shadow: when high, large and blurry, offset down-right (key light upper left), on landing it dries up and solidifies
   const shOff = lift * 0.22;
   const shBlur = 22 + lift * 0.42;
   const shOp = interpolate(p, [0, 0.9, 1], [0.16, 0.12, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
-      {/* 相机 = perspective 容器；地面 + 页面同处一个世界，绕 hero 卡中心做 rotateX + scale + translate */}
+      {/* camera = perspective container; ground + page share one world, doing rotateX + scale + translate around the hero card center */}
       <AbsoluteFill style={{ perspective: 1400 }}>
         <div
           style={{
@@ -97,9 +97,9 @@ const Scene: React.FC = () => {
             transformStyle: 'preserve-3d',
           }}
         >
-          {/* 地面点阵（俯冲时向镜头涌来 = 速度参照） */}
+          {/* ground dot grid (rushes toward the lens during the dive = speed reference) */}
           <div style={{ ...floorStyle, opacity: 1 - 0.45 * Math.min(1, Math.max(0, p)) }} />
-          {/* 地面接触影：页面同形，随降落收紧 */}
+          {/* ground contact shadow: same shape as the page, tightens with the landing */}
           <div
             style={{
               position: 'absolute',
@@ -114,7 +114,7 @@ const Scene: React.FC = () => {
               transform: `translate3d(${(shOff * 0.5).toFixed(1)}px, ${shOff.toFixed(1)}px, 1px) scale(${(1 + lift * 0.0004).toFixed(4)})`,
             }}
           />
-          {/* 页面本体：悬停在地面之上 lift 高度 */}
+          {/* page body: hovering above the ground at lift height */}
           <div
             style={{
               position: 'absolute',
@@ -140,12 +140,12 @@ const Scene: React.FC = () => {
   );
 };
 
-// 落定后的焦点：hero 卡外一圈轻压暗（屏幕空间，hero 已在画面中心），只在静止段出现
+// Focus after settling: a light darkening ring outside the hero card (screen space, the hero is already at the frame center), appearing only in the still segment
 const Focus: React.FC = () => {
   const frame = useCurrentFrame();
   const k = ramp(frame, LAND_END - 6, 22, EASE.out);
   if (k <= 0) return null;
-  // hero 卡在终点的屏幕尺寸 = 524×454 × 1.35
+  // screen size of the hero card at the end point = 524×454 × 1.35
   const hw = (HERO.w * 1.35) / 2 + 40;
   const hh = (HERO.h * 1.35) / 2 + 40;
   return (
@@ -161,13 +161,13 @@ const Focus: React.FC = () => {
 
 export const DroneDiveLanding: React.FC = () => (
   <AbsoluteFill>
-    {/* 背景静止，放在动态模糊之外：多重采样叠加大面积渐变会量化出色环 */}
+    {/* background is still, placed outside the motion blur: multi-sample stacking of large gradients would quantize into color rings */}
     <Backdrop tone="light" light={{ x: 0.5, y: 0.12 }} grain={0} vignette={0.16} />
     <CameraMotionBlur shutterAngle={220} samples={12}>
       <Scene />
     </CameraMotionBlur>
     <Focus />
-    {/* 颗粒放在动态模糊之外：不被多重采样平均掉 */}
+    {/* grain placed outside the motion blur: it is not averaged away by multi-sampling */}
     <Grain opacity={0.06} />
   </AbsoluteFill>
 );

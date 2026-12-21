@@ -1,52 +1,40 @@
 ---
 name: chart-live-moves
-一句话: 活体图表三式——oscilloscope-stream 示波流线（曲线右端实时写入+突发尖峰）、unit-dot-swarm-regroup 点阵重组（点群三幕迁徙聚成数字）、axis-rescale-shock 轴爆表重标（新值冲出画框逼 y 轴重标）
-适用: 数据叙事段落；分别讲"实时性"、"每个数字是一个人"、"增长装不下"
-时长: 各 165–192f（5.5–6.4s）
-能量: 中高（数据即剧情）
+summary: three live-chart forms: oscilloscope-stream (the curve is written in real time at the right end, with a sudden spike), unit-dot-swarm-regroup (a dot swarm migrates in three acts and gathers into a number), axis-rescale-shock (a new value bursts out of the frame and forces the y axis to rescale)
+Use for: data-narrative sections; they speak respectively of "real time", "every number is a person", and "the growth does not fit"
+duration: 165-192f each (5.5-6.4s)
+energy: medium-high (the data is the plot)
 ---
 
-## 意图
-图表不是插图是剧情。三式共同前提（实测判例）：**必须真图表语境**
-——真轴标/真数据/真文案，灰阶占位条测不出数据叙事的表达力。
-A 示波流线：曲线写入点钉在右端上下起伏，旧数据左流出画，中途一次
-突发尖峰（振幅 2.2×、读数跳大变强调色）——"实时"不用说出口，还有事件；
-B 点阵重组：320 个点（每点≈40 renders）散布→聚三簇（浮 Promo/Launch film/
-Explainer 真标签）→列队成柱（真轴标）→聚成点阵大数字 "12,847"——
-同一批点，观众能跟着某一颗看它归队；
-C 轴爆表：折线正常爬升，新值顶破图表天花板规线冲出 226px（强调色粗线
-插进标题区、撞进右上 KPI 数字），停半拍，y 轴"哗"地重标（旧刻度飞出/新刻度滑入/网格
-加密/旧线压扁成地平线），新值落回+弹真值标签——用"坐标轴装不下"演增长。
+## Intent
+A chart is not an illustration but a plot. The shared precondition of the three forms (a measured precedent): **it must be in a real chart context**: real axis labels / real data / real copy; a grayscale placeholder bar cannot test the expressive power of a data narrative. A oscilloscope-stream: the point where the curve is written is pinned at the right end and bobs up and down, old data flows out of the frame to the left, and midway there is one sudden spike (amplitude 2.2x, the readout jumps large and turns accent color): "real time" is never spoken, and there is also an event; B dot regroup: 320 dots (each dot about 40 renders) scatter -> gather into three clusters (with floating real labels Promo/Launch film/Explainer) -> line up into columns (real axis labels) -> gather into the dot-matrix big number "12,847": the same batch of dots, and the viewer can follow one particular dot to see it fall into line; C axis-rescale-shock: the line climbs normally, a new value breaks through the chart's ceiling guide line and bursts out 226px (a thick accent-color line cuts into the title area and crashes into the top right KPI number), pauses half a beat, and the y axis rescales with a "whoosh" (old ticks fly out / new ticks slide in / grid densifies / the old line flattens into a horizon line), the new value drops back and a true-value label pops: growth acted out as "the axis cannot contain it".
 
-## 三式选型
-| 式 | 核心动作 | 适用 |
+## Choosing among the three forms
+| Form | Core action | Use for |
 |----|----------|------|
-| A oscilloscope-stream | 采样窗平移 8px/f + 高斯脉冲尖峰（带前兆/余震）+ 刹停真静止 + 刹停后缓推向尖峰 | 监控/实时类产品："活着"的系统 |
-| B unit-dot-swarm-regroup | 三幕 spring 错峰迁徙（stiffness 150、damping 13、错峰 8f），簇用向日葵螺旋紧排，终幕点阵拼数字 | 用户量/构成叙事："每个点是一个人" |
-| C axis-rescale-shock | 冲出天花板 226px（规线裂口 + 碎屑）+ 重标三联动（刻度换/网格密/旧线压扁）+ 震 10px | 增长曲线高光："off the charts" 字面化 |
+| A oscilloscope-stream | sampling window shifts 8px/f + Gaussian pulse spike (with precursor / aftershock) + brake to truly still + slow push toward the spike after braking | Monitoring / real-time products: a "living" system |
+| B unit-dot-swarm-regroup | three-act spring staggered migration (stiffness 150, damping 13, stagger 8f), clusters packed tightly in a sunflower spiral, the final act forms the number from a dot matrix | User count / composition narrative: "every dot is a person" |
+| C axis-rescale-shock | bursts 226px past the ceiling (guide line cracks + debris) + a three-way linked rescale (ticks change / grid densifies / old line flattens) + a 10px shake | Growth-curve highlight: "off the charts" made literal |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 真语境 | 真标题/真轴标/真单位/真读数 | **入库前提**：灰阶版三条全数被裁，换真语境后全过 |
-| 主角色 | 强调色标事件/主角（demo：A 珊瑚红尖峰、B 钴蓝 Launch film 簇、C 赤陶爆表段） | 全灰读不出"哪里是重点" |
-| A 流速 | 8px/f | 5.5 已可感，8 更明确；波形纯函数禁随机 |
-| B 点数/点径 | 320 / 直径 20px（迁徙中按速度拉成胶囊，封顶 +20px） | 点太少拼不出数字，太小看不见个体；拉伸过长会糊成一片 |
-| C 冲出幅度 | 天花板规线外 226px | 80px 版不够"爆"；真的插进标题区才是事故感 |
-| 收尾 | 三式都要 ≥36f 真静止 | 数据图表尾漂读作还没播完 |
+| Real context | real title / real axis labels / real units / real readouts | **A precondition for entering the library**: all three of the grayscale versions were cut, and all passed after switching to a real context |
+| Hero color | accent color marks the event / hero (demo: A coral red spike, B cobalt blue Launch film cluster, C terracotta burst segment) | All gray cannot show "where the point is" |
+| A flow speed | 8px/f | 5.5 is already perceptible, 8 is clearer; the waveform is a pure function, no randomness |
+| B dot count / size | 320 / diameter 20px (stretched into a capsule by speed during migration, capped at +20px) | Too few dots cannot form the number, too small and individuals are invisible; too much stretch blurs into one mass |
+| C burst amplitude | 226px beyond the ceiling guide line | The 80px version is not "explosive" enough; only really cutting into the title area gives the sense of an accident |
+| Ending | all three forms need >=36f of truly still | A data chart that drifts at the end reads as not yet finished playing |
 
-## 已知坑
-- demo 以 video-shotcraft 的示意渲染数据调校（A 深蓝示波屏·渲染农场 fps、B 瓷白信息图·按片型分的渲染量、
-  C 沙色瑞士海报·月度渲染量），数值是示意——参数是调校起点非实战定稿，首次实战须以真实素材回验
-- 三式的读数 / 刻度 / 标签都按成片字号做（≥32px，主读数 120–176px）；图表撑满画面而不是缩在卡片里
-- 三式是三种独立手法不是套餐——同片用两式以上时各 ≤1 次且错开段落
-- A 的尖峰事件、C 的重标只能发生一次；重复即廉价
-- B 终幕数字字形要预先手算（点数=位点数用满才整齐；参考实现用单线骨架等弧长采样、法向双排，恰好 320 颗无重叠）
-- 与 dataviz-landscape-open（抽象数据地景开场）分工：那是开场氛围，
-  这三式是段落内的具体数据论证
-- 声音：A 尖峰一声警示 tick；B 每幕迁徙一声 whoosh；C 冲出框
-  一声 riser、重标一声"哗啦"
+## Known pitfalls
+- The demo was tuned with illustrative render data for vmotion (A deep blue oscilloscope screen, render-farm fps; B porcelain white infographic, render counts by film type; C sand-colored Swiss poster, monthly render counts); the values are illustrative: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- The readouts / ticks / labels of all three forms are sized for the finished video (>=32px, main readouts 120-176px); the chart fills the frame instead of shrinking inside a card
+- The three forms are three independent techniques, not a package: when using more than one in the same video, each at most once and in different sections
+- A's spike event and C's rescale can happen only once; repeating them is cheap
+- B's final-act number glyphs must be hand-computed in advance (the dot count = the sample points, fully used, to look tidy; the reference implementation samples a single-line skeleton at equal arc length with two rows along the normal, exactly 320 dots with no overlap)
+- Division of labor with dataviz-landscape-open (abstract data landscape opening): that one is opening atmosphere, while these three are concrete data arguments inside a section
+- Sound: A one warning tick on the spike; B one whoosh per migration act; C one riser as it bursts out of the frame, and one "splash" on the rescale
 
-## 参考实现
+## Reference implementation
 demos/data/chart-live-moves/
-（AxisRescaleShockV2.tsx / OscilloscopeStreamV2.tsx / UnitDotSwarmRegroupV2.tsx）
+(AxisRescaleShockV2.tsx / OscilloscopeStreamV2.tsx / UnitDotSwarmRegroupV2.tsx)

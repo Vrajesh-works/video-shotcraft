@@ -1,14 +1,14 @@
-// hatch-depth — Hatch → Depth Chart 斜纹柱实体化（motion-lab 定稿转原生 Remotion）
-// 标签下的斜纹条逐条 wipe 伸长（保持 45° 斜纹占位质感），随后斜纹层淡出、强调色
-// 实心层淡入，蜕变为数据横柱条形图——几何无跳变、只换纹理与颜色，讲"占位变真数据"的隐喻。
-// 设计坐标 480×270（DesignStage 等比放大），参数表数值以此坐标系标定。
+// hatch-depth: Hatch -> Depth Chart, hatched bars turn solid (motion-lab final, ported to native Remotion)
+// The hatched bars under the labels wipe longer one by one (keeping the 45 deg hatch placeholder texture), then the hatch layer fades out and the accent-color
+// solid layer fades in, transforming into a horizontal bar chart of real data: no geometry jump, only texture and color change, telling the metaphor of "placeholder becomes real data".
+// Design coordinates 480x270 (DesignStage scales proportionally); the parameter table values are calibrated in this coordinate system.
 import React from 'react';
 import { DesignStage, E, seg, useT } from '../../_fixtures/Motion';
 
 export const HATCH_DEPTH_DURATION = 132; // 4400ms @30fps
 
-const ACCENT = '#5B8DEF'; // 模板强调色，可按项目替换
-const ACCENT_HI = '#8FB2F7'; // 同族高亮（数值文字）
+const ACCENT = '#5B8DEF'; // template accent color, replace per project
+const ACCENT_HI = '#8FB2F7'; // highlight of the same family (value text)
 
 const ROWS = [
   { label: 'SERIES_A', w: 0.85 },
@@ -18,12 +18,12 @@ const ROWS = [
   { label: 'OTHER_E', w: 0.7 },
 ];
 
-// 头部信息条里的 &nbsp;&nbsp;（连续普通空格在 JSX 会被折叠，须用不换行空格）
+// the &nbsp;&nbsp; in the header info bar (consecutive plain spaces get collapsed in JSX, so non-breaking spaces are required)
 const NBSP2 = '  ';
 
 export const HatchDepth: React.FC = () => {
   const t = useT();
-  // 头部信息条：下滑入场
+  // header info bar: slides down on entrance
   const headIn = seg(t, 0.62, 0.78, E.outCubic);
   return (
     <DesignStage bg="#0a0a0c">
@@ -37,13 +37,13 @@ export const HatchDepth: React.FC = () => {
           flexDirection: 'column',
           justifyContent: 'center',
           gap: 13,
-          // 原栈 SF Mono 对无头 Chrome 不可见，真实 Chrome 落到 macOS 默认
-          // 等宽字体 Courier（衬线打字机形）；显式补 Courier 兜底对齐原片
+          // the original stack's SF Mono is invisible to headless Chrome, and real Chrome falls to the macOS default
+          // monospace font Courier (a serif typewriter shape); Courier is added explicitly as a fallback to align with the original
           fontFamily: '"SF Mono",Courier,monospace',
         }}
       >
         {ROWS.map(({ label, w }, i) => {
-          // 逐条 wipe 伸长 → 斜纹淡出/实心淡入 → 末段轻微 wiggle
+          // wipe longer one by one -> hatch fades out / solid fades in -> slight wiggle at the end
           const grow = seg(t, 0.06 + i * 0.05, 0.06 + i * 0.05 + 0.22, E.outCubic);
           const morph = seg(t, 0.5 + i * 0.03, 0.5 + i * 0.03 + 0.14);
           const wiggle = 1 + Math.sin(t * 30 + i * 2.1) * 0.02 * seg(t, 0.7, 0.85);
@@ -62,7 +62,7 @@ export const HatchDepth: React.FC = () => {
                 {label}
               </span>
               <div style={{ position: 'relative', height: '100%', flex: 1 }}>
-                {/* 斜纹占位层 */}
+                {/* hatch placeholder layer */}
                 <div
                   style={{
                     position: 'absolute',
@@ -73,13 +73,13 @@ export const HatchDepth: React.FC = () => {
                     borderRadius: 3,
                     background: 'repeating-linear-gradient(45deg,#565860 0 4px,transparent 4px 9px)',
                     border: '1px solid #565860',
-                    // 原渲染无全局 border-box：宽高为内容尺寸，1px 边框外扩
-                    // （斜纹相位随元素尺寸变化，box-sizing 不还原相位就对不上）
+                    // the original render has no global border-box: width and height are the content size, and the 1px border extends outward
+                    // (the hatch phase changes with element size, so the phase will not match unless box-sizing is restored)
                     boxSizing: 'content-box',
                     opacity: 1 - morph,
                   }}
                 />
-                {/* 强调色实心层 */}
+                {/* accent-color solid layer */}
                 <div
                   style={{
                     position: 'absolute',
@@ -92,7 +92,7 @@ export const HatchDepth: React.FC = () => {
                     opacity: morph,
                   }}
                 />
-                {/* 柱端数值 */}
+                {/* bar-end value */}
                 <span
                   style={{
                     position: 'absolute',
@@ -110,7 +110,7 @@ export const HatchDepth: React.FC = () => {
             </div>
           );
         })}
-        {/* 头部信息条 */}
+        {/* header info bar */}
         <div
           style={{
             position: 'absolute',
@@ -118,7 +118,7 @@ export const HatchDepth: React.FC = () => {
             left: 60,
             fontWeight: 600,
             fontSize: 12,
-            fontFamily: '"SF Mono",Courier,monospace', // 同上：Courier 兜底
+            fontFamily: '"SF Mono",Courier,monospace', // same as above: Courier fallback
             letterSpacing: 1,
             transform: `translateY(${-30 + headIn * 30}px)`,
             opacity: headIn,

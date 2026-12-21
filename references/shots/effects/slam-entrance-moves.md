@@ -1,55 +1,43 @@
 ---
 name: slam-entrance-moves
-一句话: 高能砸入三式——kanada-perspective-snap 金田透视急停、score-slam 比分砸落、impact-burst-kit 落点冲击套件（波及邻卡）
-适用: 主角卡/KPI 卡的重拳入场；impact-feedback 管落位后的反馈，本卡管入场本身就是冲击
-能量: 高
-时长: 单式动作段 6–22f + 冲击余波 ~16f + hold ≥45f（demo：A 120f / B 135f / C 140f）
-标签: ui-entrance
+summary: three high-energy slam-in forms: kanada-perspective-snap (Kanada perspective hard stop), score-slam (scoreboard slam), impact-burst-kit (landing-point impact kit that ripples to neighboring cards)
+Use for: a heavy-punch entrance for hero cards / KPI cards; impact-feedback handles the feedback after landing, while this card handles an entrance that is itself the impact
+energy: high
+duration: single-form action segment 6-22f + impact aftershock ~16f + hold >=45f (demo: A 120f / B 135f / C 140f)
+tags: ui-entrance
 ---
 
-## 意图
-库内入场词汇的力度上限一直是 deck-deal-flyin 的"发牌"——快但不重。
-本卡补"砸"这一档，三种口味：A 是方向感——卡片带鱼眼级夸张透视贴着
-镜头甩进来，"啪"地弹平，动漫金田流的潇洒；B 是重量感——KPI 卡从
-镜头前 2.6 倍大小砸落，圆环+尘点+震屏三件套同帧起爆，体育比分弹窗
-的分量；C 是传导感——B 的三件套之上，冲击波前沿扫过左右邻卡时把
-它们可见地推开再弹回，"这一下震到了邻居"，一件事说清力量大小。
-选型按叙事需要：告诉观众"它来了"用 A，"它很重"用 B，"它震动了
-全场"用 C。
+## Intent
+The ceiling on the force of the library's entrance vocabulary has always been deck-deal-flyin's "dealing cards": fast but not heavy. This card fills in the "slam" tier, in three flavors: A is a sense of direction: the card whips in against the lens with fisheye-grade exaggerated perspective and "pops" flat, the dashing style of the anime Kanada school; B is a sense of weight: a KPI card slams down from 2.6 times its size in front of the lens, with the ring + dust + screen shake trio detonating on the same frame, the weight of a sports scoreboard popup; C is a sense of transmission: on top of B's trio, when the shock wave front sweeps the neighboring cards on the left and right it visibly pushes them away and they bounce back, "this blow shook the neighbors": one thing that explains the magnitude of the force. Choose by narrative need: use A to tell the viewer "it's coming", B for "it's heavy", C for "it shook the whole room".
 
-## 三式选型
-| 式 | 做法 | 适用 |
+## Choosing among the three forms
+| Form | Method | Use for |
 |----|------|------|
-| A kanada-perspective-snap | perspective 260→1800px + rotate3d 62°→0 + scale 1.8→1 甩入 18f（姿态比位移晚收），末 5f 过冲 +6° 弹簧弹平 + 集中线，长斜影收正 | 单卡潇洒亮相；调性偏动漫/轻快 |
-| B score-slam | 卡从镜头前 scale 2.6/rotate 5° 六帧 ease-in(quad) 砸落，落点帧冲击环+碎片火花+震屏+白闪同帧，比分数字晚 3/6f 二次落地 | KPI/比分类重磅数字登场 |
-| C impact-burst-kit | 主卡从镜头前砸进页面空槽 + B 三件套 + 冲击波前沿按半径-距离精算扫过邻卡帧，邻卡外推 34px + rotate ±3.5° 阻尼弹回 | 页面上已有邻居时的"全场震动" |
+| A kanada-perspective-snap | perspective 260 -> 1800px + rotate3d 62 degrees -> 0 + scale 1.8 -> 1 whipping in over 18f (the pose settles later than the displacement), the last 5f overshoot +6 degrees and spring flat + speed lines, the long slanted shadow straightening | A single card's dashing debut; a tone leaning anime/light |
+| B score-slam | The card slams down from scale 2.6/rotate 5 degrees in front of the lens over six frames with ease-in(quad); on the landing frame a shock ring + debris sparks + screen shake + white flash on the same frame, and the score digits land a second time 3/6f later | Heavy-hitting KPI/score numbers debuting |
+| C impact-burst-kit | The hero card slams from in front of the lens into an empty slot on the page + B's trio + the shock wave front computed precisely by radius-distance to sweep the neighbor cards' frames, the neighbors pushed out 34px + rotate ±3.5 degrees and bouncing back with damping | "The whole room shaking" when there are already neighbors on the page |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 甩入 | 18f：translateX −1350→0 走 EASE.snappy（急停），透视/扭转/缩放走晚收曲线 bezier(.62,0,.3,1) 16f——卡片"扭着"冲到位、最后几帧才拍平；按 x 速度给水平 SpeedBlur（0.2×速度、≤26px）+ 身后 7 条速度线 | 快于 12f 读不到鱼眼畸变，慢于 24f 泄劲；姿态与位移同曲线同时收，到位前几帧就已经平了，鱼眼感只剩第一帧 |
-| A 落定 | rotateY 15–20f 冲到 +6°，20f 起 spring(damping 16) 回 0 + 8px 震屏 2f + 48 道集中线 9f 向外退散 + 斜长影收正；卡内文字晚 3f 落定（片名 −10° skew 收正） | "啪"在过冲回弹那一下，不在位移结束；集中线超过 10f 读作特效贴纸 |
-| B 砸落 | 0–9f 悬在镜头前（2.75→2.6、虚化 10px、半透看得见背景）→ 9–15f ease-in(quad) 砸到 0.965 → spring(damping 14) 回 1 | ease-out 落地是"放下"，ease-in 才是"砸" |
-| B 三件套 | 冲击环直径 120→1500px/16f（白芯 9→1.5px + 金色柔辉）+ 14 片多边形玻璃/金箔碎片飞 280–580px（+16 道火花）+ 震屏 18px 指数衰减 5f（偏竖向）+ 2f 白闪 | 原案(720px/10px 尘/8px 震)全档不可感，实渲已 ×1.5–2；实黑粗环/黑方块尘读作"贴纸" |
-| B 解耦命门 | 环/尘的"扩散"用 out-cubic、"消散"用线性帧时间 | 同用 out-cubic 前段跑太快，刚扩开就淡没 |
-| C 波及帧 | 前沿过邻卡中心距反解（环半径 100→1100/16f，514px 距 ≈ 落点后 3f）；包络 cos(t/2)·e^(−t/8)，40f 硬钳 0；推开瞬间按速度给水平拖影 | 邻卡与主卡同帧动读作整版抖动，晚 3f 才是"被波及" |
-| C 悬停蓄力 | 0–16f 主卡悬在空槽上方：上提 20px、scale 1.55→1.6（smooth）、槽内接触影随高度变实，再 16–22f ease-in(cubic) 砸进槽 | 悬停段死停读作"卡住了"；蓄力幅度大于 30px 就成了另一个动作 |
-| 景深 | B/C 离镜头近（scale 大）时按高度给虚化（B ≤10px、C ≤7px），落地清晰 | 近镜头元素锐利反而读不出"从镜头前砸下来" |
-| 收尾 | 全部余波归零后真静止 ≥45f | 重拳 hold 按平常两倍给（同 beat-cut A 判例） |
+| A whip-in | 18f: translateX −1350 -> 0 on EASE.snappy (hard stop), with perspective / twist / scale on a late-settling curve bezier(.62,0,.3,1) over 16f: the card rushes into place "twisting" and only flattens in the last few frames; horizontal SpeedBlur by x speed (0.2x speed, <=26px) + 7 speed lines behind it | Faster than 12f and the fisheye distortion cannot be seen, slower than 24f and it loses force; if the pose and displacement settle on the same curve at the same time, it is already flat a few frames before arriving, and only the first frame keeps the fisheye feel |
+| A settling | rotateY overshoots to +6 degrees over 15-20f, from 20f a spring(damping 16) returns to 0 + 8px screen shake for 2f + 48 speed lines retreating outward over 9f + the slanted long shadow straightening; the text in the card settles 3f later (the film title's −10 degree skew straightening) | The "pop" is in the overshoot bounce, not at the end of the displacement; speed lines over 10f read as a special-effect sticker |
+| B slam | 0-9f hanging in front of the lens (2.75 -> 2.6, 10px blur, semi-transparent so the background is visible) -> 9-15f ease-in(quad) slamming to 0.965 -> spring(damping 14) back to 1 | An ease-out landing is "putting down", and only ease-in is "slamming" |
+| B trio | shock ring diameter 120 -> 1500px over 16f (white core 9 -> 1.5px + gold soft glow) + 14 polygonal glass / gold-foil fragments flying 280-580px (+16 sparks) + 18px screen shake with exponential decay over 5f (biased vertical) + a 2f white flash | The original proposal (720px / 10px dust / 8px shake) was imperceptible at every level, and real renders are already x1.5-2; solid black thick rings / black square dust read as "stickers" |
+| B decoupling lifeline | the ring/dust "spread" uses out-cubic and "dissipation" uses linear frame time | If both use out-cubic, the front part runs too fast and it fades out just after spreading |
+| C ripple frame | the front is solved backwards from the neighbor card center distance (ring radius 100 -> 1100 over 16f, a 514px distance ≈ 3f after the landing point); envelope cos(t/2)·e^(−t/8), hard-clamped to 0 at 40f; horizontal motion trail by speed at the instant of the push | If the neighbors and the hero card move on the same frame it reads as the whole page shaking, and being 3f late is "rippled" |
+| C hover charge | 0-16f the hero card hangs above the empty slot: lifted 20px, scale 1.55 -> 1.6 (smooth), the contact shadow in the slot solidifying with height, then 16-22f ease-in(cubic) slamming into the slot | A dead stop in the hover reads as "stuck"; a charge amplitude above 30px becomes a different action |
+| Depth of field | when B/C are close to the lens (large scale), blur by height (B <=10px, C <=7px), sharp on landing | A sharp element near the lens fails to read as "slamming from in front of the lens" |
+| Ending | truly still for >=45f after all aftershocks return to zero | Give a heavy punch twice the usual hold (the same as the beat-cut A precedent) |
 
-## 已知坑
-- demo 用 video-shotcraft 的宣传内容调校（A 发布片首映卡 / B「Shotcraft vs Keyframes」终场比分 / C 成片规格页 Launch film 卡）——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 亮场（C）上冲击环要配一层白色压力盘打底、环本身用饱和强调色，暗场（A/B）用白芯 + 色辉；
-  亮底上的白环 / 暗底上的黑环都几乎不可见
-- 三式都带震屏，震屏族（impact-feedback）同一镜头
-  只能有一个震源；三式互相之间同镜头也只能选一
-- 声音强依赖：A 的"啪"、B/C 的音爆必须同帧钉（sound-design §4.5），
-  无声版 B/C 的三件套读作"卡在抽搐"
-- C 式邻卡必须先驻场稳定 ≥15f 再被波及——邻卡自己还在入场时被推开，
-  因果链读不出来
-- 全片砸入 ≤2 次；三次以上每次都响等于都不响（P4）
+## Known pitfalls
+- The demo was tuned with vmotion promotional content (A launch film premiere card / B the "Vmotion vs Keyframes" final-scene scoreboard / C the film specs page Launch film card): the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- On a light field (C) the shock ring needs a white pressure disc underneath and the ring itself in a saturated accent color; on a dark field (A/B) use a white core + a colored glow; a white ring on a light base / a black ring on a dark base is almost invisible
+- All three forms carry screen shake, and within the shake family (impact-feedback) a single shot can have only one shake source; among the three forms themselves, only one can be chosen in a shot
+- Strongly sound-dependent: A's "pop" and B/C's sonic booms must be pinned to the same frame (sound-design section 4.5); the silent versions of B/C's trio read as "the card twitching"
+- In C the neighbor cards must first be on stage and stable for >=15f before being rippled: if a neighbor is still entering when it is pushed away, the causal chain cannot be read
+- At most 2 slam-ins per video; with three or more, every one being loud equals none being loud (P4)
 
-## 参考实现
+## Reference implementation
 demos/effects/slam-entrance-moves/
-（ImpactBurstKit.tsx / KanadaPerspectiveSnap.tsx / ScoreSlam.tsx）
+(ImpactBurstKit.tsx / KanadaPerspectiveSnap.tsx / ScoreSlam.tsx)

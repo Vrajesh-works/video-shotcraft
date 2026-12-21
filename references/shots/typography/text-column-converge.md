@@ -1,61 +1,62 @@
 ---
 name: text-column-converge
-一句话: 双词对峙合拢——左"NEW"右特性词钉死在等屏边距两侧硬切轮换、全程零收缩，换到最后一词才唯一一次 ease-in-out 滑到居中咬合成短语，下方小字近乎硬切浮现；收尾揭晓型文字卡
-适用: 特性清单收束到产品名/口号的段落（"NEW × 一串特性 → NEW <产品名>"式）；发布会式 recap、版本号揭晓
-时长: 轮换 7–16f/词 × 8–9 词 + 合拢 ~36f + 小字后静置；全段约 5–6s
-能量: 中低（机器节奏、小字规格清单气质，不是砸字）
-标签: outro
+summary: Two-word standoff then closing together. The left "NEW" and the right feature word are pinned on both sides at equal screen margins and hard-cut cycle with zero shrinking throughout; only upon reaching the last word do they slide with a single ease-in-out to the center and snap together into a phrase, with a small line below appearing almost as a hard cut; a closing reveal type of text card
+use_when: A section where a feature list converges to a product name / slogan (a "NEW x a string of features -> NEW <product name>" pattern); launch-event style recap, version number reveal
+duration: cycling 7-16f per word x 8-9 words + closing ~36f + rest after the small line; whole segment about 5-6s
+energy: medium-low (machine rhythm, a small-type spec sheet temperament, not a text slam)
+tags: outro
 ---
 
-## 意图
-两词分踞左右像目录页对峙，观众以为只是轮换字幕；直到最后一词
-停稳才发现左右其实是同一句话的两半——唯一一次连续合拢把整段
-轮换追认为"悬念铺垫"。命门是**钉死**：轮换期两词位置一像素不动、
-左右屏边距完全相等（原片实测 412 vs 413@1280），任何渐进收缩都会
-提前剧透合拢、把揭晓稀释成进度条。合拢只许发生一次，且必须在
-最后一词之后——这是收尾揭晓，不是持续动效。
+## Intent
+Two words perch left and right like a table-of-contents standoff, and the viewer thinks it is only cycling subtitles; not until the last word
+settles do they find that left and right were two halves of the same sentence: the only continuous closing retroactively confirms the whole
+cycle as "suspense setup". The crux is **pinning**: during the cycling the positions of both words do not move by one pixel, the
+left and right screen margins are exactly equal (measured from the original: 412 vs 413@1280), and any gradual shrinking
+would spoil the closing in advance and dilute the reveal into a progress bar. The closing may happen only once, and must come after the
+last word: this is a closing reveal, not a sustained motion.
 
-## 动效核心
-- 左词左缘、右词右缘各自钉死在等屏边距处（原片实测 412/413px
-  @1280，×1.5 → 618/1302@1920）；右词换长换短一律右缘定位
-- 词轮换纯硬切，停留帧数不均（16/12/9/8/7/8/10/12f，机器节奏
-  带人味）；轮换全程间距零收缩（判例：渐进收缩版被用户驳回重做）
-- **唯一一次合拢**：末词停稳 ~10f 后，~1.2s（36f）ease-in-out
-  （cubic）连续滑动，两词滑到以屏幕中线居中定格
-- 合拢终点按等宽字体实际步进算（0.6em+letterSpacing × 字符数），
-  两词恰好一空格咬合，无重叠无缝隙；无 stamp 缩放、无二次补偿移动
-  （demo：video-shotcraft 八个特性词轮换，末词为全小写字标 video-shotcraft，终点按 `NEW ` + 字标字符数算；
-  小字为品牌短句后半 "CRAFT THE SHOT."）
-- 定格 ~18f 后斜体小字近乎硬切浮现（4f 快淡、零位移），与整行
-  同左缘、字号同正文
-- 质感：冷色深底 + 极淡顶光 + 暗角/颗粒；词换瞬间 1 帧提亮；NEW 轮换期为次级灰、
-  合拢中随进度提亮到主色；合拢滑动按速度加水平运动模糊（≤4px，静止为 0）；
-  demo 全长 180f（导出 `TEXT_COLUMN_CONVERGE_DURATION`）
+## Motion core
+- The left word's left edge and the right word's right edge are each pinned at equal screen margins (measured from the original: 412/413px
+  @1280, x1.5 -> 618/1302@1920); the right word is positioned by its right edge whether it gets longer or shorter
+- The word cycling is a pure hard cut with uneven dwell frames (16/12/9/8/7/8/10/12f, a machine rhythm
+  with a human touch); the spacing has zero shrinking throughout the cycle (ruling: the gradual-shrink version was rejected by the user and redone)
+- **The only closing**: about 10f after the last word settles, a ~1.2s (36f) ease-in-out
+  (cubic) continuous slide, with the two words sliding to freeze centered on the screen's center line
+- The closing end point is computed from the monospace font's actual step (0.6em + letterSpacing x character count),
+  so the two words snap together with exactly one space, no overlap and no gap; no stamp scaling and no secondary compensating move
+  (demo: eight vmotion feature words cycle, the last word being the all-lowercase wordmark vmotion, with the end point computed from the character count of `NEW ` + the wordmark;
+  the small line is the second half of the brand phrase "CRAFT THE SHOT.")
+- About 18f after freezing, an italic small line appears as almost a hard cut (4f quick fade, zero displacement), with the same left edge
+  as the whole line and the body font size
+- Texture: cold dark base + very faint top light + vignette / grain; 1 frame of brightening at the instant of a word change; NEW is a secondary gray during cycling,
+  and brightens to the primary color with progress during the closing; the closing slide gets horizontal motion blur by speed (<=4px, 0 at rest);
+  the demo is 180f in full length (exports `TEXT_COLUMN_CONVERGE_DURATION`)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 屏边距 | 618px@1920（**原片实测** 412/413@1280 ×1.5） | 左右差 >2px 读作没对齐；边距是本卡身份，别改成黄金分割 |
-| 词停留 | 7–16f 不均 | 均匀停留读作节拍器；<7f 读不完词 |
-| 合拢触发 | 末词停稳 +10f（原片 32.4→32.7s 实测） | 停稳期太短，观众没意识到"这词不换了"就开始滑 |
-| 合拢时长 | 36f ease-in-out cubic（**原片实测** ~1.2s 连续滑动） | <24f 读作弹跳归位；>50f 读作拖 |
-| 咬合步进 | 0.6em+letterSpacing/字符，等宽字体 | 非等宽字体步进不可预测，会重叠或漏缝 |
-| 字号 | 42@1080p（**原片实测**字高 ~20/720） | 这段是小字规格清单气质，放大到 60+ 就成了砸字（单词重锤去用 outline-word-fill） |
-| 小字浮现 | 定格 +18f，4f 快淡零位移（原片 34.4→34.6s 间直接出现） | 加滑入/长淡入就抢了合拢的戏 |
+| Screen margin | 618px@1920 (**measured from the original** 412/413@1280 x1.5) | A left-right difference >2px reads as not aligned; the margin is this card's identity, so do not change it to the golden ratio |
+| Word dwell | 7-16f uneven | Even dwell reads as a metronome; <7f the word cannot be read |
+| Closing trigger | Last word settled +10f (measured in the original 32.4 -> 32.7s) | If the settle period is too short, the viewer starts sliding before realizing "this word is not changing" |
+| Closing duration | 36f ease-in-out cubic (**measured from the original** ~1.2s continuous slide) | <24f reads as bouncing back into place; >50f reads as dragging |
+| Snap step | 0.6em + letterSpacing per character, monospace font | With non-monospace fonts the step is unpredictable and will overlap or leave a gap |
+| Font size | 42@1080p (**measured from the original** glyph height ~20/720) | This segment has a small-type spec-sheet temperament; blowing it up to 60+ makes it a text slam (use outline-word-fill for a single-word hammer blow) |
+| Small line appearance | Freeze +18f, 4f quick fade with zero displacement (appears directly between 34.4 -> 34.6s in the original) | Adding a slide-in / long fade-in upstages the closing |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 type-rhythm-sync（字属性节拍）/beat-cut-moves（硬切节拍）撞
-  领域：那两张是"轮换本身即内容"；本卡命门是**位置钉死 + 末次合拢**
-  的收尾揭晓，轮换只是铺垫。若段落没有"合拢揭晓"就别用本卡
-- 合拢只许一次——每切一词收一档的渐进收缩版已被原片对照证伪并
-  删除，别复活
-- 必须等宽字体（demo 用 SF Mono）；比例字体下咬合终点算不准
-- 原片词换瞬间带 1 帧亮度闪烁（打字机换行感），demo 已加回 1f 提亮；
-  闪烁 >1f 会读作故障
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- It collides in territory with type-rhythm-sync (font-property beat) / beat-cut-moves (hard-cut beat):
+  those two are "the cycling itself is the content", while this card's crux is a closing reveal of **pinned positions + a final closing**,
+  with the cycling only as setup. If the section has no "closing reveal", do not use this card
+- The closing is allowed only once: the gradual shrink version that closes one notch with each word change has been disproven by comparison with the original and
+  deleted, so do not revive it
+- It must be a monospace font (the demo uses SF Mono); with proportional fonts the snap end point cannot be computed accurately
+- The original has 1 frame of brightness flicker at the instant of a word change (a typewriter line-change feel), and the demo has added back a 1f brighten;
+  a flicker >1f reads as a glitch
 
-## 参考实现
+## Reference implementation
 demos/typography/text-column-converge/
-（TextColumnConverge.tsx）
-原片出处：raycast-teams.mp4 28–36s
+(TextColumnConverge.tsx)
+Original source: raycast-teams.mp4 28-36s

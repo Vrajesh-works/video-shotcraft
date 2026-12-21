@@ -1,6 +1,6 @@
 import type React from "react";
 
-/** 属性面板控件描述——卡片用它声明自己有哪些可调属性 */
+/** Property panel control descriptors: a card uses these to declare which properties can be tuned */
 export type PropField =
   | { type: "text"; key: string; label: string; default: string }
   | { type: "textarea"; key: string; label: string; default: string }
@@ -12,7 +12,7 @@ export type PropField =
       min?: number;
       max?: number;
       step?: number;
-      /** 展示单位，如 "s" / "px" */
+      /** display unit, such as "s" / "px" */
       unit?: string;
     }
   | {
@@ -38,67 +38,61 @@ export type PropField =
 export interface CardDef {
   themeKey?: string;
   id: string;
-  /** 名称：卡片 / 清单里的原文，面板展示时经 i18n.tx 按界面语言翻译 */
+  /** Display name (plain English; project data stores this text as written) */
   name: string;
-  /** 英文名：demo 卡由 gen-index 从画廊数据生成；没有时展示层走 i18n 词典 */
-  nameEn?: string;
   category: string;
-  /** "audio"/"video"：媒体卡——不包 TimeRemap（Freeze 会掐死原生播放），
-   *  裁入/变速经 props 传入，由卡内 trimBefore/playbackRate 实现；
-   *  video 保留图层包裹（透明度/缩放/位移），audio 无视觉 */
+  /** "audio"/"video": media cards are not wrapped in TimeRemap (Freeze would kill native playback);
+   *  trim and speed arrive through props and are implemented inside the card with trimBefore/playbackRate;
+   *  video keeps the layer wrapper (opacity/scale/offset), audio has no visuals */
   kind?: "visual" | "audio" | "video";
-  /** 卡片原始时长（帧，按 sourceFps 计）——新 clip 的默认时长 */
+  /** Original card length (frames at sourceFps): the default length of a new clip */
   durationInFrames: number;
-  /** 卡片编排帧率：durationInFrames 与卡内时序都按它计。缺省 CARD_FPS（demo / 原生卡）；
-   *  成片单元卡 = 成片清单的 fps */
+  /** Card authoring frame rate: durationInFrames and the in-card timing both use it. Defaults to CARD_FPS (demo / native cards);
+   *  film unit cards use the fps of the film manifest */
   sourceFps?: number;
-  /** 时间语义（缺省 "frames"）：
-   *  - "frames"：组件按 sourceFps 逐帧编排，工程 fps 不同时换算 clip 时长并反向变速，播放速度不变
-   *  - "realtime"：媒体（视频 / 音频 / 静态图）按墙钟走，durationInFrames 只是 30fps 口径下的默认长度，
-   *    换算时长、不变速（inOffset / speed 直接是 trimBefore / playbackRate） */
+  /** Timing semantics (default "frames"):
+   *  - "frames": the component is authored frame by frame at sourceFps; when the project fps differs, the clip length is converted and the speed is inverted so playback speed does not change
+   *  - "realtime": media (video / audio / still images) runs on the wall clock; durationInFrames is only the default length at 30fps,
+   *    so the length is converted and the speed is untouched (inOffset / speed map straight to trimBefore / playbackRate) */
   timing?: "frames" | "realtime";
-  /** 卡片设计画布（缺省 1920×1080；素材库/Studio 预览按它建合成） */
+  /** Card design canvas (default 1920x1080; library and Studio previews build their composition from it) */
   width?: number;
   height?: number;
   component: React.ComponentType<Record<string, unknown>>;
   schema: PropField[];
-  /** 素材库色签 */
+  /** Library colour tag */
   accent?: string;
-  /** 把 clip 的源时长（帧）注入到该 prop——成片组件用 `duration`/`dur` 算出场淡出时，
-   *  clip 拉长/裁短后淡出跟着挪，而不是定格在原时长处 */
+  /** Inject the clip source length (frames) into this prop. Film components that compute fade-outs from `duration`/`dur`
+   *  then move the fade when a clip is stretched or trimmed, instead of freezing it at the original length */
   durationProp?: string;
-  /** 素材库预览视频（public/ 下路径；缺省用 Player 实时循环） */
-  preview?: string;
-  /** 一句话说明（素材库 tooltip） */
+  /** One-line description (library tooltip) */
   summary?: string;
-  /** 英文一句话（demo 卡来自画廊 translations.js 的 stylesEn / cardsEn） */
-  summaryEn?: string;
 }
 
-/** 卡片库（demo / 原生卡）统一按 30fps 编排：durationInFrames 与内部时序都以它为准。
- *  工程 fps 不同时，store.addClip 按 clipDefaultsFor 换算 clip 时长并反向变速，播放速度不变 */
+/** The card library (demo / native cards) is authored at 30fps: durationInFrames and internal timing both follow it.
+ *  When the project fps differs, store.addClip converts the clip length through clipDefaultsFor and inverts the speed so playback speed does not change */
 export const CARD_FPS = 30;
 
-/** 卡片编排帧率（缺省 CARD_FPS） */
+/** Card authoring frame rate (defaults to CARD_FPS) */
 export const cardFps = (card: CardDef) => card.sourceFps ?? CARD_FPS;
 
-/** 卡片在工程 fps 下的源长度（帧）：realtime 卡把 30fps 口径的默认长度换成工程帧数；
- *  frames 卡的源帧就是它自己的帧（变速由 speed 表达） */
+/** Source length of a card at the project fps (frames): a realtime card converts its 30fps default length to project frames;
+ *  the source frames of a frames card are its own frames (speed expresses the change) */
 export const sourceLength = (card: CardDef, projectFps: number) =>
   card.timing === "realtime"
     ? Math.max(2, Math.round((card.durationInFrames * projectFps) / cardFps(card)))
     : card.durationInFrames;
 
-/** clip.inOffset 的计量帧率：frames 卡的裁入点是**卡片源帧**（Freeze frame = inOffset + f×speed，
- *  时间轨左拖 / 分割也按 speed 换算成源帧），realtime 媒体卡的裁入点直接是 trimBefore（工程帧）。
- *  属性面板 / 时间轨徽标把它换成秒时必须除以这个帧率，否则卡片帧率≠工程帧率时显示与录入都会错 */
+/** Frame rate that clip.inOffset is measured in: for frames cards the trim-in point is a **card source frame** (Freeze frame = inOffset + f*speed;
+ *  dragging the timeline left edge or splitting also converts through speed into source frames); for realtime media cards it is trimBefore directly (project frames).
+ *  Converting it to seconds in the property panel or timeline badge must divide by this rate, otherwise display and input are wrong whenever card fps differs from project fps */
 export const inOffsetFps = (card: CardDef | undefined, projectFps: number) =>
   !card || card.timing === "realtime" ? projectFps : cardFps(card);
 
-/** 新 clip 的默认时长 / 变速：`sourceFrames`（缺省卡片原始时长）按卡片帧率计。
- *  frames 卡：时长 × (工程fps / 卡片fps)、speed = 卡片fps / 工程fps，卡内逐帧动画的墙钟节奏不变
- *  （注意 Freeze 不改 useVideoConfig().fps，卡内若用 spring({fps}) 等按秒计时，节奏仍会随工程 fps 偏移，
- *  属性面板会提示）；realtime 卡：时长换算、speed 恒为 1 */
+/** Default length / speed of a new clip: `sourceFrames` (default: the card original length) is counted at the card frame rate.
+ *  frames card: length x (project fps / card fps), speed = card fps / project fps, so the wall-clock pace of in-card frame animation is unchanged
+ *  (note that Freeze does not change useVideoConfig().fps; if a card times things in seconds with spring({fps}) or similar, the pace still drifts with the project fps,
+ *  and the property panel warns about it); realtime card: length is converted, speed is always 1 */
 export const clipDefaultsFor = (card: CardDef, projectFps: number, sourceFrames = card.durationInFrames) => {
   const scale = projectFps / cardFps(card);
   const realtime = card.timing === "realtime";

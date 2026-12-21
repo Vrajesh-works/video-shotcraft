@@ -1,64 +1,65 @@
 ---
 name: title-demote-to-label
-一句话: 大标题降格为节标签两式——A 大标题居中显影站稳一拍后连续缩小 0.3x 平移到左上角落成小节标签、内容区在其下生长；B 同套路但登场时带文本选中态高亮块扫入再撤掉
-适用: 章节开场（标题先当主角再让位给内容）；教程/功能演示片的小节交接；B 式给"文字/编辑"类产品加身份暗示
-时长: A ~3.7s（112f）/ B ~4.5s（134f）；demo 两式串播 246f
-能量: 低中（版式变换型，氛围镜头）
-标签: transition
+summary: Two styles of demoting a big title into a section label. A: the big title develops at center, holds a beat, then continuously shrinks to 0.3x and translates to the top-left corner to land as a small section label, with the content area growing beneath it; B: the same routine but at entrance a text-selection highlight block sweeps in and is then removed
+use_when: Chapter openers (the title is the protagonist first, then yields to the content); section handoffs in tutorial / feature demo videos; style B gives "text / editing" products an identity hint
+duration: A ~3.7s (112f) / B ~4.5s (134f); the demo plays the two styles in sequence for 246f
+energy: low-medium (a layout transformation type, an atmosphere shot)
+tags: transition
 ---
 
-## 意图
-章节标题的常规命运是"出现→消失→内容登场"，标题和内容互不认识。
-本卡让标题**降格而不退场**：居中大字站稳一拍宣告主题，然后一次连续
-补间缩到 0.3x 飞到左上角，落成这一节的栏目标签——它还在屏幕上，
-只是从主角变成了门牌。观众获得免费的空间记忆：刚才那个大词就是
-现在左上角那个小词，本节讲的就是它。内容骨架在降格进行中就开始
-生长，交接零空档。
+## Intent
+The ordinary fate of a chapter title is "appear -> disappear -> content enters", with the title and content not knowing each other.
+This card makes the title **demote without leaving**: a big centered word holds a beat to declare the topic, then one continuous
+tween shrinks it to 0.3x and flies it to the top-left corner, landing as this section's column label. It is still on screen,
+only changed from protagonist to door plate. The viewer gets free spatial memory: that big word a moment ago is
+the small word in the top left now, and this section is about it. The content skeleton starts
+growing while the demotion is still in progress, with zero gap in the handoff.
 
-## 动效核心
-- 降格是**单次连续补间**，26f 不对称 in-out（bezier(0.6,0,0.18,1)：起步果断、落点很软）：
-  scale 1→0.22（220px 标题 → ≈48px 标签）+ 位置 (960,540)→(216,196) 同一条曲线——分两段（先缩后飞）读作两个动作
-- transform-origin 左中；居中修正量 translate(-50%) 随补间同步归零
-  （`translate(${-(1-dem)*50}%, -50%)`）——不归零终点会偏一个半宽
-- 登场显影：标题逐字从遮罩线下升起（rise，16f/字、1.6f 错峰），朱红句点晚 10f 过冲弹出；
-  mono 眉题「CHAPTER 01」字距由宽收紧。显影后必须站稳 ≥18f 再降格（demo 20f，期间 1.5% 极缓推近）——
-  没站稳就缩，宣告拍被吃掉。眉题随起飞 6f 淡出，落位前标签前缀「01 /」从左擦入接班
-- 内容错峰生长（demo 为 video-shotcraft 的分镜工作台页，两节标题取品牌短句「Frame.」「Craft.」：
-  A = 60px 导语 + 三张卡（镜头配方卡 / 用户评价 / 卡点节拍）；B = 58px 分镜脚本 + 句内选区 → 连线 → 旁注匹配镜头卡）：每块裁切从左揭开（宽 0.3→1，字不压扁）+ 上移 30px 淡入，
-  先密后疏错峰；生长起点在降格进行到 12f 时，标题还在飞内容已在长——这个重叠是"交接无空档"的来源。
-  横跨全宽的分隔线晚几帧再画，别让它在标题飞行路径上同帧生长
-- B 式选中高亮：左缘/宽度两个百分比分别补间——扫入时宽度 0→100%
-  （盖住，10f），撤掉时左缘 0→100%（从左让开，8f）；高亮撤净后再起降格
-- 降格飞行按位置差分速度加方向性运动模糊（静止为 0）；B 式选区用强调色 20% 透明 + 跟随右缘的插入光标
-- 两式串播不再白闪：共用一个舞台，A 内容 ease-in 上移 12f 退场 → B 大标题原地显影；
-  B 降格前 A 标签上移一行、缩到 0.7、变灰成"上一节"，B 标签落进同一个槽位（多节连用不叠放的做法）
-  （demo 导出 `TITLE_DEMOTE_TO_LABEL_DURATION` = 246f，look = paper）
+## Motion core
+- The demotion is a **single continuous tween**, 26f asymmetric in-out (bezier(0.6,0,0.18,1): decisive start, very soft landing):
+  scale 1 -> 0.22 (220px title -> ~48px label) + position (960,540) -> (216,196) on the same curve; split into two segments (shrink first then fly) it reads as two actions
+- transform-origin left-middle; the centering correction translate(-50%) goes to zero in sync with the tween
+  (`translate(${-(1-dem)*50}%, -50%)`): without going to zero the end point is off by half a width
+- Entrance develop: the title rises letter by letter from below the mask line (rise, 16f per letter, 1.6f stagger), the vermilion period pops out 10f later with overshoot;
+  the mono eyebrow "CHAPTER 01" letter spacing tightens from wide. After developing it must hold >=18f before demoting (demo 20f, with a 1.5% very slow push-in during it):
+  if it shrinks before holding, the declaration beat is eaten. The eyebrow fades out 6f along with takeoff, and before landing the label prefix "01 /" wipes in from the left to take over
+- Content grows staggered (the demo is a vmotion storyboard workbench page, the two section titles taking the brand phrase "Frame." "Craft."; A = 60px lead + three cards (shot recipe card / user review / beat-sync beat);
+  B = 58px storyboard script + an in-sentence selection -> connecting line -> a side note matching a shot card): each block's crop is uncovered from the left (width 0.3 -> 1, the text not squashed) + moves up 30px fading in,
+  staggered dense first then sparse; the growth starts when the demotion is 12f in, with the title still flying and the content already growing: this overlap is the source of "no gap in the handoff".
+  A full-width divider line is drawn a few frames later, so it does not grow on the same frame in the title's flight path
+- B style selection highlight: left edge / width two percentages tweened separately: when sweeping in the width goes 0 -> 100%
+  (covering, 10f), and on removal the left edge goes 0 -> 100% (stepping aside from the left, 8f); the demotion starts only after the highlight is fully removed
+- The demotion flight gets directional motion blur by per-position difference speed (0 at rest); the B style selection uses the accent color at 20% transparency + an insertion cursor following the right edge
+- No more white flash when playing the two styles in sequence: they share one stage, A's content moves up with ease-in for 12f to exit -> B's big title develops in place;
+  before B's demotion A's label moves up one row, shrinks to 0.7 and turns gray as "previous section", and B's label lands in the same slot (the approach for multi-section use without stacking)
+  (the demo exports `TITLE_DEMOTE_TO_LABEL_DURATION` = 246f, look = paper)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 降格补间 | 26f 不对称 in-out，scale→0.22（落成 ≈48px） | <14f 读作标题被弹走；终点 >0.45 标签太大压内容；标签 <40px 不可读 |
-| 站稳拍 | 显影后 ≥18f 静置 | 省掉这拍，观众没读完标题它就跑了，降格白做 |
-| 内容错峰 | 先密后疏，块 18–22f，宽 0.3→1 | 全部同时长出读作页面刷新而非"生长" |
-| 生长起点 | 降格开始后 +12f | 等标题完全落位才生长会空 8f 冷场 |
-| 选中高亮 | 扫入 10f / hold 10f / 撤 8f，强调色 20% 透明 | 高亮 hold <5f 读作闪烁 bug；不撤干净就降格，色块跟着飞很脏 |
-| 两节交接 | 旧内容 exit 12f 上移退场；旧标签 16f 上移一行变灰 | 旧标签不让位，新标签落在它身上 = 标签坟场 |
+| Demotion tween | 26f asymmetric in-out, scale -> 0.22 (landing at ~48px) | <14f reads as the title being flicked away; an end point >0.45 makes the label too big and presses on the content; a label <40px is unreadable |
+| Hold beat | >=18f still after developing | Skip this beat and the title runs off before the viewer has read it, making the demotion pointless |
+| Content stagger | Dense first then sparse, blocks 18-22f, width 0.3 -> 1 | All growing at the same time reads as a page refresh rather than "growth" |
+| Growth start | +12f after the demotion starts | Waiting until the title is fully in place before growing leaves an 8f cold gap |
+| Selection highlight | sweep in 10f / hold 10f / remove 8f, accent color 20% transparent | A highlight hold <5f reads as a flicker bug; demoting without removing it cleanly makes the color block fly along and look dirty |
+| Two-section handoff | Old content exits in 12f moving up; old label moves up one row and turns gray in 16f | If the old label does not make way, the new label lands on top of it = a label graveyard |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与"标题钉进 3D 空间随相机透视变形"的场景锁定拍法（已退役）分工
-  （空间型），本卡是 2D 版式层级的连续降格（版式型）——要"标题住进
-  产品空间"用那卡，要"标题变栏目名"用本卡，同片选一
-- 降格路径上不许有其他元素动——标题飞行是全屏唯一焦点，骨架生长
-  在它落点下方不抢（起点错开），但弹窗/光标类同帧入场必抢
-- 多节连用（每节一次降格）时左上角标签要**换行不叠放**：新标签落位
-  旧标签上移让位，否则第二节起左上角变成标签坟场
-- B 式的选中高亮是"文字可被选中"的产品暗示，非编辑器/文档类产品
-  用了语义空转，别为了好看加
-- 标题文案 ≤3 个词——降格到 0.3x 后还要当可读标签，长句缩完就是一条灰线
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- Division of labor with the scene-locking technique "title pinned into 3D space and distorted with the camera perspective" (retired)
+  (a spatial type): this card is a continuous demotion of 2D layout hierarchy (a layout type): for "the title lives in the
+  product space" use that card, for "the title becomes a column name" use this card, and choose one per video
+- Nothing else may move on the demotion path: the title's flight is the only focus of the whole screen, and the skeleton growth
+  below its landing point does not upstage it (staggered start), but pop-ups / cursors entering on the same frame certainly upstage it
+- In multi-section use (one demotion per section) the top-left label must **wrap to a new row and not stack**: the new label lands
+  while the old label moves up to make way, otherwise from the second section on the top left becomes a label graveyard
+- The B style selection highlight is a product hint that "the text can be selected"; for products that are not editors / documents
+  it is semantically idle, so do not add it just for looks
+- The title copy should be <=3 words: after demoting to 0.3x it still has to serve as a readable label, and a long sentence once shrunk is just a gray line
 
-## 参考实现
+## Reference implementation
 demos/typography/title-demote-to-label/
-（TitleDemoteToLabel.tsx）
-原片出处：perplexity-promo 16–18.5s；B 式变体源自 framer text-selection-title
+(TitleDemoteToLabel.tsx)
+Original source: perplexity-promo 16-18.5s; the B style variant comes from framer text-selection-title

@@ -1,42 +1,47 @@
 ---
 name: page-turn-transitions
-一句话: 整页体块转场——barn-door-split 对开门裂幕（旧页裂两半滑出、新页迎上）
-适用: 章节级换页：新旧交替的两个大段落之间的"翻篇"仪式；与 shot-transitions 系（镜头交棒）分工——那是"航拍机移过去"，这是"页面自己是实体"
-时长: 单式 150f（前态建立 30–40f + 转场 24–40f + 跟随与收尾 ≥70f），约 5.0s
-能量: 中高
+summary: Whole-page block transition. Barn-door-split opens the curtain with double doors (the old page splits in two halves and slides out, the new page rises to meet it)
+use_when: Chapter-level page change: the ritual "turning of the page" between two big sections where old gives way to new. Divides labor with the shot-transitions family (camera handoff): that is "an aerial camera moves over", this is "the page itself is a physical object"
+duration: single style 150f (establish the prior state 30-40f + transition 24-40f + follow-through and ending >=70f), about 5.0s
+energy: medium-high
 ---
 
-## 意图
-shot-transitions 三式和 transition-travel/hidden-cut 都把页面当"场景"
-——相机在场景间移动。本卡把页面当**实体**：它有厚度、有重量、会
-裂开。体块隐喻的仪式感更强，适合章节级大换页（功能 A 讲完→功能 B）
-而非镜头级小交棒。对开门是"旧的让位"——旧页从正中撕开滑走、新页
-从底下迎上来，暗示取代关系，专管新旧交替。
+## Intent
+The three shot-transitions styles and transition-travel / hidden-cut all treat a page as
+a "scene", with the camera moving between scenes. This card treats a page as a
+**physical object**: it has thickness, has weight, and can split open. The ritual feel
+of the block metaphor is stronger, suited to chapter-level big page changes (feature A
+finished -> feature B) rather than shot-level small handoffs. The double door is "the
+old gives way": the old page tears open from dead center and slides away while the new
+page rises from underneath, suggesting replacement, and is dedicated to old-to-new handover.
 
-## 单式选型
-| 式 | 做法 | 适用 |
-|----|------|------|
-| A barn-door-split | 旧页两个 960px overflow 容器对位拼合，同时向外 ease-in 加速滑出画外（按速度挂横向运动模糊）；裂缝里透出新页的光——门内缘 10px 切面被照亮、门面近缝处被光染暖，新页带一次过曝光束 scale 1.08→1 迎上；demo 为同版式的 video-shotcraft 版本更替：「Shotcraft 3」冷灰旧页 → 「Shotcraft 4」余烬发布页（眉题挂镜刻标志），数据从旧值滚到新值（示意值） | 新旧交替：改版前后、方案 A→方案 B、版本发布 |
+## Style selection
+| Style | Approach | Use |
+|----|------|----|
+| A barn-door-split | The old page's two 960px overflow containers are joined in registration, and slide out of frame together outward with ease-in acceleration (horizontal motion blur applied by speed); light from the new page seeps through the crack: the doors' inner 10px cut faces are lit and the door faces near the seam are tinted warm by the light, and the new page rises to meet it with one overexposed light beam at scale 1.08 -> 1. The demo is a vmotion version-replacement on the same layout: a cold-gray old page "Vmotion 3" -> an ember release page "Vmotion 4" (eyebrow title carries the shot-tick logo), with data rolling from old values to new (illustrative values) | Old-to-new handover: before and after a redesign, plan A -> plan B, a version release |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 预告 | 裂前中缝一条发丝亮线（带泛光）自中点向上下描出（20–30f），30–40f 裂缝 ease-in 撑开 0→16px 成一道光缝 | 直接裂开观众没看到裂点在哪；硬开关闪线读作渲染故障 |
-| 滑出 | 各 translateX ∓1000px / 24f，bezier(0.42,0,0.8,0.25) 加速 | ease-out 滑出是"被推走"，ease-in 才是"让位"；quart-in 太猛会读作"停住→最后一帧消失" |
-| 新页迎上 | scale 1.08→1（snappy 36f，晚门 2f 起跳），过曝光束随门远去 ~30f 衰减；新旧两页同版式同槽位 | 新旧页版式不同就读不出"取代" |
-| 撕裂边 | 内边缘 10px 受光切面（亮→强调色→暗）+ 门面近缝 620px 光染（screen），门不向新页投影 | 无边线两半读作普通左右擦除；门往缝里投影会把光压灰 |
-| 收尾 | 新页落定后跟随动作（数据滚动 / 清单打勾）+ hold ≥30f，hold 段相机极缓推近 1.5–2% | R1 |
+| Foreshadow | Before the split, a hairline bright line (with bloom) at the center seam is drawn from the midpoint up and down (20-30f), and at 30-40f the crack eases in open 0 -> 16px into a slit of light | Splitting directly leaves the viewer not seeing where the split point is; a hard on/off flash line reads as a rendering glitch |
+| Slide out | Each translateX -/+1000px / 24f, accelerating bezier(0.42,0,0.8,0.25) | An ease-out slide reads as "pushed away", ease-in is what reads as "giving way"; quart-in is too violent and reads as "stop -> the last frame vanishes" |
+| New page rising to meet | scale 1.08 -> 1 (snappy 36f, starting 2f after the doors), the overexposed beam decays over ~30f as the doors recede; old and new pages share the same layout and slots | If old and new pages have different layouts, "replacement" cannot be read |
+| Torn edge | Inner edge 10px lit cut face (bright -> accent color -> dark) + 620px light tint on the door face near the seam (screen), the doors cast no shadow onto the new page | Without an edge line the two halves read as an ordinary left-right wipe; doors casting shadow into the crack would gray out the light |
+| Ending | After the new page settles, a follow-through action (data rolling / checklist ticking) + hold >=30f, with the camera pushing in very slowly 1.5-2% during the hold | R1 |
 
-## 已知坑
-- demo 在为镜头手搓的页面上调校——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 一缝一式规矩同 shot-transitions；体块转场比镜头交棒更重，
-  **全片 ≤2 次**，连续两缝都用体块读作 PPT 翻页
-- 两半必须**对位拼合无缝**（右半内层 translateX(−960px)）——
-  静止时看出接缝就穿帮；真实截图注意奇数宽度取整
-- 转场前后两页都要有 ≥30f 静止建立/收尾——两端都在动，体块感被
-  运动淹没
+## Known pitfalls
+- The demo was tuned on pages hand-built for the shot. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be re-verified
+  against real assets
+- One style per seam, same rule as shot-transitions; a block transition is heavier than
+  a camera handoff, so **at most 2 times in the whole video**, and two seams in a row
+  using blocks reads as PowerPoint page flips
+- The two halves must **join in registration with no gap** (inner layer of the right
+  half translateX(-960px)); a visible seam at rest gives it away; with real screenshots
+  watch the rounding of odd widths
+- Both the page before and after the transition need >=30f of stillness for
+  establishing / ending; if both ends are moving, the block feel is drowned by motion
 
-## 参考实现
+## Reference implementation
 demos/transition/page-turn-transitions/
-（BarnDoorSplit.tsx）
+(BarnDoorSplit.tsx)

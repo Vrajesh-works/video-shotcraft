@@ -1,26 +1,26 @@
-// document-typewriter-reveal —— 整页真排版文档在光标后自己"写"出来、侧栏跟进、历史条目逐个落入轨道
-// （第二轮重设计 · 极光暗场 · 悬浮应用窗）
-// 手法不变：内容块两两一对按节拍被"写"出（页面底色遮罩右锚收窄，强调色笔尖骑在揭示前沿，永远只有一个笔尖）；
-// 人名标题写完后长出强调色底；左右双栏随后自上而下揭开；尾段 6 条历史周报逐条落入左栏。
+// document-typewriter-reveal: a full page of truly laid-out document is "written" out behind a cursor, the sidebar follows, and history entries drop into the track one by one
+// (second-round redesign, aurora dark field, floating app window)
+// The move is unchanged: content blocks are "written" out in pairs on the beat (the page-ground mask narrows anchored at the right, an accent-color pen tip rides the reveal front, always only one pen tip);
+// after the person-name title is written an accent underlay grows; the left and right columns are then revealed top to bottom; in the final stretch 6 history weekly reports drop into the left column one by one.
 //
-// 设计决定
-// - look = aurora（紫夜 + 紫/粉光）。真实周报页面截图保留（Q1），但不再铺满全屏：它是一扇悬浮在紫夜舞台上的
-//   应用窗口——圆角、发丝亮边、背后一圈紫色背光、脚下的长投影；暖白纸面在冷紫夜里像一盏灯。
-// - 相机（单调 Hermite 样条，起止无速度突变）：开场 1.42x 斜侧（rotY −18°）特写标题，窗口左上角与舞台光同时入画；
-//   笔尖往下写时相机一路后撤、把斜侧角收小，到全窗（双栏完整入画，Q10）；最后微俯、上移让出底部给一行标语。
-// - 笔尖：深紫 3px caret + 同色柔光；人名标题的强调底改成极光紫 multiply（只染纸不洗字）。
-// - 收尾标语「From screenshot / to showreel.」（video-shotcraft 宣传句：真实截图被拍成镜头）——第二段强调色，底部左对齐窗口左缘。
-//   截图纹理与历史条目是被拍摄的文档本身（与纹理里烤入的条目对齐），保持原样。
+// Design decisions
+// - look = aurora (purple night + purple/pink light). The real weekly report page screenshot is kept (Q1), but no longer fills the screen: it is an app window floating on the purple-night stage:
+//   rounded corners, hairline bright edge, a ring of purple backlight behind it, a long cast shadow underfoot; the warm white paper in the cool purple night looks like a lamp.
+// - Camera (monotone Hermite spline, no velocity jumps at start and end): opens at 1.42x slanted (rotY -18deg) close on the title, with the window's upper-left corner and the stage light entering frame together;
+//   as the pen tip writes downward the camera pulls back all the way, reducing the slant, until the full window (both columns fully in frame, Q10); finally tilts down slightly and moves up to leave the bottom for a tagline.
+// - Pen tip: deep purple 3px caret + a soft glow of the same color; the accent underlay of the person-name title becomes aurora purple multiply (it tints the paper without washing out the text).
+// - Closing tagline "From screenshot / to showreel." (a vmotion promo line: a real screenshot is shot into a film), the second part in the accent color, bottom-left aligned to the window's left edge.
+//   The screenshot texture and history entries are the filmed document itself (aligned with the entries baked into the texture), and are kept as is.
 //
-// 时间表（30fps，共 150f）
-//   0–8     标题特写已在画面（窗口 + 光），笔尖在标题起点
-//   8–58    写入：20 块两两一对，第 g 对 cue = 8 + 4.4g，每块 9f（in-out），最后一对 ~57f 写完
-//   0–64    相机后撤：1.42x 斜侧 → 0.86x 全窗
-//   54/62   左 / 右栏自上而下揭开（10f）+ 内缘强调线生长后淡去
-//   66–100  历史周报 6 条逐条落入左栏（每 5f 一条，9f 轻弹跳 + 空中影）
-//   70–104  相机微俯上移到海报位（0.74x）
-//   100–126 标语逐词升起
-//   126–150 hold：0.8% 极缓推近，光的呼吸
+// Timeline (30fps, 150f total)
+//   0-8     title close-up already on screen (window + light), pen tip at the title start
+//   8-58    writing: 20 blocks in pairs, the g-th pair cue = 8 + 4.4g, 9f per block (in-out), the last pair finishes at ~57f
+//   0-64    camera pulls back: 1.42x slanted -> 0.86x full window
+//   54/62   left / right columns are revealed top to bottom (10f) + the inner-edge accent line grows then fades
+//   66-100  6 history weekly reports drop into the left column one by one (one every 5f, 9f light bounce + shadow in the air)
+//   70-104  camera tilts down slightly and moves up to the poster position (0.74x)
+//   100-126 tagline rises word by word
+//   126-150 hold: 0.8% very slow push-in, breathing light
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 import { EASE, FONT, ramp } from '../../_fixtures/Polish';
@@ -37,12 +37,12 @@ const rightRail = layout.wbr.rightRail;
 const PAGE_W = 1920;
 const PAGE_H = layout.wbr.pageH;
 
-const PAPER = '#fefcf9'; // 纹理纸面实测色
-const CARET = '#7a4dff'; // 深一档的极光紫：暖白纸上要看得见
+const PAPER = '#fefcf9'; // measured paper color of the texture
+const CARET = '#7a4dff'; // aurora purple one step deeper: it must be visible on warm white paper
 const WASH = 'rgba(196,170,255,0.4)';
 const SANS = 'ui-sans-serif, system-ui, -apple-system, sans-serif';
 
-// ───────────── 相机 ─────────────
+// ───────────── Camera ─────────────
 type Cam = { cx: number; cy: number; zoom: number; rotX: number; rotY: number; sx: number; sy: number };
 type Key = Cam & { frame: number };
 const ANCHORS: Key[] = [
@@ -75,28 +75,28 @@ const hermite = (xs: number[], ys: number[]) => {
 };
 const CURVES = Object.fromEntries(PARAMS.map((p) => [p, hermite(ANCHORS.map((k) => k.frame), ANCHORS.map((k) => k[p]))])) as Record<keyof Cam, (x: number) => number>;
 const camAt = (f: number): Cam => Object.fromEntries(PARAMS.map((p) => [p, CURVES[p](f)])) as Cam;
-// 相机层：缩放走布局级 zoom（Q2），把页面点 (cx,cy) 送到屏幕 (960+sx, 540+sy)
+// Camera layer: scaling goes through layout-level zoom (Q2), sending page point (cx,cy) to screen (960+sx, 540+sy)
 const PERSP = 2200;
 
-// ───────────── 写入节拍 ─────────────
+// ───────────── Writing beat ─────────────
 const REVEAL_EASE = Easing.bezier(0.4, 0, 0.6, 1);
 const cueFor = (i: number) => 8 + Math.floor(i / 2) * 4.4;
 const WIPE = 9;
 
 const PAST_WEEKS = [
-  { week: '2026 第 27 周', date: '7月3日', title: '2026-W27 · Shotcraft Weekly' },
-  { week: '2026 第 26 周', date: '6月26日', title: '2026-W26 · Shotcraft Weekly' },
-  { week: '2026 第 25 周', date: '6月19日', title: '2026-W25 · Shotcraft Weekly' },
-  { week: '2026 第 24 周', date: '6月12日', title: '2026-W24 · Shotcraft Weekly' },
-  { week: '2026 第 23 周', date: '6月5日', title: '2026-W23 · Shotcraft Weekly' },
-  { week: '2026 第 22 周', date: '5月29日', title: '2026-W22 · Shotcraft Weekly' },
+  { week: '2026 Week 27', date: 'Jul 3', title: '2026-W27 · Vmotion Weekly' },
+  { week: '2026 Week 26', date: 'Jun 26', title: '2026-W26 · Vmotion Weekly' },
+  { week: '2026 Week 25', date: 'Jun 19', title: '2026-W25 · Vmotion Weekly' },
+  { week: '2026 Week 24', date: 'Jun 12', title: '2026-W24 · Vmotion Weekly' },
+  { week: '2026 Week 23', date: 'Jun 5', title: '2026-W23 · Vmotion Weekly' },
+  { week: '2026 Week 22', date: 'May 29', title: '2026-W22 · Vmotion Weekly' },
 ];
 const WEEK_Y0 = 228;
 const WEEK_H = 56;
 const WEEK_CUE = (i: number) => 66 + i * 5;
 const WEEK_DROP = Easing.bezier(0.2, 1.15, 0.3, 1);
 
-// 成员名标题（tag=h2，跳过第一个"Jackie's Download"摘要标题）写完后长出强调底
+// Person-name titles (tag=h2, skipping the first "Jackie's Download" summary title) grow an accent underlay after being written
 const memberH2 = new Set<number>();
 {
   let seenH2 = 0;
@@ -109,12 +109,12 @@ export const DocumentTypewriterReveal: React.FC = () => {
   const frame = useCurrentFrame();
   const cam = camAt(frame);
 
-  // 只有一个笔尖：跟最新的、仍在写的块
+  // Only one pen tip: follows the newest block that is still being written
   let caretIdx = -1;
   blocks.forEach((_, i) => {
     if (frame >= cueFor(i) && frame <= cueFor(i) + WIPE + 2) caretIdx = i;
   });
-  // 开场 8f 笔尖在标题起点闪烁待命
+  // For the first 8f the pen tip blinks at the title start on standby
   const idleBlink = frame < cueFor(0) ? (Math.floor(frame / 4) % 2 === 0 ? 1 : 0.25) : 0;
 
   const tagIn = ramp(frame, 100, 20, EASE.out);
@@ -125,7 +125,7 @@ export const DocumentTypewriterReveal: React.FC = () => {
         <Dust look={L} count={24} seed={9} drift={0.16} opacity={0.4} />
       </Stage>
 
-      {/* 3D 相机 */}
+      {/* 3D camera */}
       <AbsoluteFill style={{ transform: `translate(${cam.sx.toFixed(2)}px, ${cam.sy.toFixed(2)}px)` }}>
         <div style={{ position: 'absolute', inset: 0, perspective: `${(PERSP * cam.zoom).toFixed(2)}px`, perspectiveOrigin: '960px 540px' }}>
           <div
@@ -136,7 +136,7 @@ export const DocumentTypewriterReveal: React.FC = () => {
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* 背光：窗口背后的一圈紫光（页面空间，随窗口一起透视） */}
+            {/* Backlight: a ring of purple light behind the window (page space, in perspective together with the window) */}
             <div
               style={{
                 position: 'absolute', left: -220, top: -180, width: PAGE_W + 440, height: PAGE_H + 400, pointerEvents: 'none',
@@ -144,7 +144,7 @@ export const DocumentTypewriterReveal: React.FC = () => {
                 transform: 'translateZ(-40px)',
               }}
             />
-            {/* 应用窗口：真实截图 + 写入遮罩 + 栏位 + 历史条目，全部裁进圆角 */}
+            {/* App window: real screenshot + writing mask + columns + history entries, all clipped into the rounded corners */}
             <div
               style={{
                 position: 'absolute', left: 0, top: 0, width: PAGE_W, height: PAGE_H, borderRadius: 26, overflow: 'hidden',
@@ -167,7 +167,7 @@ export const DocumentTypewriterReveal: React.FC = () => {
                 const nameGrow = memberH2.has(i)
                   ? interpolate(frame, [nameCue, nameCue + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.3, 0, 0.2, 1) })
                   : 0;
-                // 写入中的笔尖只骑在实际文字宽度内（遮罩右侧多盖的空白段不走笔尖）
+                // The pen tip while writing rides only within the actual text width (the extra blank section the mask covers on the right does not get the pen tip)
                 const textRight = p.x + p.w + 6;
                 return (
                   <React.Fragment key={i}>
@@ -191,12 +191,12 @@ export const DocumentTypewriterReveal: React.FC = () => {
                   </React.Fragment>
                 );
               })}
-              {/* 开场待命笔尖 */}
+              {/* Standby pen tip at the start */}
               {idleBlink > 0 ? (
                 <div style={{ position: 'absolute', left: blocks[0].x - 4, top: blocks[0].y + 3, width: 3, height: 22, background: CARET, borderRadius: 2, opacity: idleBlink, boxShadow: `0 0 8px ${alpha(CARET, 0.6)}` }} />
               ) : null}
 
-              {/* 双栏揭开：纸面补丁自上而下收走，内缘强调线随揭示生长后淡去 */}
+              {/* Two-column reveal: the paper patch retracts top to bottom, the inner-edge accent line grows with the reveal then fades */}
               {[
                 { rail: leftRail, cue: 54, inner: 'right' as const },
                 { rail: rightRail, cue: 62, inner: 'left' as const },
@@ -213,7 +213,7 @@ export const DocumentTypewriterReveal: React.FC = () => {
                 );
               })}
 
-              {/* 历史周报：从上方逐条落入左栏 */}
+              {/* History weekly reports: drop into the left column one by one from above */}
               {PAST_WEEKS.map((w, i) => {
                 const cue = WEEK_CUE(i);
                 if (frame < cue) return null;
@@ -238,14 +238,14 @@ export const DocumentTypewriterReveal: React.FC = () => {
                   </div>
                 );
               })}
-              {/* 窗口上沿受光：一道极淡的顶部高光（玻璃感） */}
+              {/* Window top-edge light: a very faint top highlight (glass feel) */}
               <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 3, background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)' }} />
             </div>
           </div>
         </div>
       </AbsoluteFill>
 
-      {/* 收尾标语：底部，左对齐窗口左缘 */}
+      {/* Closing tagline: bottom, left-aligned to the window's left edge */}
       <div style={{ position: 'absolute', left: 250, top: 930, display: 'flex', alignItems: 'baseline', gap: 0, ...type(84, 760), color: L.ink, opacity: tagIn > 0 ? 1 : 0 }}>
         <TextReveal text="From screenshot" by="word" variant="rise" start={100} each={16} gap={3} />
         <TextReveal text="to showreel." by="word" variant="rise" start={108} each={16} gap={3} style={{ color: L.accent, marginLeft: '0.26em' }} />

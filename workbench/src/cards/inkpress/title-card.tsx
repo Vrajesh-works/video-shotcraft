@@ -3,14 +3,14 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import type { CardDef } from "../types";
 import { DigitRoll } from "./digit-roll";
 
-// 字卡 · Ink Press —— 参数化版（源出 template/src/aifl/PaperTitleCard.tsx，动效逐字同式）
-// 开放：文案（*词* 标强调）、副标、数字副标、纸底/墨色/琥珀色、字号、下划线宽。
-// 节奏命门 FIXED：逐词 4f 错峰 / 9f 入场、下划线 16–34f、尾 8f 淡出。
+// Title card, Ink Press: parameterised version (derived from template/src/aifl/PaperTitleCard.tsx, same motion beat for beat)
+// Open parameters: text (*word* marks emphasis), sub-line, digit sub-line, paper / ink / amber colours, font size, underline width.
+// Rhythm is FIXED: words stagger 4f apart with a 9f entrance, underline runs 16-34f, 8f fade-out at the tail.
 
 const SERIF = 'ui-serif, Georgia, "Times New Roman", serif';
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
-/** 文案 DSL：空格分词，`*词*` 为琥珀斜体强调词 */
+/** Text DSL: words are split on spaces, and `*word*` is an amber italic emphasis word */
 export const parseWords = (text: string) =>
   text
     .split(/\s+/)
@@ -120,21 +120,21 @@ const TitleCard: React.FC<Props> = ({
 
 export const titleCardCard: CardDef = {
   id: "inkpress-title-card",
-  name: "字卡 · Ink Press",
-  category: "工作台",
+  name: "Title card · Ink Press",
+  category: "Workbench",
   durationInFrames: 55,
   accent: "#b5651d",
   durationProp: "duration",
   component: TitleCard as React.ComponentType<Record<string, unknown>>,
-  summary: "衬线大字逐词压印入场，*词* 标琥珀斜体强调，下划线生长；尾 8 帧淡出",
+  summary: "Large serif text presses in word by word, *word* marks amber italic emphasis, the underline grows, and the last 8 frames fade out",
   schema: [
-    { type: "textarea", key: "text", label: "文案（*词* = 强调）", default: "All your team’s research, *one* place to go." },
-    { type: "text", key: "sub", label: "副标（等宽小字）", default: "" },
-    { type: "text", key: "subDigits", label: "副标滚动数字", default: "" },
-    { type: "color", key: "bg", label: "纸底", default: "#f7f4ee" },
-    { type: "color", key: "ink", label: "墨色", default: "#1c1a17" },
-    { type: "color", key: "accent", label: "强调色", default: "#b5651d" },
-    { type: "slider", key: "fontSize", label: "字号", default: 116, min: 60, max: 160, step: 1, unit: "px" },
-    { type: "slider", key: "underlineWidth", label: "下划线宽", default: 220, min: 0, max: 600, step: 10, unit: "px" },
+    { type: "textarea", key: "text", label: "Text (*word* = emphasis)", default: "All your team’s research, *one* place to go." },
+    { type: "text", key: "sub", label: "Sub-line (small monospace)", default: "" },
+    { type: "text", key: "subDigits", label: "Sub-line rolling digits", default: "" },
+    { type: "color", key: "bg", label: "Paper", default: "#f7f4ee" },
+    { type: "color", key: "ink", label: "Ink", default: "#1c1a17" },
+    { type: "color", key: "accent", label: "Accent colour", default: "#b5651d" },
+    { type: "slider", key: "fontSize", label: "Font size", default: 116, min: 60, max: 160, step: 1, unit: "px" },
+    { type: "slider", key: "underlineWidth", label: "Underline width", default: 220, min: 0, max: 600, step: 10, unit: "px" },
   ],
 };

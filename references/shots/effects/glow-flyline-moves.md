@@ -1,53 +1,43 @@
 ---
 name: glow-flyline-moves
-一句话: 暗场光斑与飞线三式——glow-orb-ambient 光斑底噪、flyline-arc 飞线连接、orb-flyline-relay 同帧共振组合
-适用: 全片唯一暗场段落的氛围与数据叙事：铺底噪用 A、讲数据流向用 B、要背景给前景搭腔用 C；Linear 官网味
-时长: A 170f（~5.7s）/ B 140f（~4.7s）/ C 165f（5.5s）
-能量: A 低（底噪级）/ B 中 / C 中高
-标签: data
+summary: three dark-field glow orb and flyline forms: glow-orb-ambient (glow orb background noise), flyline-arc (flyline connection), orb-flyline-relay (a same-frame resonance combo)
+Use for: atmosphere and data narrative in the video's one dark-field section: use A to lay the background noise, B to tell data flow direction, C when the background should answer the foreground; the feel of the Linear website
+duration: A 170f (~5.7s) / B 140f (~4.7s) / C 165f (5.5s)
+energy: A low (background-noise level) / B medium / C medium-high
+tags: data
 ---
 
-## 意图
-这是库内第一张整卡住在**暗场**的卡。白底提亮不可见判例反过来读就是：
-要玩光，先去暗场。A 是空间的呼吸——深色底三团大光斑有机漂移，从中央
-磨砂玻璃卡背后游过、颜色透过玻璃染进卡面，卡缘随最近光斑靠近而泛光，
-背景不再是死的；B 是数据的动词——发光弧线从 A 卡"打"到 B 卡，
-亮点头领跑、渐隐光尾，落点描边脉冲点亮，指标关联第一次有了方向；C 是 A+B 的焊接——飞线落点帧邻近光斑同帧涨亮一拍，
-氛围层与事件层**同帧共振**，互相搭腔而非各演各的（组合命门：拆开共振帧
-就退化成两张卡并置）。
+## Intent
+This is the first card in the library that lives entirely in the **dark field**. The precedent of "brightening is invisible on a white base" read in reverse is: to play with light, go to the dark field first. A is the breathing of space: three large glow orbs drift organically over a dark base, swim behind a central frosted-glass card, their color tinting the card face through the glass, with the card edge glowing as the nearest orb approaches, so the background is no longer dead; B is the verb of data: a glowing arc "shoots" from card A to card B, a bright head leading and a fading light tail, the landing point's outline pulsing alight, and metric relationships have a direction for the first time; C is the weld of A+B: on the flyline's landing frame the neighboring orb surges brighter for a beat on the same frame, and the atmosphere layer and the event layer **resonate on the same frame**, answering each other rather than each performing alone (the combo's lifeline: if the resonance frame is pulled apart it degrades into two cards side by side).
 
-## 三式选型
-| 式 | 做法 | 适用 |
+## Choosing among the three forms
+| Form | Method | Use for |
 |----|------|------|
-| A glow-orb-ambient | 三团 760–1200px 多段径向渐变光斑（screen 叠加，不做实时 blur），双正弦漂移；中央 1100×600 磨砂玻璃卡（backdrop 模糊 + 提饱和）让光斑透色；卡缘辉光按光斑距离 [240,760]px→[1,0] 加权取 max 驱动 + 朝主导光斑的定向轮廓光 | 暗场段落铺底；卡呼吸感 |
-| B flyline-arc | 暗场 dashboard 压暗当底，卡心到卡心的手写 bezier 100 段采样，22f out-cubic 生长；光头 + 彗尾条件挂载领跑，段 opacity 按离头距离渐隐、到站 10f 抹匀；起点锚亮起、落点节点常驻；落点卡描边脉冲 + 冲击环，可接力 | 数据流向/指标关联；dashboard 叙事 |
-| C orb-flyline-relay | A+B 焊接：三颗玻璃节点各配一团背后光斑，光斑 surge 与节点点亮共用落点帧常量，涨亮 1+1.6×surge 并放大 12%、5f 起升 15f 消散；飞线到站后消散成细点虚线 | 暗场高光段；三站接力收束 |
+| A glow-orb-ambient | Three 760-1200px multi-stop radial gradient orbs (screen blending, no real-time blur), drifting on a double sine; a central 1100×600 frosted-glass card (backdrop blur + boosted saturation) lets the orbs show through; the card-edge glow is driven by taking the max of orb distance weighted [240,760]px -> [1,0] + a directional rim light toward the dominant orb | Laying the background of a dark-field section; the card's breathing feel |
+| B flyline-arc | The dark-field dashboard is darkened as the base, a hand-written bezier from card center to card center sampled in 100 segments, growing with 22f out-cubic; a light head + comet tail mounted conditionally to lead, segment opacity fading by distance from the head and smoothed out 10f after arrival; the start anchor lights up and the landing node stays on; the landing card's outline pulses + a shock ring, and it can be relayed | Data flow direction / metric relationships; dashboard narrative |
+| C orb-flyline-relay | A+B welded: three glass nodes each paired with an orb behind them, and the orb's surge and the node lighting share the landing frame constants, brightening by 1+1.6x surge and enlarging 12%, rising in 5f and dissipating in 15f; after the flyline arrives it dissipates into a fine dotted line | Dark-field highlight sections; closing a three-stop relay |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 光斑 | 潮青 / 深海蓝 / 珊瑚，峰值 0.55/0.5/0.42；漂移振幅 280–300px、周期 96–150f 交叉不等 | 同周期漂移读作整体晃动不是"有机" |
-| A 玻璃卡 | backdrop blur 44px + saturate 1.5；祖先不能带 filter / opacity<1 | 祖先成为 backdrop root 时玻璃里看不到光斑（入场淡入放在玻璃层自身） |
-| A 卡缘辉光 | box-shadow 0→90px 主导光斑色 0.32 + 1.5px 定向渐变轮廓光 | 无辉光光斑与卡互不认识 |
-| A 收敛 | 115–145f out-sine 收敛冻结（振幅 60/π，起始斜率 = 1 速度连续），末 25f 真静止 | 硬停一帧读作卡死；缓动收敛才有真静止 |
-| B 线体 | 暗场版（demo）：白芯 3.5px butt 分段 + 7px/18px 两层靛蓝辉光；浅底版：白线 4.5px + 9px 深色衬底 | 浅底无衬底白线直接消失（判例）；分段用圆头会在渐隐尾叠出珠串 |
-| B 光头 | 白点 r7 + r40 halo + 9 点彗尾，仅生长期条件挂载 | opacity 到 0 不算摘罩，永不真静止 |
-| B 脉冲 | 描边扩散 out-cubic 6f / 消散 12f 到残余 0.25；暗场版提亮（强调色描边 + 外辉光 + 极淡卡面提亮）+ 14f 冲击环；f86 后全静止 | 白底禁提亮——浅底版用加深罩 0.16 替代 |
-| C 共振 | 落点帧同帧起 surge（同一常量 LIT_B / LIT_C）；节点 8f 亮到 1 + 描边脉冲残余 0.35 + 20f 冲击环 | 错 2f 以上共振读不出"搭腔" |
-| C 时间轴 | 动作 f98 前结束、光斑 110–140f 收敛冻结，末 25f 真静止 | 氛围层最后冻，事件层先收 |
+| A orbs | teal / deep sea blue / coral, peaks 0.55/0.5/0.42; drift amplitude 280-300px, periods 96-150f crossed and unequal | Drift with the same period reads as the whole thing swaying, not "organic" |
+| A glass card | backdrop blur 44px + saturate 1.5; no ancestor may carry filter / opacity<1 | When an ancestor becomes the backdrop root the orbs cannot be seen through the glass (put the entrance fade-in on the glass layer itself) |
+| A card-edge glow | box-shadow 0 -> 90px in the dominant orb's color at 0.32 + a 1.5px directional gradient rim light | Without the glow the orbs and the card do not know each other |
+| A convergence | 115-145f out-sine convergence then freeze (amplitude 60/π, start slope = 1, speed continuous), the last 25f truly still | A hard stop in one frame reads as a hang; only eased convergence gives true stillness |
+| B line body | dark-field version (demo): white core 3.5px butt segments + two layers of indigo glow at 7px/18px; light-base version: white line 4.5px + a 9px dark backing | On a light base a white line without a backing simply vanishes (precedent); round caps on the segments pile into a string of beads on the fading tail |
+| B light head | white dot r7 + r40 halo + a 9-point comet tail, mounted conditionally only during growth | Opacity going to 0 does not count as removing the cover, and it never becomes truly still |
+| B pulse | outline spread out-cubic 6f / dissipation 12f to a residual 0.25; the dark-field version brightens (accent-color outline + outer glow + a very faint card-face brightening) + a 14f shock ring; fully still after f86 | Brightening is forbidden on a white base: the light-base version uses a darkening mask of 0.16 instead |
+| C resonance | surge starts on the same frame as the landing (the same constants LIT_B / LIT_C); the node brightens to 1 in 8f + the outline pulse residual 0.35 + a 20f shock ring | Off by more than 2f and the resonance cannot read as "answering" |
+| C timeline | actions finish before f98, orbs converge and freeze over 110-140f, the last 25f truly still | The atmosphere layer freezes last, and the event layer wraps up first |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 暗场段与纸墨浅底主视觉切换成本高——全片暗场段 ≤1 段，进出
-  用 shot-transitions 藏切族垫，别生切明暗
-- 光斑漂移末段**必须**缓动收敛到静止再冻结——匀速漂移直接 clamp
-  是一次可见的急刹（A 式 out-sine 收敛判例）
-- 实战品牌色版：光斑用品牌色对（如蓝紫），灰阶参数只保证明度关系，
-  色相对比要重调
-- B 接力线 ≥3 条时改用 C——纯飞线连打读作大屏模板，共振才有作者感
-- 声音：B/C 每次落点一声轻打点，A 无声（sound-design §4.5）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- Switching between a dark-field section and a paper-and-ink light-base main visual is costly: at most 1 dark-field section per video, with entry and exit hidden by the shot-transitions cut-hiding family of cushions, never a raw cut between dark and light
+- At the end of the orb drift it **must** ease-converge to stillness before freezing: clamping a constant-speed drift directly is a visible hard brake (the A-form out-sine convergence precedent)
+- Real brand color version: the orbs use a pair of brand colors (such as blue-violet); the grayscale parameters only guarantee the brightness relationships, and the hue contrast must be re-tuned
+- When there are 3 or more B relay lines, switch to C: back-to-back plain flylines read as a big-screen template, and only resonance gives an authored feel
+- Sound: B/C one light tick at each landing, A silent (sound-design section 4.5)
 
-## 参考实现
+## Reference implementation
 demos/effects/glow-flyline-moves/
-（FlylineArc.tsx / GlowOrbAmbient.tsx / OrbFlylineRelay.tsx）
+(FlylineArc.tsx / GlowOrbAmbient.tsx / OrbFlylineRelay.tsx)

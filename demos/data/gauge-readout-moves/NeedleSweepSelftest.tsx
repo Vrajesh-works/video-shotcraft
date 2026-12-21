@@ -1,21 +1,21 @@
-// needle-sweep-selftest —— 满弧扫针自检
-// 卡片内三个并排 270° 表盘。f12 "点火"后指针错峰 4f 依次从 0 甩满全弧
-// （去程 12f ease-out），再回落到各自真实值（回程约 20f：落过头 5–8° 再回摆），
-// 落定同帧盘下数值文字弹出。三表错峰形成波浪。f60 后真静止 80f。
-// 帧确定性：纯函数分段，全部 clamp，settle 后每帧输出常数。
+// needle-sweep-selftest: full-arc needle sweep self-test
+// Three 270° dials side by side in a card. After the f12 "ignition" the needles whip in turn, staggered by 4f, from 0 to the full arc
+// (outbound 12f ease-out), then fall back to their own true values (return about 20f: overshooting by 5-8° then swinging back),
+// and on the same frame as settling the value text under each dial pops out. The three dials staggered form a wave. After f60 truly still for 80f.
+// Frame determinism: pure piecewise functions, all clamped, constant output every frame after settle.
 //
-// 质感升级：仪表语境改暗场（深色柔光背景 + 颗粒、深色卡面发丝线 + 内高光）；调试标题换成卡头
-// "System health" + 自检状态胶囊（Running self-test… → All systems nominal）；表盘加淡表面与外环、
-// 0–100 刻度数字；去程扫过的刻度依次点亮再回落（"先亮量程"），盘面有一条跟随指针的琥珀亮弧；
-// 指针换成锥形发光针 + 金属轴帽，高速甩针时带角向拖影；回程改为按各表行程反算阻尼的弹簧，
-// 落过头 8° 一次回摆、速度连续无折点；数值 overshoot 弹出、下方标注指标名。
-// 品牌轮：卡头换成 video-shotcraft 渲染节点自检（标志 + "Render node health"，落定后 "Ready to render"）。
+// Quality upgrade: the instrument context switches to a dark scene (dark soft-light background + grain, dark card face hairlines + inner highlight); the debug title is replaced by the card header
+// "System health" + a self-test status capsule (Running self-test… → All systems nominal); the dials get a faint face and outer ring,
+// 0-100 scale numerals; the ticks swept on the outbound run light up one by one then fall back ("light up the range first"), and the dial face has an amber bright arc following the needle;
+// the needle becomes a tapered glowing needle + a metal hub cap, with angular trailing ghosts when whipping fast; the return becomes a spring whose damping is back-computed from each dial's travel,
+// overshooting by 8° and swinging back once, with continuous speed and no kinks; values pop out with overshoot, with the metric name labeled below.
+// Brand pass: the card header becomes a vmotion render node self-test (mark + "Render node health", after settling "Ready to render").
 import React from 'react';
 import { AbsoluteFill, spring, useCurrentFrame } from 'remotion';
 import { Backdrop, EASE, FONT, Grain, mix, ramp, softShadow, tracking } from '../../_fixtures/Polish';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
-export const NEEDLE_SWEEP_SELFTEST_DURATION = 140; // f60 后真静止 80f
+export const NEEDLE_SWEEP_SELFTEST_DURATION = 140; // truly still for 80f after f60
 
 const AMBER = '#f59e0b';
 const AMBER_HI = '#fcd34d';
@@ -28,12 +28,12 @@ const CARD_H = 640;
 const CARD_X = (1920 - CARD_W) / 2;
 const CARD_Y = (1080 - CARD_H) / 2 + 10;
 
-const GA_W = CARD_W / 3; // 每表盘占位宽
+const GA_W = CARD_W / 3; // slot width per dial
 const R = 148;
 const CX = GA_W / 2;
 const CY = 220;
 
-// 表盘角 d∈[0,270] → SVG 角 a = 135 + d（0=右，顺时针，y 向下）
+// dial angle d∈[0,270] → SVG angle a = 135 + d (0 = right, clockwise, y pointing down)
 const polar = (a: number, r: number): [number, number] => [
   CX + r * Math.cos((a * Math.PI) / 180),
   CY + r * Math.sin((a * Math.PI) / 180),
@@ -46,14 +46,14 @@ const arcPath = (d0: number, d1: number, r: number): string => {
   return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 };
 
-// 三表：点火 f12，错峰 4f
+// three dials: ignition f12, staggered by 4f
 const GAUGES = [
   { start: 12, target: 190, name: 'CPU' },
   { start: 16, target: 120, name: 'GPU' },
   { start: 20, target: 235, name: 'Network' },
 ];
 
-// 回程弹簧：按"落过头 8°"反算阻尼比 ζ（超调比 p = 8/行程，ζ = -ln p / √(π² + ln² p)）
+// return spring: damping ratio ζ back-computed from "overshoot by 8°" (overshoot ratio p = 8/travel, ζ = -ln p / √(π² + ln² p))
 const STIFF = 120;
 const dampingFor = (target: number) => {
   const p = Math.min(0.5, 8 / (270 - target));
@@ -64,8 +64,8 @@ const dampingFor = (target: number) => {
 
 const needleAngle = (frame: number, s: number, target: number): number => {
   if (frame <= s) return 0;
-  if (frame <= s + 12) return 270 * ramp(frame, s, 12, (x) => 1 - Math.pow(1 - x, 3)); // 去程：甩满全弧，起步猛
-  if (frame >= s + 46) return target; // 真静止：直接锁死常数
+  if (frame <= s + 12) return 270 * ramp(frame, s, 12, (x) => 1 - Math.pow(1 - x, 3)); // outbound: whip the full arc, a punchy start
+  if (frame >= s + 46) return target; // truly still: lock directly to the constant
   const k = spring({ frame: frame - (s + 12), fps: 30, config: { stiffness: STIFF, damping: dampingFor(target), mass: 1 } });
   return mix(270, target, k);
 };
@@ -81,9 +81,9 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
   const popOp = ramp(frame, settle, 4, EASE.out);
   const nameOp = ramp(frame, settle + 3, 10, EASE.out);
 
-  // 表盘点亮：点火时表面与外环亮起
+  // dial lights up: face and outer ring light up at ignition
   const on = ramp(frame, start - 4, 10, EASE.out);
-  // 去程扫过的刻度依次点亮，满弧后 24f 内回落到常态亮度
+  // ticks swept on the outbound run light up one by one, falling back to normal brightness within 24f after the full arc
   const swept = frame <= start + 12 ? d : 270;
   const calm = ramp(frame, start + 12, 24, EASE.smooth);
 
@@ -132,7 +132,7 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
     }
   }
 
-  // 锥形指针（局部坐标：沿 +x 指向 0° 方向，再整体 rotate）
+  // tapered needle (local coordinates: pointing along +x toward the 0° direction, then rotated as a whole)
   const needle = (deg: number, opacity: number, key?: string) => {
     const [tx, ty] = polar(135, R - 13);
     const len = Math.hypot(tx - CX, ty - CY);
@@ -169,12 +169,12 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
             <feGaussianBlur stdDeviation="6" />
           </filter>
         </defs>
-        {/* 表面：淡径向 + 发丝外环 */}
+        {/* face: faint radial + hairline outer ring */}
         <circle cx={CX} cy={CY} r={R + 20} fill="url(#nssFace)" stroke="#ffffff" strokeOpacity={0.07 * on} strokeWidth={1} opacity={on} />
-        {/* 弧形轨道 + 红区 */}
+        {/* arc track + red zone */}
         <path d={arcPath(0, 270, R)} fill="none" stroke="#ffffff" strokeOpacity={0.07} strokeWidth={8} strokeLinecap="round" />
         <path d={arcPath(225, 270, R)} fill="none" stroke={RED} strokeOpacity={0.45 * on} strokeWidth={8} strokeLinecap="round" />
-        {/* 跟随指针的琥珀亮弧（柔光层 + 实线层） */}
+        {/* amber bright arc following the needle (soft-glow layer + solid layer) */}
         {d > 0.5 && (
           <>
             <path d={arcPath(0, d, R)} fill="none" stroke={AMBER} strokeOpacity={0.45} strokeWidth={10} strokeLinecap="round" filter="url(#nssGlow)" />
@@ -182,7 +182,7 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
           </>
         )}
         {ticks}
-        {/* 指针：角向拖影 + 发光 + 本体 */}
+        {/* needle: angular trailing ghost + glow + body */}
         {ghosts}
         <g filter="url(#nssGlow)" opacity={0.55}>
           {needle(d, 1)}
@@ -191,7 +191,7 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
         <circle cx={CX} cy={CY} r={19} fill="url(#nssHub)" stroke="#ffffff" strokeOpacity={0.12} strokeWidth={1} />
         <circle cx={CX} cy={CY} r={6} fill={AMBER} />
       </svg>
-      {/* 落定同帧弹出的数值 + 指标名 */}
+      {/* value + metric name popping out on the settling frame */}
       <div
         style={{
           position: 'absolute',
@@ -234,7 +234,7 @@ const Gauge: React.FC<{ start: number; target: number; name: string }> = ({ star
 export const NeedleSweepSelftest: React.FC = () => {
   const frame = useCurrentFrame();
   const inP = ramp(frame, 0, 12, EASE.snappy);
-  const done = ramp(frame, 60, 8, EASE.out); // 全部落定后状态切换
+  const done = ramp(frame, 60, 8, EASE.out); // status switch after everything settles
   const pulse = 0.5 + 0.5 * Math.cos((frame / 14) * Math.PI);
   return (
     <AbsoluteFill style={{ background: '#0c0d11', overflow: 'hidden', fontFamily: FONT.sans }}>
@@ -255,8 +255,8 @@ export const NeedleSweepSelftest: React.FC = () => {
           transform: `translateY(${mix(18, 0, inP).toFixed(2)}px)`,
         }}
       >
-        {/* 卡头：标题 + 自检状态胶囊 */}
-        <ShotcraftMark size={62} tone="dark" style={{ position: 'absolute', left: 40, top: 30 }} />
+        {/* card header: title + self-test status capsule */}
+        <VmotionMark size={62} tone="dark" style={{ position: 'absolute', left: 40, top: 30 }} />
         <div style={{ position: 'absolute', left: 122, top: 36 }}>
           <div style={{ fontSize: 32, fontWeight: 650, color: INK1, letterSpacing: tracking(32) }}>Render node health</div>
           <div style={{ marginTop: 7, fontSize: 19, fontWeight: 500, color: INK3 }}>
@@ -293,7 +293,7 @@ export const NeedleSweepSelftest: React.FC = () => {
           />
           {done > 0.5 ? 'Ready to render' : 'Running self-test…'}
         </div>
-        {/* 分隔发丝线 */}
+        {/* divider hairline */}
         <div style={{ position: 'absolute', left: 44, right: 44, top: 122, height: 1, background: 'rgba(255,255,255,0.06)' }} />
         <div style={{ position: 'absolute', left: 0, top: 136, display: 'flex' }}>
           {GAUGES.map((g, i) => (

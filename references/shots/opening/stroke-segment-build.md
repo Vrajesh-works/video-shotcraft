@@ -1,50 +1,51 @@
 ---
 name: stroke-segment-build
-一句话: 断笔成字——标题拆成十几段互不相连的笔画乱序逐段点亮，前 70% 不可读，末段落位瞬间语义"啪"地成立
-适用: 开场吊悬念的产品名/大数字揭晓；一支片 ≤1 次；与 type-assembly/draw-svg-trace 分工：那些是"看着字被组装/描画"，本卡是"意义延迟揭晓"
-时长: 165f（5.5s；揭晓 f105 后 hold 2s）
-能量: 低起中收（悬念型，落位帧是能量点）
-标签: typography
+summary: Broken strokes forming a word. The title is split into a dozen or so unconnected stroke segments that light up one by one out of order, unreadable for the first 70%, and at the instant the final segments land the meaning suddenly clicks into place.
+use_when: A product name / big number reveal that hangs suspense in an opener; at most once per piece; division of labor with type-assembly/draw-svg-trace: those are "watch the text being assembled/drawn", this card is "meaning revealed late"
+duration: 165f (5.5s; reveal at f105 then hold 2s)
+energy: Low start, medium finish (a suspense type, the landing frame is the energy point)
+tags: typography
 ---
 
-## 意图
-《异形》片头判例：标题不是被画出来的，是"显影"出来的——拆成离散
-笔画段乱序点亮，观众前 70% 时间只看到神秘碎段，最后几段落位的瞬间
-突然读出是什么字。"认出的那一刻"就是钩子，钩子的强度取决于
-不可读期撑多久、钥匙段压多晚。
+## Intent
+Precedent from the Alien title sequence: the title is not drawn, it is "developed". It is split into discrete
+stroke segments that light up out of order, so for the first 70% of the time viewers see only mysterious fragments, and at the instant the last few segments land
+they suddenly read what the word is. "The moment of recognition" is the hook, and the strength of the hook depends on
+how long the unreadable period lasts and how late the key segments are held back.
 
-## 动作阶段
-| 阶段 | 帧段参考 | 内容 |
+## Action phases
+| Phase | Frame range reference | Content |
 |------|------|------|
-| 1 暗场 | f0–12 | 深紫墙 + 极淡墙面光静置（不是死黑） |
-| 2 乱序点亮 | f12–72 | 前 13 段起点按 ease-out 分布（间隔 9f 越来越密到 3f）；每段是 7f 霓虹起辉抖闪（亮—灭—亮—半亮—亮），之后以 0.58 亮度稳住 |
-| 3 屏息 | f72–86 | 14f 不新增任何段，只有灯管电流的微弱嗡动——悬念最紧的一拍 |
-| 4 钥匙段 | f86 / f93 / f99 | S 下脊 → H 中横 → P 碗底，三拍落下 |
-| 5 揭晓 | f105 | 全部灯管 0.58→1、电流涌起冲到 1.25 再回落（灯牌自身宽泛光涌一次）、整字 scale 1→1.02、墙与地面被照亮 |
-| 6 定格 | f113–165 | 副题升起后 hold，镜头全程 1→1.035 极缓推近 |
+| 1 Dark stage | f0-12 | Deep purple wall + very faint wall light at rest (not dead black) |
+| 2 Out-of-order light-up | f12-72 | The start points of the first 13 segments are distributed by ease-out (spacing 9f getting denser down to 3f); each segment is a 7f neon strike flicker (on - off - on - half - on), then holds at 0.58 brightness |
+| 3 Held breath | f72-86 | 14f with no new segment added, only the faint hum of tube current: the tightest beat of suspense |
+| 4 Key segments | f86 / f93 / f99 | S lower spine -> H crossbar -> P bowl bottom, three beats falling in |
+| 5 Reveal | f105 | All tubes 0.58->1, the current surges up to 1.25 and falls back (the sign's own wide bloom surges once), the whole word scale 1->1.02, the wall and floor are lit |
+| 6 Freeze | f113-165 | The subtitle rises and then holds, the camera pushing in very slowly 1->1.035 throughout |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 拆段粒度 | 4 字母 16 段（单线几何字 260×400/字，灯管线宽 30，圆端帽，两端各留 4% 电极缝） | 段太少悬念期短；太碎读作噪点。S 拆成两段反向弧各 3 段 |
-| 乱序表 | 手工排：跨字母乱跳，"可读性钥匙段"（S 下脊 / H 中横 / P 碗底）压到最后 3 段 | 顺序点亮 = 没有悬念；钥匙段早出 = 提前泄底 |
-| 点亮节奏 | 疏→密（9f→3f，`stagger(.., EASE.out)`）→ 屏息 14f → 三拍 7f/6f | 匀速等间隔没有张力；屏息 <8f 感觉不到，>20f 读作卡住 |
-| 不可读期 | 前 13 段（约 60% 时长）读不出字 | QA 抽中段帧自问"能猜出来吗"，能猜出就重排 |
-| 半亮 → 满亮 | 悬念期 0.58，揭晓 1.0 + 涌起 1.25 | 悬念期太亮（>0.8）揭晓就没有"通电"的对比 |
-| 落位脉冲 | scale 1.02 + 光的涌起 | 霓虹是挂在墙上的物件，大幅缩放会假；冲击交给光 |
-| 墙面受光 | 环境光 = 0.12 + 0.5×已亮段占比 + 揭晓/涌起 | 灯越多墙越亮，物理上可信；常量墙光会让点亮失去分量 |
-| 地面倒影 | 沿地面交线镜像、blur 5px、opacity 0.42、离地越远越淡 | 遮罩写在镜像前的本地坐标里，交线以上必须全透明 |
-| 未亮段 | 条件不渲染（非 opacity 0） | 收尾真静止与"不泄底"的前提 |
-## 已知坑
-- demo 是霓虹灯牌版（aurora 暗场）；换别的材质（LED 段码、发光描边）时起辉曲线与半亮值要重调
-- 暗底上的辅助文字用亮灰——demo 首版顶部标题深灰压深底不可见（P1 自检抓到）
-- 揭晓泛光别另画一团径向光斑——会在字中间形成一个脏亮点；让灯牌自己的宽泛光（形状就是字）涌起一次
-- 倒影是整块灯牌渲染两遍（每遍两层 SVG 高斯模糊），单镜头渲染成本翻倍；性能吃紧时先砍倒影
-- 字数上限：4–6 字母词最佳；长词不可读期难控制，段数爆炸
-- 本卡吃"识别瞬间"，标题必须是观众认识的词（产品名/SHIP/LIVE 类），
-  生造词没有"认出"可言
-- 声音：逐段点亮配霓虹起辉的短促电流 tick（稀疏、音量阶梯递减），屏息段只留低频嗡声，落位帧一声 impact + 可接 riser 铺底
+| Segment granularity | 4 letters 16 segments (single-line geometric glyphs 260x400 per glyph, tube line width 30, round end caps, a 4% electrode gap at each end) | Too few segments and the suspense period is short; too fragmented reads as noise. S is split into two reverse arcs of 3 segments each |
+| Order table | Hand-ordered: jumping across letters, with the "readability key segments" (S lower spine / H crossbar / P bowl bottom) pressed to the last 3 segments | Lighting in sequence = no suspense; key segments appearing early = leaking the answer early |
+| Light-up rhythm | sparse -> dense (9f->3f, `stagger(.., EASE.out)`) -> held breath 14f -> three beats 7f/6f | Even uniform spacing has no tension; a held breath <8f is not felt, >20f reads as stuck |
+| Unreadable period | The first 13 segments (about 60% of the duration) cannot be read as a word | QA: sample a mid-way frame and ask "can I guess it?", and if you can, reorder |
+| Half-bright -> full bright | suspense period 0.58, reveal 1.0 + surge 1.25 | A suspense period that is too bright (>0.8) leaves no "powered on" contrast at the reveal |
+| Landing pulse | scale 1.02 + a surge of light | Neon is an object hung on a wall, and a big scale looks fake; leave the impact to the light |
+| Wall lighting | ambient light = 0.12 + 0.5 x fraction of segments lit + reveal/surge | The more tubes the brighter the wall, physically believable; a constant wall light makes the light-up lose weight |
+| Floor reflection | mirrored along the floor intersection line, blur 5px, opacity 0.42, fading the farther from the floor | The mask is written in local coordinates before mirroring, and above the intersection line it must be fully transparent |
+| Unlit segments | conditionally not rendered (not opacity 0) | Prerequisite for true stillness at the end and for "not leaking the answer" |
 
-## 参考实现
+## Known pitfalls
+- The demo is a neon sign version (aurora dark stage); when changing to another material (LED segment display, glowing outline), the strike curve and half-bright value must be re-tuned
+- Use light gray for auxiliary text on a dark base: the demo's first version had the top title in dark gray on a deep background, invisible (caught by the P1 self-check)
+- Do not draw a separate radial light spot for the reveal bloom: it forms a dirty bright spot in the middle of the word; let the sign's own wide bloom (shaped like the text) surge once
+- The reflection renders the whole sign twice (two layers of SVG Gaussian blur each pass), doubling the render cost of a single shot; when performance is tight, cut the reflection first
+- Letter count limit: 4-6 letter words are best; with long words the unreadable period is hard to control and the segment count explodes
+- This card lives on the "moment of recognition", so the title must be a word viewers know (a product name / SHIP/LIVE type),
+  a coined word has no "recognition" to speak of
+- Sound: light each segment with a short neon-strike current tick (sparse, volume stepping down), keep only a low-frequency hum during the held breath, one impact on the landing frame + optionally a riser underneath
+
+## Reference implementation
 demos/opening/stroke-segment-build/
-（StrokeSegmentBuild.tsx）
+(StrokeSegmentBuild.tsx)

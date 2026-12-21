@@ -1,54 +1,55 @@
 ---
 name: gradient-word-sweep
-一句话: 黑底标语里关键词被渐变彩光从左到右快速扫过"充能"——波前字符辉光最强向后衰减，填满后字符间勾连细紫红闪电、整词稳态泛光呼吸
-适用: 标语里给单个动词/卖点词充能（Supercharged/faster/AI…）；能量高潮段的文字戏；黑场品牌片的口号帧
-时长: 扫充 ~15–20f（要快）+ 稳态闪电呼吸 1–2s；全段 2.5–3.5s
-能量: 高（一词爆点，前后都该让位）
-标签: effects
+summary: In a black-background slogan a keyword is quickly swept left to right by a gradient colored light to "charge up": the characters at the wavefront glow strongest and decay backward, and once filled, thin purple-red lightning links the characters and the whole word breathes a steady-state bloom
+use_when: Charging up a single verb / selling-point word in a slogan (Supercharged / faster / AI...); text drama in an energy climax section; the slogan frame of a black-field brand video
+duration: sweep charge ~15-20f (must be fast) + steady-state lightning breathing 1-2s; whole segment 2.5-3.5s
+energy: high (a one-word burst point, and what comes before and after should yield)
+tags: effects
 ---
 
-## 意图
-整句白字里只有关键词被"通电"：渐变彩光从左到右快速扫过字符，
-像能量注入——扫过的瞬间最亮（波前尾迹），随后衰减到稳态；
-填满后字符之间跳起勾连的细闪电，词保持泛光呼吸。三个命门：
-**快**（扫充 15–20f，慢了读作进度条）、**波前最亮**（刚点亮的
-字符效果最强，没有这个梯度就是静态渐变裁切）、**辉光克制**
-（AE 式多层泛光但别糊成一团，闪电细而稀疏才是点缀）。
+## Intent
+In a whole sentence of white text only the keyword is "powered on": a gradient colored light sweeps quickly across the characters from left to right,
+like energy being injected. It is brightest at the instant it sweeps past (the wavefront trail), then decays to a steady state;
+once filled, thin lightning arcs between the characters and the word keeps breathing a bloom. Three crux points:
+**fast** (sweep charge 15-20f, slower reads as a progress bar), **brightest at the wavefront** (the freshly lit
+characters have the strongest effect, and without this gradient it is just a static gradient crop), and **restrained glow**
+(AE-style multi-layer bloom, but do not smear it into one mass; the lightning should be thin and sparse to count as an accent).
 
-## 动效核心
-- 渐变填充：关键词做双层文字（白/渐变彩），彩层用从左到右推进的
-  mask 揭开；斜切 mask 边缘略糊（~8% 词宽）
-- 波前尾迹增亮：跟随 mask 前沿一条 ~34% 词宽的增亮带，波前处
-  辉光最强、向后衰减；填充结束后 ~10f 淡出到稳态
-- 辉光：4 层泛光（环境大柔光+中晕+近核+亮核），稳态 opacity
-  0.55–0.72 档（实测：0.75–0.95 档被裁"泛光感有点强"）
-- 闪电：填满后字符间勾连细闪电，紫红系三层描边（外晕 6/中 2.4/
-  亮核 1.4），mulberry32 种子随机跳位闪烁，稀疏零星（不是持续电弧）
-- 禁：填充过程不带跟随移动的光点/星光（实测判例：跟随白色光点读作廉价装饰，删）
-- 带模糊的辉光层不能直接用文字盒做 mask/clip：模糊溢出盒外会被切成矩形"方框光"——
-  demo 把这些层放进四周外扩 90px 的盒子，mask 色标用 `calc(PAD + (100% − 2·PAD)·x)` 换算回文字坐标
-- demo 时长 `GRADIENT_WORD_SWEEP_DURATION = 105`（3.5s）：入场两行错峰 blur-slide，
-  12→30f 扫充，33f 起 7 次排期闪电（末次 ~92f 熄灭），整段极缓推近 1→1.025
+## Motion core
+- Gradient fill: the keyword is built as a two-layer text (white / gradient color), and the color layer is uncovered with a mask advancing
+  from left to right; the slanted mask edge is slightly soft (~8% of the word width)
+- Wavefront trail brightening: a brightening band of ~34% of the word width follows the mask front, with the
+  glow strongest at the wavefront and decaying backward; after the fill ends it fades to the steady state in ~10f
+- Glow: 4 layers of bloom (large ambient soft light + mid halo + near core + bright core), steady-state opacity
+  in the 0.55-0.72 range (measured: the 0.75-0.95 range was rejected with "the bloom feels a bit strong")
+- Lightning: after the fill, thin lightning links the characters, a purple-red family of three stroke layers (outer halo 6 / mid 2.4 /
+  bright core 1.4), mulberry32 seeded random position-jumping flicker, sparse and sporadic (not a continuous arc)
+- Forbidden: no following moving light dots / stars during the fill (measured ruling: a white light dot following along reads as cheap decoration, deleted)
+- A blurred glow layer cannot directly use the text box as a mask / clip: blur spilling outside the box gets cut into a rectangular "box of light";
+  the demo puts these layers into a box extended 90px on all sides, and the mask color stops are converted back to text coordinates with `calc(PAD + (100% - 2*PAD)*x)`
+- Demo duration `GRADIENT_WORD_SWEEP_DURATION = 105` (3.5s): the entrance is two lines with staggered blur-slide,
+  12 -> 30f sweep charge, 7 scheduled lightning strikes from 33f (the last one dying out at ~92f), the whole segment pushes in very slowly 1 -> 1.025
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 扫充时长 | 15–20f | 原片"速度很快"；>28f 读作进度条 |
-| 波前增亮带 | ~34% 词宽，波前最亮向后衰减 | 无梯度＝静态渐变；带太宽＝整词一起亮没有"注入"感 |
-| 稳态泛光 | 4 层 opacity 0.55/0.55/0.62/0.72 | 0.75+ 档被裁太强；辉光层数<3 读作纯色 |
-| 闪电线宽 | 外 6/中 2.4/核 1.4 @1080p | 加倍即被裁"粗"；颜色偏紫红（magenta 216,60,190 系） |
-| 闪电频率 | 稀疏零星（同屏 ≤2 道，间歇 >8f；demo 排期 7 次、同屏 1 道、间隔 ≥4–11f） | 频率高读作电弧故障 |
+| Sweep charge duration | 15-20f | The original video is "very fast"; >28f reads as a progress bar |
+| Wavefront brightening band | ~34% of the word width, brightest at the wavefront and decaying backward | No gradient = a static gradient; a band that is too wide = the whole word lights up together with no sense of "injection" |
+| Steady-state bloom | 4 layers opacity 0.55/0.55/0.62/0.72 | The 0.75+ range was rejected as too strong; fewer than 3 glow layers reads as a flat color |
+| Lightning line width | outer 6 / mid 2.4 / core 1.4 @1080p | Doubling it was rejected as "thick"; color leans purple-red (magenta 216,60,190 family) |
+| Lightning frequency | Sparse and sporadic (<=2 on screen at once, intermittent >8f; demo schedules 7, 1 on screen at once, spacing >=4-11f) | A high frequency reads as an arc fault |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 判例三条（用户逐字意见沉淀）：①填充过程禁跟随光点；②闪电
-  必须紫红+细；③泛光宁弱勿强，波前梯度补足冲击力
-- 与 type-rhythm-sync 分工：那张是节拍；
-  本卡是单词"充能"的能量语义，词必须是句中卖点词
-- 关键词外的正文保持纯白静止——全句都动就没有"只有它通电"的戏
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder assets. The parameters are a tuning
+  starting point, not a production-final setting. The first real use must be
+  re-verified against real assets
+- Three rulings (distilled from the user's verbatim feedback): (1) no following light dots during the fill; (2) lightning
+  must be purple-red + thin; (3) bloom: weaker rather than stronger, with the wavefront gradient making up the impact
+- Division of labor with type-rhythm-sync: that card is a beat;
+  this card is the energy semantics of a single word "charging up", and the word must be the selling-point word in the sentence
+- The body text outside the keyword stays pure white and still: if the whole sentence moves there is no drama of "only it is powered on"
 
-## 参考实现
+## Reference implementation
 demos/typography/gradient-word-sweep/
-（GradientWordSweep.tsx）
-原片出处：clickup-30.mp4
+(GradientWordSweep.tsx)
+Original source: clickup-30.mp4

@@ -1,21 +1,21 @@
-// letterspace-materialize v3 —— 按批次 11 用户意见修正（截图 superhuman，4 张）：
-// ① 字形比例改宽：v2 竖长（60x100），对照终态截图字高≈50/字宽≈58（宽高比≈1.15），
-//    v3 重绘全部骨架字形到 78x64 视框（字面 58x54），方正略宽 + 细笔画 + 大字距；
-// ② 所有字母同时开始同时完成：去掉 v2 的逐字错峰（PER/jitter），全字符同一帧起笔、
-//    pathLength 归一保证不同笔画长度的字母在同一帧齐收（截图 2/3 的全行并行半截态）。
-// v4 质感：底景从"三块模糊色块"重做为暮色湖景——分层天空渐变 + 两层程序山脊（大气透视：远淡近深）
-//    + 宽幅地平线霞光（铺出画外，不露光带两端）+ 水面（天光倒影 + 缓慢漂移的细波光）+ 字标水面倒影；
-//    颗粒防渐变色带；背景极缓推近 3%（远山/近山不同速，微视差），字标本身不位移。
-// 品牌轮：SUPERHUMAN → video-shotcraft（全小写字标），字形库换成 13 个几何小写骨架字形（见 GLYPHS），
-//    描画节奏、同步齐收、底景与时长不变。
+// letterspace-materialize v3: revised per batch 11 user feedback (screenshots of superhuman, 4 of them):
+// 1. glyph proportions made wider: v2 was tall and narrow (60x100); compared with the final-state screenshot the glyph height ≈50 / width ≈58 (aspect ratio ≈1.15),
+//    v3 redraws all skeleton glyphs in a 78x64 viewBox (letter face 58x54), square and slightly wide + thin strokes + wide tracking;
+// 2. all letters start and finish at the same time: v2's per-letter stagger (PER/jitter) is removed, all characters start drawing on the same frame,
+//    and pathLength normalization makes letters with different stroke lengths finish together on the same frame (the half-drawn all-row-in-parallel state of screenshots 2/3).
+// v4 texture: the backdrop is redone from "three blurred color blocks" into a dusk lake scene: a layered sky gradient + two layers of procedural ridges (atmospheric perspective: far pale, near deep)
+//    + a wide horizon glow (extending past the frame so the ends of the light band are not exposed) + water (sky reflection + slowly drifting fine ripples of light) + a water reflection of the wordmark;
+//    grain prevents gradient banding; the background pushes in very slowly by 3% (far / near mountains at different speeds, slight parallax), and the wordmark itself does not move.
+// Brand pass: SUPERHUMAN → vmotion (all-lowercase wordmark), the glyph library is replaced with 13 geometric lowercase skeleton glyphs (see GLYPHS),
+//    with the drawing rhythm, synchronized finish, backdrop and duration unchanged.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { bezier, ramp, EASE, Grain, Vignette } from '../../_fixtures/Polish';
 
-// 品牌轮：字标换成 video-shotcraft（品牌规范要求全小写），骨架字形重绘为几何小写单线体。
-// 统一 64 高视框：基线 y=59、x 高 y=22、升部 y=5（与原大写字面同高），每个字形有自己的宽度 w；
-// 渲染时整体 ×GLYPH_SCALE 放大（小写 x 高比大写矮，放大后与原 SUPERHUMAN 字标同等存在感、整行宽度相近），
-// 笔画宽度反向缩放，屏幕上仍是 5.5px 细线。子笔画顺序 = 描画顺序。
+// Brand pass: the wordmark becomes vmotion (brand rules require all lowercase), and the skeleton glyphs are redrawn as geometric lowercase single-line forms.
+// A unified 64-high viewBox: baseline y=59, x-height y=22, ascender y=5 (the same height as the original uppercase letter faces), each glyph has its own width w;
+// when rendered the whole is scaled up x GLYPH_SCALE (the lowercase x-height is shorter than uppercase, and after scaling it has the same presence as the original SUPERHUMAN wordmark, with a similar whole-row width),
+// the stroke width is scaled inversely, so on screen it is still a 5.5px thin line. Sub-stroke order = drawing order.
 const GLYPHS: Record<string, { w: number; d: string }> = {
   v: { w: 42, d: 'M 4 22 L 21 59 L 38 22' },
   i: { w: 14, d: 'M 7 22 L 7 59 M 7 9.5 L 7 10' },
@@ -32,20 +32,20 @@ const GLYPHS: Record<string, { w: number; d: string }> = {
   f: { w: 26, d: 'M 23 7 C 17 4, 11 6, 11 14 L 11 59 M 3 22 L 22 22' },
 };
 
-const WORD = 'video-shotcraft';
-const GLYPH_SCALE = 1.3; // 视框 → 屏幕放大倍数
-const GLYPH_H = 64 * GLYPH_SCALE; // 字行高（屏幕 px）
-const TRACK = 30; // 字距（屏幕 px）：大字距是本卡身份
-const START = 16;   // 全字符统一起画帧（无错峰）
-const DUR = 52;     // 全字符统一画完帧数（pathLength 归一→同帧齐收）
-export const LETTERSPACE_MATERIALIZE_DURATION = 105; // 静置 16f + 描画 52f + 终态 hold 37f（>1s，R1）
+const WORD = 'vmotion';
+const GLYPH_SCALE = 1.3; // viewBox → on-screen scale factor
+const GLYPH_H = 64 * GLYPH_SCALE; // glyph row height (screen px)
+const TRACK = 30; // letter-spacing (screen px): wide tracking is this card's identity
+const START = 16;   // unified start frame of all characters (no stagger)
+const DUR = 52;     // unified frame count for all characters to finish drawing (pathLength normalized → finish on the same frame)
+export const LETTERSPACE_MATERIALIZE_DURATION = 105; // hold 16f + drawing 52f + final hold 37f (>1s, R1)
 
-const HORIZON = 640; // 水天线 y
-const MARK_Y = 470; // 字标中心 y（落在霞光区，水天线之上）
-// 描画曲线：起笔缓、中段快、收笔略长（手写的落笔→行笔→收笔）
+const HORIZON = 640; // horizon y
+const MARK_Y = 470; // wordmark center y (lands in the glow area, above the horizon)
+// Drawing curve: slow start, fast middle, a slightly long finish (the handwritten touch-down → travel → lift-off)
 const strokeEase = bezier(0.5, 0, 0.3, 1);
 
-// 程序山脊：若干正弦叠加的确定性轮廓（无随机源）
+// Procedural ridges: deterministic contours from stacked sines (no random source)
 const ridge = (seed: number, base: number, amp: number) => {
   const pts: string[] = [];
   for (let x = -60; x <= 1980; x += 20) {
@@ -59,13 +59,13 @@ const ridge = (seed: number, base: number, amp: number) => {
 const FAR_RIDGE = ridge(1.3, HORIZON, 70);
 const NEAR_RIDGE = ridge(4.1, HORIZON + 2, 34);
 
-// 水面细波光：确定性的若干条横向短亮线，缓慢左右漂移
+// Water fine ripples of light: a number of deterministic short horizontal bright lines drifting slowly left and right
 const GLINTS = Array.from({ length: 22 }, (_, i) => {
   const s = Math.sin(i * 91.7) * 43758.5453;
   const r = s - Math.floor(s);
   const s2 = Math.sin(i * 47.3 + 5) * 24634.6345;
   const r2 = s2 - Math.floor(s2);
-  const depth = (i + 0.5) / 22; // 0 = 近水天线，1 = 近画面底
+  const depth = (i + 0.5) / 22; // 0 = near the horizon, 1 = near the bottom of the frame
   return {
     y: HORIZON + 8 + depth * depth * 400,
     x: 960 + (r - 0.5) * (500 + depth * 1100),
@@ -106,23 +106,23 @@ const Word: React.FC<{ e: number; glowAmt: number }> = ({ e, glowAmt }) => (
 export const LetterspaceMaterialize: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 全字符共享同一进度：同时开始、同时完成
+  // all characters share one progress: start at the same time and finish at the same time
   const e = ramp(frame, START, DUR, strokeEase);
-  // 画完瞬间轻微提亮回落（结晶收束）——全字符同帧发生；收笔前 30% 逐渐蓄亮
+  // a slight brightening and fall-back at the instant drawing completes (crystallizing close), happening on the same frame for all characters; gradually charging up in the last 30% before the stroke finishes
   const rise = ramp(frame, START + DUR * 0.7, DUR * 0.3, EASE.swift);
   const fall = 1 - ramp(frame, START + DUR, 14, EASE.out);
   const glowAmt = e >= 1 ? fall : rise;
 
-  // 背景极缓推近：远山 1→1.02，近景/水面 1→1.035（微视差）；字标不动
+  // background very slow push-in: far mountains 1→1.02, near / water 1→1.035 (slight parallax); the wordmark does not move
   const push = ramp(frame, 0, LETTERSPACE_MATERIALIZE_DURATION, EASE.smooth);
   const sFar = 1 + 0.02 * push;
   const sNear = 1 + 0.035 * push;
-  // 霞光随结晶微微升亮（字标"点亮"了天边）
+  // the horizon glow rises slightly with the crystallization (the wordmark "lights up" the sky edge)
   const dawn = 0.85 + 0.15 * ramp(frame, START + DUR * 0.5, DUR, EASE.out);
 
   return (
     <AbsoluteFill style={{ background: '#120f24', overflow: 'hidden' }}>
-      {/* 天空 + 远山（远层） */}
+      {/* sky + far mountains (far layer) */}
       <AbsoluteFill style={{ transform: `scale(${sFar})`, transformOrigin: `50% ${HORIZON}px` }}>
         <AbsoluteFill
           style={{
@@ -130,7 +130,7 @@ export const LetterspaceMaterialize: React.FC = () => {
               `linear-gradient(180deg, #17153a 0%, #24204f 24%, #3a2f63 42%, #5f4270 53%, #8a5878 ${((HORIZON - 14) / 1080) * 100}%, #1c1838 ${(HORIZON / 1080) * 100}%, #0b0a17 100%)`,
           }}
         />
-        {/* 宽幅地平线霞光：椭圆铺出画外，两端无断口 */}
+        {/* wide horizon glow: an ellipse extending past the frame, no break at either end */}
         <div
           style={{
             position: 'absolute', left: -480, right: -480, top: HORIZON - 260, height: 520, opacity: dawn,
@@ -144,17 +144,17 @@ export const LetterspaceMaterialize: React.FC = () => {
               <stop offset="1" stopColor="#3e3260" />
             </linearGradient>
           </defs>
-          {/* 远山：偏亮、偏霞色（大气透视） */}
+          {/* far mountains: lighter, with a glow tint (atmospheric perspective) */}
           <path d={FAR_RIDGE} fill="url(#lm-far)" opacity={0.75} style={{ filter: 'blur(1.2px)' }} />
         </svg>
       </AbsoluteFill>
 
-      {/* 近山 + 水面（近层，推得更快） */}
+      {/* near mountains + water (near layer, pushed faster) */}
       <AbsoluteFill style={{ transform: `scale(${sNear})`, transformOrigin: `50% ${HORIZON}px` }}>
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           <path d={NEAR_RIDGE} fill="#271f43" />
         </svg>
-        {/* 水面：天光倒影（霞光在水里拉长变淡）+ 渐深到画面底 */}
+        {/* water: sky reflection (the glow stretched and fading in the water) + deepening toward the bottom of the frame */}
         <div
           style={{
             position: 'absolute', left: 0, right: 0, top: HORIZON, bottom: 0,
@@ -163,14 +163,14 @@ export const LetterspaceMaterialize: React.FC = () => {
               'linear-gradient(180deg, #2a2346 0%, #18142e 30%, #0d0b1a 100%)',
           }}
         />
-        {/* 水天线一道极细亮边 */}
+        {/* thin bright edge along the horizon */}
         <div
           style={{
             position: 'absolute', left: 0, right: 0, top: HORIZON - 1, height: 2,
             background: 'linear-gradient(90deg, rgba(255,200,210,0) 8%, rgba(255,200,210,0.35) 54%, rgba(255,200,210,0) 92%)',
           }}
         />
-        {/* 细波光：缓慢漂移 */}
+        {/* fine ripples of light: slowly drifting */}
         {GLINTS.map((g, i) => (
           <div
             key={i}
@@ -183,7 +183,7 @@ export const LetterspaceMaterialize: React.FC = () => {
         ))}
       </AbsoluteFill>
 
-      {/* 字标水面倒影：以水天线为轴镜像，低透明 + 轻虚 + 向下渐隐 */}
+      {/* water reflection of the wordmark: mirrored about the horizon, low opacity + slightly soft + fading downward */}
       <div
         style={{
           position: 'absolute', left: 0, right: 0, top: 2 * HORIZON - MARK_Y - GLYPH_H / 2, height: GLYPH_H,
@@ -196,7 +196,7 @@ export const LetterspaceMaterialize: React.FC = () => {
         <Word e={e} glowAmt={glowAmt * 0.5} />
       </div>
 
-      {/* 大字距字标：全字符并行连续描画 */}
+      {/* large-tracking wordmark: all characters drawn continuously in parallel */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: MARK_Y - GLYPH_H / 2, height: GLYPH_H, display: 'flex', justifyContent: 'center' }}>
         <Word e={e} glowAmt={glowAmt} />
       </div>

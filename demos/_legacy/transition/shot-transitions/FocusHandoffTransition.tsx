@@ -1,42 +1,42 @@
-// C 式 虚焦接力（focus-handoff）——前景滑出焦平面（blur 渐深）同时后景反向
-// 收焦入场，焦点当剪辑点。同页面内区块→区块 / 文档长页游览的分段转场。
-// 参考实现（真实纹理）：A/B 都取自**同一张** projects-full 长页——A 景对准
-// 上部网格区（cards，y≈180 起），B 景对准**同一页的下半部**（Perception &
-// Sensing / Research Infra 区块，y≈900 起），模拟"游览同一长页、区块接力"。
-// 节拍：0–24 A hold → 24–40 A 淡出 + blur 0→8px 推出，同时 26–42 B 从 8px→0
-// 收焦 + 淡入 + 反向滑入（错开 2f 起跑——同帧起跑读作整屏糊掉）；两景在交叉
-// 窗口内互为焦点交换 → 42–120 B hold（真静止）。浅景深语言先立后用。
+// C-style focus relay (focus-handoff): the foreground slides out of the focal plane (blur deepens) while the background refocuses
+// in the opposite direction, with focus acting as the edit point. A segment transition for block -> block within one page / touring a long document page.
+// Reference implementation (real textures): A and B both come from **the same** projects-full long page: scene A targets
+// the upper grid area (cards, from y~180), scene B targets **the lower half of the same page** (the
+// Perception & Sensing / Research Infra blocks, from y~900), simulating "touring one long page, blocks relaying".
+// Beats: 0-24 A hold -> 24-40 A fades out + blur 0->8px and pushes out, while 26-42 B goes from 8px->0
+// refocusing + fading in + sliding in the opposite direction (start 2f apart: starting on the same frame reads as the whole screen going blurry); within the crossover
+// window the two scenes trade focus -> 42-120 B hold (truly still). Establish the shallow depth-of-field language first, then use it.
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 
 export const FOCUSHANDOFF_DUR = 120;
 
-const PAGE_H = 1746; // projects-full 的 CSS 高（layout.projects.pageH）
-// A 景观察窗：对准上部网格区（viewport 顶对页面 y=180）
+const PAGE_H = 1746; // CSS height of projects-full (layout.projects.pageH)
+// scene A viewing window: targets the upper grid area (viewport top at page y=180)
 const A_VIEW_Y = -180;
-// B 景观察窗：同一页面的下半部（viewport 顶对页面 y=900，显示
-// Perception & Sensing / Research Infra 区块），viewport 底不超页底
+// scene B viewing window: the lower half of the same page (viewport top at page y=900, showing
+// the Perception & Sensing / Research Infra blocks), viewport bottom does not exceed the page bottom
 const B_VIEW_Y = -900;
 
 const Scene: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // A 景：24→40 淡出 + blur 加深 + 略推出（前景滑出焦平面）
+  // scene A: 24->40 fades out + blur deepens + slight push out (the foreground slides out of the focal plane)
   const aOut = interpolate(frame, [24, 40], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.3, 1),
   });
   const aBlur = aOut * 8;
-  const aDrift = aOut * 60; // 轻微左移，读作"滑出"而非原地淡
+  const aDrift = aOut * 60; // slight leftward shift, reads as "sliding out" and not fading in place
 
-  // B 景：26→42 收焦入场（错开 2f 起跑），8px→0 + 淡入 + 反向滑入
+  // scene B: 26->42 refocus entrance (start 2f apart), 8px->0 + fade in + slide in the opposite direction
   const bIn = interpolate(frame, [26, 42], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.3, 0, 0.2, 1),
   });
   const bBlur = (1 - bIn) * 8;
-  const bDrift = (1 - bIn) * -50; // 反向（从右滑入）
+  const bDrift = (1 - bIn) * -50; // opposite direction (slides in from the right)
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#faf7f2', overflow: 'hidden' }}>
-      {/* A 景：同一页的上半部（网格区） */}
+      {/* scene A: the upper half of the same page (grid area) */}
       <div style={{ position: 'absolute', opacity: 1 - aOut, filter: `blur(${aBlur}px)`, transform: `translateX(${-aDrift}px)` }}>
         <Img
           src={staticFile('legacy-textures/projects-full.png')}
@@ -44,7 +44,7 @@ const Scene: React.FC = () => {
         />
       </div>
 
-      {/* B 景（上层）：同一页的下半部（sections 区），交叉窗口内收焦 */}
+      {/* scene B (upper layer): the lower half of the same page (sections area), refocusing within the crossover window */}
       <div style={{ position: 'absolute', opacity: bIn, filter: `blur(${bBlur}px)`, transform: `translateX(${bDrift}px)` }}>
         <Img
           src={staticFile('legacy-textures/projects-full.png')}

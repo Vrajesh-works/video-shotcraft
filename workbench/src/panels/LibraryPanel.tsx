@@ -12,7 +12,7 @@ import { BGM_LIB, MEDIA_ITEMS } from "../mediaManifest";
 import { PROJ_DIR, PROJ_HAS_MANIFEST, PROJ_LINKED } from "../projMeta";
 import { setDragPayload } from "../dnd";
 import { ThemePanel } from './ThemePanel';
-import { cardName, cardSummary, useT, useTx } from "../i18n";
+import { useT } from "../i18n";
 
 const TABS = [
   { id: "media", key: "lib.tab.media" },
@@ -22,11 +22,11 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-/** 不进动效库的分类：成片单元只在素材 tab；媒体走素材 / 音效 tab；预设幕底卡不进素材库
- *  （已有工程里的幕底 clip 仍由注册表渲染） */
-const NON_MOTION_CATS = new Set(["成片单元", "音频", "素材", "背景"]);
+/** Categories kept out of the motion library: film units appear only in the Media tab; media goes to the Media / SFX tabs; preset background cards are not offered in the library
+ *  (background clips already in a project are still rendered by the registry) */
+const NON_MOTION_CATS = new Set(["Film units", "Audio", "Media", "Background"]);
 
-/** 进入视口才挂载重内容（预览视频 / 实时 Player） */
+/** Mount heavy content only once it enters the viewport (live Player) */
 const useVisible = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -42,7 +42,7 @@ const useVisible = () => {
   return { ref, visible };
 };
 
-/** 进入视口才加载并循环播放的预览视频 */
+/** Preview video that loads and loops only once it enters the viewport (project video media) */
 const LazyLoopVideo: React.FC<{ src: string }> = ({ src }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -79,9 +79,9 @@ const LazyLoopVideo: React.FC<{ src: string }> = ({ src }) => {
   );
 };
 
-/** 没有预渲染视频的卡：可见时用实时 Player 当缩略图——**静止在 45% 处的定妆帧**，鼠标悬停才循环播放。
- *  曾经默认自动循环：十几个 1080p 场景同时跑、闪白转场卡每 0.3s 白一次、字卡每 1.8s 淡出重来，
- *  首屏像在闪光灯下；大图反复解码还刷出一串 EncodingError。 */
+/** Card thumbnail: when visible, a live Player is used, **held on a poster frame at 45%**, and it loops only while the mouse hovers.
+ *  It used to loop automatically: a dozen 1080p scenes running at once, the flash transition card turning white every 0.3s, title cards fading out and restarting every 1.8s,
+ *  so the first screen looked like it was under a strobe; repeated decoding of large images also produced a stream of EncodingError. */
 const LazyCardLoop: React.FC<{ card: CardDef }> = ({ card }) => {
   const themeId = useStore(s => s.project.themeId);
   const themeColors = useStore(s => s.project.themeColors);
@@ -91,7 +91,7 @@ const LazyCardLoop: React.FC<{ card: CardDef }> = ({ card }) => {
   const [hover, setHover] = useState(false);
   const total = Math.max(2, card.durationInFrames);
   const poster = Math.min(total - 1, Math.round(total * 0.45));
-  // .lib-thumb 本身 pointer-events:none（让拖拽落到 .lib-cell 上），悬停监听挂到所属 cell
+  // .lib-thumb itself has pointer-events:none (so drags land on .lib-cell); the hover listeners attach to the owning cell
   useEffect(() => {
     const cell = ref.current?.closest(".lib-cell");
     if (!cell) return;
@@ -152,10 +152,9 @@ const groupBy = <T,>(items: T[], key: (t: T) => string) => {
 
 export const LibraryPanel: React.FC = () => {
   const t = useT();
-  const tx = useTx();
   const setPreview = useStore((s) => s.setPreview);
   const [tab, setTab] = useState<TabId>(PROJ_LINKED ? "media" : "cards");
-  // 折叠分组默认收起，点击标题展开
+  // Groups start collapsed; click the title to expand
   const [openCats, setOpenCats] = useState<Set<string>>(new Set());
   const toggleCat = (cat: string) =>
     setOpenCats((prev) => {
@@ -165,7 +164,7 @@ export const LibraryPanel: React.FC = () => {
       return next;
     });
 
-  /** 网格单元通用外壳：点击=中屏预览，拖拽=上轨 */
+  /** Shared shell of a grid cell: click = preview in the middle panel, drag = put on a track */
   const Cell: React.FC<{
     name: string;
     meta?: string;
@@ -187,20 +186,20 @@ export const LibraryPanel: React.FC = () => {
     </div>
   );
 
-  /** 动效卡网格单元 */
+  /** Grid cell of a motion card */
   const CardCell: React.FC<{ card: CardDef }> = ({ card }) => (
     <Cell
-      name={cardName(card)}
+      name={card.name}
       meta={`${(card.durationInFrames / cardFps(card)).toFixed(1)}s${card.schema.length > 0 ? t("lib.tunable") : ""}`}
-      title={cardSummary(card)}
+      title={card.summary}
       onClick={() => setPreview({ kind: "card", cardId: card.id })}
       payload={{ cardId: card.id }}
     >
-      {card.preview ? <LazyLoopVideo src={`/${card.preview}`} /> : <LazyCardLoop card={card} />}
+      <LazyCardLoop card={card} />
     </Cell>
   );
 
-  /** 音效等无画面素材的列表行 */
+  /** List row for media without visuals, such as SFX */
   const Row: React.FC<{
     dot: string;
     name: string;
@@ -221,7 +220,7 @@ export const LibraryPanel: React.FC = () => {
     </div>
   );
 
-  /** 可折叠分组标题 */
+  /** Collapsible group header */
   const Group: React.FC<{ id: string; label: string; count: number; children: React.ReactNode; defaultOpen?: boolean }> =
     ({ id, label, count, children, defaultOpen }) => {
       const open = defaultOpen ? !openCats.has(id) : openCats.has(id);
@@ -238,13 +237,13 @@ export const LibraryPanel: React.FC = () => {
     };
 
   const motionCards = CARD_LIST.filter((c) => !NON_MOTION_CATS.has(c.category));
-  const projectCards = CARD_LIST.filter((c) => c.category === "成片单元");
+  const projectCards = CARD_LIST.filter((c) => c.category === "Film units");
   const usage = sfxUsage(MANIFEST);
   const projectAudio = MEDIA_ITEMS.filter((m) => m.kind === "audio");
   const projectVisual = MEDIA_ITEMS.filter((m) => m.kind !== "audio");
 
-  // 动效库：工作台原生卡靳前，然后按画廊分类
-  const motionGroups = ["工作台", ...DEMO_CATEGORIES]
+  // Motion library: native workbench cards first, then the demo categories
+  const motionGroups = ["Workbench", ...DEMO_CATEGORIES]
     .map((cat) => ({ cat, cards: motionCards.filter((c) => c.category === cat) }))
     .filter((g) => g.cards.length > 0);
 
@@ -294,7 +293,7 @@ export const LibraryPanel: React.FC = () => {
                   {projectCards.map((card) => (
                     <Cell
                       key={card.id}
-                      name={cardName(card)}
+                      name={card.name}
                       meta={`${(card.durationInFrames / cardFps(card)).toFixed(1)}s${card.schema.length ? t("lib.tunable") : ""}`}
                       onClick={() => setPreview({ kind: "card", cardId: card.id })}
                       payload={{ cardId: card.id }}
@@ -337,7 +336,7 @@ export const LibraryPanel: React.FC = () => {
 
         {tab === "cards" &&
           motionGroups.map((g) => (
-            <Group key={g.cat} id={`cat:${g.cat}`} label={tx(g.cat)} count={g.cards.length} defaultOpen={g.cat === "工作台"}>
+            <Group key={g.cat} id={`cat:${g.cat}`} label={g.cat} count={g.cards.length} defaultOpen={g.cat === "Workbench"}>
               <div className="lib-grid">
                 {g.cards.map((card) => (
                   <CardCell key={card.id} card={card} />

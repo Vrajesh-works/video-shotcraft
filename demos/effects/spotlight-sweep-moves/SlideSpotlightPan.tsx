@@ -1,10 +1,10 @@
-// slide-spotlight-pan v2 —— 按用户截图 clickup03 重做：
-// 紫色光线贴着 UI 面板边缘泛光（先绕左上角竖缘、再沿顶边横走），
-// 聚光头匀速右移，照到处显影、离开处沉暗；面板匀速左滑（相机右摇感）。
-// 用户裁决："紫色的光线是贴着ui界面泛光的，聚光的移动是匀速的"。
+// slide-spotlight-pan v2: redone from the user's screenshot clickup03:
+// a purple line of light blooms against the UI panel's edge (first around the vertical edge at the upper left corner, then running horizontally along the top edge),
+// the spotlight head moves right at constant speed, developing where it shines and sinking dark where it leaves; the panel slides left at constant speed (a feeling of the camera panning right).
+// User ruling: "the purple line of light blooms hugging the UI interface, and the spotlight moves at constant speed".
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, interpolate } from 'remotion';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
 const ink = '#3c3c3a';
 const mid = '#98989a';
@@ -12,8 +12,8 @@ const line = '#e4e4e2';
 
 const PW = 3000;
 const PH = 1400;
-const TOP = 150;   // 面板顶边在屏幕座标的 y
-const CR = 60;     // 面板圆角
+const TOP = 150;   // y of the panel's top edge in screen coordinates
+const CR = 60;     // panel corner radius
 
 const SideRow: React.FC<{ w: number }> = ({ w }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 44 }}>
@@ -41,7 +41,7 @@ const Col: React.FC<{ accent: string; seed: number; w: number }> = ({ accent, se
   </div>
 );
 
-// 超宽面板内容（放大特写级别）：侧栏（顶部 video-shotcraft 标志 + 字标）+ 顶栏 + 三列看板
+// Ultra-wide panel content (close-up magnification level): sidebar (vmotion logo + wordmark at the top) + top bar + three-column kanban
 const WidePanel: React.FC = () => (
   <div style={{
     width: PW, height: PH, background: '#f4f4f3',
@@ -50,8 +50,8 @@ const WidePanel: React.FC = () => (
   }}>
     <div style={{ width: 560, borderRight: `3px solid ${line}`, padding: '52px 48px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 56 }}>
-        {/* 侧栏品牌位：video-shotcraft 标志 + 字标 */}
-        <ShotcraftMark size={46} tone="light" />
+        {/* Sidebar brand slot: vmotion logo + wordmark */}
+        <VmotionMark size={46} tone="light" />
         <div style={{ fontFamily: BRAND.font, fontSize: 27, fontWeight: 700, letterSpacing: '0.03em', lineHeight: 1, color: ink, whiteSpace: 'nowrap' }}>{BRAND.name}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -81,23 +81,23 @@ const WidePanel: React.FC = () => (
 
 export const SlideSpotlightPan: React.FC = () => {
   const frame = useCurrentFrame();
-  // 面板匀速左滑（相机右摇）——严格 linear
+  // The panel slides left at constant speed (camera pans right), strictly linear
   const slide = interpolate(frame, [0, 132], [180, -1100]);
-  // 聚光头在面板本地座标沿顶边匀速右移——严格 linear
-  // 起点在左上角竖缘（负值=还在左缘竖直段），随后转过角沿顶边走
+  // The spotlight head moves right at constant speed along the top edge in panel local coordinates, strictly linear
+  // Start at the vertical edge of the upper left corner (negative = still on the left edge's vertical segment), then turns the corner and runs along the top edge
   const head = interpolate(frame, [0, 132], [-360, 2600]);
-  const onTop = Math.max(0, head);            // 顶边段进度
-  const cornerT = Math.min(1, Math.max(0, (head + 360) / 360)); // 竖缘段 0→1
-  const vertHeadY = TOP + 620 - cornerT * 620; // 左缘光头从下往上爬到角
+  const onTop = Math.max(0, head);            // progress along the top edge segment
+  const cornerT = Math.min(1, Math.max(0, (head + 360) / 360)); // vertical edge segment 0->1
+  const vertHeadY = TOP + 620 - cornerT * 620; // the left-edge light head climbs from bottom to the corner
 
-  // 屏幕座标的光头位置
+  // Light head position in screen coordinates
   const headScreenX = slide + onTop;
-  // 光头在竖缘阶段贴着面板左缘
+  // During the vertical edge phase the light head hugs the panel's left edge
   const leftEdgeX = slide;
 
-  // 竖缘光线强度：角前满、转角后衰减
+  // Vertical edge light intensity: full before the corner, fading after turning the corner
   const vGlow = head < 0 ? 1 : Math.max(0, 1 - head / 900);
-  // 顶边光线强度：转角后满
+  // Top edge light intensity: full after turning the corner
   const hGlow = Math.min(1, Math.max(0, (head + 120) / 240));
 
   const grad = (dir: string, c: string) =>
@@ -105,30 +105,30 @@ export const SlideSpotlightPan: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: '#050409', overflow: 'hidden' }}>
-      {/* 面板层：聚光范围内显影 */}
+      {/* Panel layer: develops within the spotlight range */}
       <div style={{ position: 'absolute', left: 0, top: TOP, transform: `translateX(${slide}px)` }}>
         <WidePanel />
-        {/* 贴面泛光：光头下方的紫光晕染进 UI 顶部（贴着界面泛光的关键层） */}
+        {/* Edge-hugging bloom: the purple glow below the light head bleeds into the top of the UI (the key layer of hugging the interface) */}
         <div style={{
           position: 'absolute', left: onTop - 620, top: -30, width: 1240, height: 380,
           background: 'radial-gradient(ellipse 620px 190px at 50% 0%, rgba(168,95,245,0.5), rgba(140,75,235,0.16) 55%, rgba(0,0,0,0) 78%)',
           filter: 'blur(6px)', opacity: hGlow,
         }} />
-        {/* 左缘贴面泛光（竖缘阶段） */}
+        {/* Left-edge hugging bloom (vertical edge phase) */}
         <div style={{
           position: 'absolute', left: -30, top: vertHeadY - TOP - 320, width: 340, height: 780,
           background: 'radial-gradient(ellipse 170px 390px at 0% 50%, rgba(168,95,245,0.45), rgba(140,75,235,0.14) 55%, rgba(0,0,0,0) 78%)',
           filter: 'blur(6px)', opacity: vGlow,
         }} />
-        {/* 聚光范围外压暗：以光头为中心的显影罩（面板本地座标，跟光头走） */}
+        {/* Darkening outside the spotlight range: a development mask centered on the light head (panel local coordinates, follows the light head) */}
         <div style={{
           position: 'absolute', inset: -60,
           background: `radial-gradient(ellipse 1350px 1000px at ${onTop + 60}px ${(head < 0 ? vertHeadY - TOP : 40) + 260}px, rgba(0,0,0,0) 26%, rgba(0,0,0,0.55) 60%, rgba(5,4,9,0.96) 100%)`,
         }} />
       </div>
 
-      {/* ===== 贴边紫色光线本体（屏幕层，贴着面板边缘） ===== */}
-      {/* 顶边横向光线：三层辉光 + 亮芯，中心=光头 */}
+      {/* ===== Edge-hugging purple light line body (screen layer, hugging the panel edge) ===== */}
+      {/* Top-edge horizontal light line: three layers of glow + bright core, center = light head */}
       <div style={{ opacity: hGlow }}>
         <div style={{
           position: 'absolute', left: headScreenX - 640, top: TOP - 56, width: 1280, height: 112,
@@ -147,7 +147,7 @@ export const SlideSpotlightPan: React.FC = () => {
           background: grad('90deg', '#f6e8ff'), filter: 'blur(1.5px)',
         }} />
       </div>
-      {/* 左上角竖缘光线（起始阶段，贴面板左缘） */}
+      {/* Upper-left vertical-edge light line (initial phase, hugging the panel's left edge) */}
       <div style={{ opacity: vGlow }}>
         <div style={{
           position: 'absolute', left: leftEdgeX - 52, top: vertHeadY - 420, width: 104, height: 840,
@@ -163,7 +163,7 @@ export const SlideSpotlightPan: React.FC = () => {
         }} />
       </div>
 
-      {/* 顶上方黑檐：光带以上纯黑（截图里顶边之上是黑场） */}
+      {/* Black eave above the top: pure black above the light band (above the top edge in the screenshot is a black field) */}
       <div style={{
         position: 'absolute', left: 0, top: 0, width: 1920, height: TOP - 4,
         background: 'linear-gradient(180deg, #050409 78%, rgba(5,4,9,0) 100%)',

@@ -1,11 +1,11 @@
 // origin: vibe-motion/skills remotion-3d-ticker assets/VerticalTicker.tsx
-//         (2026-07-13 扫描，2026-07-15 吸收；改动：items 泛化为 ReactNode、
-//          遮罩高度/透视角/scale/列宽/间距提为 props)
+//         (scanned 2026-07-13, absorbed 2026-07-15; changes: items generalized to ReactNode,
+//          mask height / perspective angle / scale / column width / spacing promoted to props)
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export interface TickerColumn {
-  /** Column content — any ReactNode (screenshot-slice divs, <Img>, text cards…) */
+  /** Column content : any ReactNode (screenshot-slice divs, <Img>, text cards…) */
   items: React.ReactNode[];
   /** Seconds for one full loop (one copy of items scrolling its own height) */
   durationInSeconds: number;
@@ -32,12 +32,12 @@ export interface VerticalTickerProps {
 }
 
 /**
- * 3D 透视多列无限纵向滚动墙。每列 [...items, ...items] 翻倍 +
- * progress 取模 translateY 0→-50%：前半段恰好滚出视口时归零，
- * 后半段与前半段像素级一致，循环点不可见。
- * 接缝无痕的前提：-50% 必须恰等于单副本周期（内容高 + n 个 gap）。
- * 源实现用 flex gap（翻倍后只有 2n-1 个 gap）会差 gap/2 px 跳一下，
- * 这里改为每项 marginBottom = gap，容器高恰为周期两倍。
+ * Multi-column endless vertical scrolling wall in 3D perspective. Each column is doubled as [...items, ...items] +
+ * progress modulo translateY 0->-50%: when the first half has just scrolled out of the viewport it resets to zero,
+ * and the second half is pixel-identical to the first half, so the loop point is invisible.
+ * The premise of a seamless join: -50% must equal exactly one copy's period (content height + n gaps).
+ * The source implementation used flex gap (only 2n-1 gaps after doubling), which is off by gap/2 px and jumps,
+ * so here each item gets marginBottom = gap, and the container height is exactly twice the period.
  */
 export const VerticalTicker: React.FC<VerticalTickerProps> = ({
   columns,
@@ -105,7 +105,7 @@ const Column: React.FC<TickerColumn & { width: number; gap: number }> = ({
 
   const loopFrames = durationInSeconds * fps;
   const progress = (frame % loopFrames) / loopFrames;
-  // up: 0 → -50%; down: -50% → 0（起点即偏移半程，首帧无空白）
+  // up: 0 -> -50%; down: -50% -> 0 (the start is already offset by half a cycle, so no blank first frame)
   const translateY = direction === -1 ? progress * -50 : -50 + progress * 50;
 
   return (

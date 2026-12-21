@@ -1,26 +1,26 @@
-// changelog-scroll-brake —— Changelog 长卷急刹
-// ~34 行条目（行高错落）从下往上高速掠过（快起步 + 指数式长尾减速），
-// 高速段叠纵向运动模糊（速度差分驱动，糊成色带），急刹精准停位后目标行抬升
-// （scale 1.03 + 阴影加深）+ 强调色描边，其余行退暗。f=84 后全静止（66f）。
+// changelog-scroll-brake: Changelog long-scroll hard brake
+// ~34 row entries (rows of varying heights) sweep past at high speed from bottom to top (fast start + exponential long-tail deceleration),
+// the high-speed segment carries vertical motion blur (driven by speed differences, smeared into color bands), and after a hard brake that stops precisely, the target row lifts
+// (scale 1.03 + deeper shadow) + an accent outline, the other rows dim. Everything is still after f=84 (66f).
 //
-// 质感升级：灰色骨架行换成一整年的真实感 changelog（版本号 / 类型标签 / 标题 / 说明 / 日期，按时间
-// 自上而下排列，停点之后是 Planned 路线图条目）；目标行 v2.41 出版级内容 + NEW 徽标；起步从"第 14 帧
-// 瞬间满速"改为 cubic-bezier(0.45,0,0.06,1)（约 5f 拉满速度后长尾刹停）；各向同性 blur 改为沿滚动方向
-// 的纵向 SpeedBlur（横向字形不糊，读作真实运动模糊）；顶部固定页眉 + 上下渐隐遮罩；柔光亮场 + 颗粒。
+// Quality upgrade: the gray skeleton rows become a year-long realistic changelog (version number / type tag / title / description / date, arranged from top to bottom
+// by time, with Planned roadmap entries after the stop point); the target row v2.41 gets publication-grade content + a NEW badge; the start changes from "full speed instantly at frame 14"
+// to cubic-bezier(0.45,0,0.06,1) (about 5f to reach full speed, then a long tail braking to a stop); the isotropic blur becomes a vertical SpeedBlur
+// along the scroll direction (horizontal glyphs stay unblurred, reading as real motion blur); a fixed header on top + top and bottom fade masks; soft-light bright scene + grain.
 import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { G } from '../../_fixtures/Fixtures';
 import { Backdrop, EASE, FONT, Grain, SpeedBlur, bezier, innerHighlight, softShadow, tracking } from '../../_fixtures/Polish';
-import { BRAND, ShotcraftMark } from '../../_fixtures/Brand';
+import { BRAND, VmotionMark } from '../../_fixtures/Brand';
 
-export const CHANGELOG_SCROLL_BRAKE_DURATION = 150; // 静置 14f + 滚动 50f + 抬升 14f + 静止 66f
+export const CHANGELOG_SCROLL_BRAKE_DURATION = 150; // rest 14f + scroll 50f + lift 14f + still 66f
 
 const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
-// 时间轴
-const SCROLL0 = 14; // 前 14f 初始静置（停在长卷顶部）
-const SCROLL1 = 64; // 急刹停位帧
-const LIFT0 = 68; // 目标行抬升开始
+// Timeline
+const SCROLL0 = 14; // first 14f initial rest (stopped at the top of the long scroll)
+const SCROLL1 = 64; // hard-brake stop frame
+const LIFT0 = 68; // target row lift starts
 const LIFT1 = 82;
 
 const COL_W = 1000;
@@ -29,10 +29,10 @@ const GAP = 20;
 const N = 34;
 const TARGET = 28;
 
-// 行高错落（帧确定性：全由 i 决定）
+// Row heights vary (frame-deterministic: all decided by i)
 const rowH = (i: number) => 72 + ((i * 29) % 3) * 22; // 72 / 94 / 116
 
-// 预计算每行 y
+// Precompute each row's y
 const rowY: number[] = [];
 {
   let y = 0;
@@ -42,22 +42,22 @@ const rowY: number[] = [];
   }
 }
 const TARGET_CY = rowY[TARGET] + rowH(TARGET) / 2;
-const END_T = 540 - TARGET_CY; // 目标行停在画面正中
-const START_T = 200; // 起始：长卷顶部在页眉下方
+const END_T = 540 - TARGET_CY; // the target row stops at the exact center of the frame
+const START_T = 200; // start: the top of the long scroll is below the header
 
-// 快起步（~5f 到峰速）+ 长尾指数式减速：高开中收
+// Fast start (~5f to peak speed) + long-tail exponential deceleration: high start, tapering close
 const BRAKE_EASE = bezier(0.45, 0, 0.06, 1);
 const scrollAt = (f: number): number =>
   interpolate(f, [SCROLL0, SCROLL1], [START_T, END_T], { easing: BRAKE_EASE, ...CL });
 
-// ── 假内容：video-shotcraft 一整年的发布记录（自上而下时间递增），停点 = Motion workbench，之后为路线图 ──
+// -- Fake content: vmotion's year of release notes (time increasing from top to bottom), the stop point = Motion workbench, roadmap after it --
 const TITLES = [
   'Crash zoom shot card', 'Faster Remotion renders', 'Fix: audio drift on long renders',
   'Beat grid from any BGM', 'Dolly zoom shot card', 'Real page captures', 'Fix: caption timing at 60 fps',
   'Gallery style filters', 'Whip pans', 'Ink Press template', 'Improved SFX ducking', 'Fix: blur seam on 4K export',
   'Storyboard from a prompt', 'Inline shot previews', 'Poster frame picker', 'Parallax depth layers', 'Fix: font fallback in titles',
   'Beat-synced flash cuts', 'Film grain overlay', 'Lower thirds', 'Faster cold render', 'Fix: mask edge on Safari',
-  'Showcase gallery', 'Light leaks', 'Per-shot color looks', 'Offline asset cache', 'Fix: cursor path smoothing', 'JianYing export',
+  'Sample reel', 'Light leaks', 'Per-shot color looks', 'Offline asset cache', 'Fix: cursor path smoothing', 'Project export',
 ];
 const KINDS = ['Feature', 'Improved', 'Fix'] as const;
 const KIND_STYLE: Record<string, { bg: string; fg: string }> = {
@@ -94,7 +94,7 @@ const Row: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
   const tall = h >= 94;
   const planned = e.kind === 'Planned';
 
-  // 目标行抬升 + 高亮；其余行退暗
+  // target row lifts + highlights; the other rows dim
   const t = interpolate(frame, [LIFT0, LIFT1], [0, 1], { easing: EASE.out, ...CL });
   const lift = isTarget ? t : 0;
   const dim = isTarget ? 0 : t;
@@ -190,13 +190,13 @@ const Row: React.FC<{ i: number; frame: number }> = ({ i, frame }) => {
   );
 };
 
-// 列表上下渐隐：页眉下方与画面底部各一段
+// List top and bottom fade: one section below the header and one at the bottom of the frame
 const LIST_MASK = 'linear-gradient(180deg, transparent 150px, #000 250px, #000 930px, transparent 1060px)';
 
 export const ChangelogScrollBrake: React.FC = () => {
   const frame = useCurrentFrame();
   const T = scrollAt(frame);
-  // 速度差分（px/f）→ 纵向运动模糊
+  // speed difference (px/f) → vertical motion blur
   const v = scrollAt(frame + 0.5) - scrollAt(frame - 0.5);
 
   return (
@@ -220,9 +220,9 @@ export const ChangelogScrollBrake: React.FC = () => {
           </div>
         </SpeedBlur>
       </div>
-      {/* 固定页眉：镜刻标志 + Changelog + 品牌名 */}
+      {/* fixed header: mark + Changelog + brand name */}
       <div style={{ position: 'absolute', left: COL_X, top: 64, width: COL_W, display: 'flex', alignItems: 'baseline', gap: 22 }}>
-        <ShotcraftMark size={50} tone="light" style={{ alignSelf: 'center', marginRight: -4 }} />
+        <VmotionMark size={50} tone="light" style={{ alignSelf: 'center', marginRight: -4 }} />
         <div style={{ fontSize: 52, fontWeight: 720, letterSpacing: tracking(52), color: G.ink1 }}>Changelog</div>
         <div style={{ fontFamily: BRAND.font, fontSize: 30, fontWeight: 600, color: G.ink3, letterSpacing: '0.03em' }}>{BRAND.name}</div>
       </div>

@@ -1,49 +1,37 @@
 ---
 name: riso-print-hits
-一句话: 套印错位冲击帧——riso-misregistration-hit 单发：标题撞停瞬间裂成双色 riso 印版，抖两下"啪"地套准
-适用: 标题/卡片的命中强调，纸墨审美版的"故障闪"；全片 1–2 次的单发高潮
-时长: 4s（120f，单发）
-能量: 高
-标签: typography
+summary: misregistration impact frame: riso-misregistration-hit, a single shot: at the instant the title hard-stops it splits into two-color riso plates, shakes twice and "snaps" into register
+Use for: hit emphasis on a title/card, the paper-and-ink aesthetic version of the "glitch flash"; a single-shot climax once or twice per video
+duration: 4s (120f, single shot)
+energy: high
+tags: typography
 ---
 
-## 意图
-RGB 色散故障闪（impact-feedback C 式的一部分）是荧光屏语言，与纸墨
-调性相克。这张卡给出印刷版平替：元素裂成两份单色 riso 印版（demo：荧光粉 × 蓝；
-multiply 油墨感而非 screen 荧光感，两版套准时叠成深色墨），
-像 risograph 没对准版，抖几下
-"啪"地套准——同样的冲击力，介质想象完全换成纸上油墨。单发：
-撞停瞬间裂版、震荡衰减、硬切套准，给一次命中盖章。demo 是一张 video-shotcraft 的
-双色 riso 宣传海报（「CRAFT IT / LOUD.」+ 三栏卖点，圆章中心是单色版镜刻标志）。
+## Intent
+The RGB chromatic glitch flash (part of impact-feedback form C) is a phosphor-screen language and clashes with a paper-and-ink tone. This card gives a printing equivalent: the element splits into two single-color riso plates (demo: fluorescent pink x blue; a multiply ink feel rather than a screen fluorescent feel, and when the two plates register they stack into a dark ink), like a risograph with misaligned plates, shaking a few times and "snapping" into register: the same impact, with the imagined medium switched entirely to ink on paper. Single shot: the plates split at the instant of the hard stop, oscillate and decay, and hard-cut into register, stamping a hit. The demo is a vmotion two-color riso promo poster ("CRAFT IT / LOUD." + three columns of selling points, with the single-color plate shot-engraving mark at the center of a round stamp).
 
-## 做法
-| 式 | 做法 | 适用 |
+## Method
+| Form | Method | Use for |
 |----|------|------|
-| misregistration-hit 单发 | 标题 8f 撞入撞停，裂两版反向错 ~40px，44f 衰减震荡后硬切套准 + scale 脉冲 + 「ON REGISTER」圆章盖下 | 全片 1–2 次的命中盖章；标题/大字的到位一瞬 |
+| misregistration-hit single shot | The title slams in over 8f and hard-stops, splitting into two plates misaligned in opposite directions by ~40px, and after 44f of decaying oscillation hard-cuts into register + a scale pulse + an "ON REGISTER" round stamp comes down | A hit stamp once or twice per video; the instant a title/big type lands |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 双版 | 两色 riso 油墨：荧光粉 #ff4fa3 + 蓝 #1f5fc4（套准叠成深紫）。`mix-blend-mode: multiply` 叠在再生纸（#f3eee2 + 静态纸纤维/油墨颗粒）上，位移反向；套准即两版归零重合 | multiply 叠出的重影就是"油墨没对准"；screen 叠加立刻变荧光故障；两版选互补色相、套准后叠成近黑最好，别用纯灰（读作阴影） |
-| 错位包络 | `offset = A·cos(2πt/18)·exp(-t/60)`，A=(20,8)px 两版反向（300px 标题）；帧 72 硬切归零 | 命门：套准是**硬切跳变**不是渐收——衰减到 ~11px 残余时啪地归零才有"啪"；纯渐收读不出套准一拍 |
-| 撞入 | 8f Easing.in(cubic) 从画外撞停，命中帧即裂版 | 裂版必须与撞停同帧——晚 2f 就读作两件事 |
-| 套准脉冲 | 归零帧 4f scale 1.03→1；同帧圆章 scale 1.5→1 盖下；命中帧整页 1.2% 顿挫 10f 回落 | 盖章的一拍；省略则套准无重量 |
-| 作用域 | 错版只作用标题，背景（太阳 / 版记 / 信息栏）保持套准 | 整画面全裂读作故障而非印刷 |
-| 收尾 | 套准后 ≥40f 真静止 | R1 |
+| Two plates | two-color riso inks: fluorescent pink #ff4fa3 + blue #1f5fc4 (stacking into deep purple on register). `mix-blend-mode: multiply` over recycled paper (#f3eee2 + static paper fibers / ink grain), displacements in opposite directions; registering means both plates return to zero and coincide | The ghosting stacked by multiply is "the ink not lined up"; screen blending immediately becomes a fluorescent glitch; choose complementary hues for the two plates, ideally stacking to near black on register, and avoid pure gray (it reads as a shadow) |
+| Misregistration envelope | `offset = A·cos(2πt/18)·exp(-t/60)`, A=(20,8)px with the two plates in opposite directions (300px title); hard cut to zero at frame 72 | The lifeline: registration is a **hard-cut jump**, not a gradual convergence: dropping to zero with a snap while still at ~11px residual gives the "snap"; a pure gradual convergence cannot read the beat of registration |
+| Slam in | 8f Easing.in(cubic) slamming from off-screen to a hard stop, and the plates split on the hit frame | The split must be on the same frame as the hard stop: 2f late and it reads as two events |
+| Registration pulse | on the zero frame a 4f scale 1.03 -> 1; on the same frame the round stamp comes down at scale 1.5 -> 1; on the hit frame the whole page hitches 1.2% and falls back over 10f | The stamping beat; omit it and the registration has no weight |
+| Scope | the misregistration applies only to the title, while the background (sun / colophon / info column) stays in register | Splitting the whole picture reads as a glitch rather than printing |
+| Ending | truly still for >=40f after registering | R1 |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- **错位幅度可感性判例（本批实渲）**：词汇表原案 ±5px 在 1920 宽画面
-  正常速度下肉眼几乎不可见——单版 16px/总分离 32px 起步才可感（200–300px 大标题按 20px/40px）；
-  幅度存疑时做极端版给用户看（可感性优先）
-- 本卡与 impact-feedback C（负片冲击帧）语义重叠——纸墨调性片子用本卡、
-  游戏/动漫调性用 C 式，同片不并用（P4）
-- 错位方向一横一纵混合（x 为主 y 少量）更像没对准版；纯横向读作
-  左右晃动
-- 300px 大字配 −0.045em 负字距时，相邻字形的横笔可能恰好相接（如 CRAFT 的 F→T 顶横），
-  两边抗锯齿叠出一条发丝亮缝——给前一个字单独再收 ~0.01em 让两笔重叠即可
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material: the parameters are a tuning starting point, not final from real use, and must be re-verified with real material the first time
+- **Precedent on perceptible misregistration amplitude (real renders of this batch)**: the vocabulary's original ±5px is almost invisible to the naked eye at normal speed in a 1920-wide frame: start at 16px per plate / 32px total separation to be perceptible (for a 200-300px big title use 20px/40px); when the amplitude is in doubt, make an extreme version to show the user (perceptibility first)
+- This card overlaps semantically with impact-feedback C (the negative impact frame): use this card for films with a paper-and-ink tone, use form C for game/anime tones, and never both in one video (P4)
+- A mix of horizontal and vertical misregistration directions (mostly x, a little y) looks more like misaligned plates; purely horizontal reads as a side-to-side wobble
+- With 300px big type at −0.045em negative letter-spacing, the horizontal strokes of adjacent glyphs can happen to meet exactly (such as the top bar from F to T in CRAFT), and the anti-aliasing on both sides stacks into a hairline bright seam: tighten the preceding glyph by another ~0.01em so the two strokes overlap
 
-## 参考实现
+## Reference implementation
 demos/effects/riso-print-hits/
-（RisoMisregistrationHit.tsx）
+(RisoMisregistrationHit.tsx)
