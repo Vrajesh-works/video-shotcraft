@@ -1,6 +1,7 @@
 // Embeds a pre-rendered clip (Manim output, a screen recording) or a still.
 // A clip shorter than its scene holds its last frame; longer clips are cut.
 import {AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
+import {stageBackground} from '../style/tokens';
 import {FONT, MONO} from '../style/fonts';
 import type {StageSceneProps} from './types';
 
@@ -15,7 +16,7 @@ export const MediaScene: React.FC<StageSceneProps> = ({scene, style}) => {
   if (!src) {
     // Missing clip: render a labelled placeholder instead of failing the job.
     return (
-      <AbsoluteFill style={{background: style.page, fontFamily: FONT, alignItems: 'center', justifyContent: 'center'}}>
+      <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, alignItems: 'center', justifyContent: 'center'}}>
         <div style={{border: `2px dashed ${style.grey}`, padding: '48px 64px', textAlign: 'center'}}>
           <div style={{fontSize: 48, fontWeight: 700, color: style.ink}}>{scene.type === 'manim' ? 'Manim clip not rendered' : 'Media missing'}</div>
           <div style={{fontFamily: MONO, fontSize: 24, color: style.grey, marginTop: 16}}>{String(scene.props.scene ?? scene.props.file ?? scene.id)}</div>
@@ -26,7 +27,7 @@ export const MediaScene: React.FC<StageSceneProps> = ({scene, style}) => {
 
   if (isImage(src)) {
     return (
-      <AbsoluteFill style={{background: style.page}}>
+      <AbsoluteFill style={{background: stageBackground(style.page)}}>
         <Img src={staticFile(src)} style={mediaStyle} />
       </AbsoluteFill>
     );
@@ -34,7 +35,7 @@ export const MediaScene: React.FC<StageSceneProps> = ({scene, style}) => {
 
   const playFrames = Math.max(1, Math.min(clipFrames, scene.durationInFrames));
   return (
-    <AbsoluteFill style={{background: style.page}}>
+    <AbsoluteFill style={{background: stageBackground(style.page)}}>
       <Sequence durationInFrames={playFrames} layout="none">
         <OffthreadVideo src={staticFile(src)} muted style={mediaStyle} />
       </Sequence>

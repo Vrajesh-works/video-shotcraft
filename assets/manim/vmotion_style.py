@@ -8,15 +8,15 @@ use the page colour as background and keep one signal-coloured protagonist.
 """
 from manim import config
 
-PAGE = "#EAE9E5"
-PAPER = "#FFFFFF"
-INK = "#111111"
-GREY = "#8A8984"
-RULE = "#C9C7C1"
-SIGNAL = "#E30613"
+PAGE = "#07090D"
+PAPER = "#11151C"
+INK = "#EEF2F8"
+GREY = "#8A93A3"
+RULE = "#1C222C"
+SIGNAL = "#B7F34A"
 
 FONT = "Inter"  # falls back to the system sans if Inter is not installed
-MONO = "IBM Plex Mono"
+MONO = "JetBrains Mono"
 
 config.background_color = PAGE
 

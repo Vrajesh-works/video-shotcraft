@@ -5,7 +5,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {Grid} from '../components/Grid';
 import {ClipText} from '../components/ClipText';
 import {FONT, MONO} from '../style/fonts';
-import {colX, snapEase} from '../style/tokens';
+import {colX, snapEase, stageBackground} from '../style/tokens';
 import type {DiagramEdge, DiagramNode} from '../types';
 import type {StageSceneProps} from './types';
 
@@ -54,7 +54,7 @@ export const DiagramScene: React.FC<StageSceneProps> = ({scene, style}) => {
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} />
       {heading ? (
         <div style={{position: 'absolute', left: colX(0), top: 96}}>
@@ -125,7 +125,7 @@ export const DiagramScene: React.FC<StageSceneProps> = ({scene, style}) => {
               width: w,
               height: h,
               background: n.accent ? style.signal : style.paper,
-              border: `2px solid ${highlight ? (n.accent ? style.signal : style.ink) : style.ink}`,
+              border: `2px solid ${highlight ? (n.accent ? style.signal : style.ink) : style.grey}`,
               clipPath: `inset(${(1 - p) * 100}% 0 0 0)`,
               display: 'flex',
               flexDirection: 'column',
@@ -134,8 +134,8 @@ export const DiagramScene: React.FC<StageSceneProps> = ({scene, style}) => {
               boxSizing: 'border-box',
             }}
           >
-            <div style={{fontSize: 40, fontWeight: 700, letterSpacing: '-0.02em', color: style.ink, lineHeight: 1.05}}>{n.label}</div>
-            {n.sub ? <div style={{fontFamily: MONO, fontSize: 20, color: n.accent ? style.ink : style.grey, marginTop: 8}}>{n.sub}</div> : null}
+            <div style={{fontSize: 40, fontWeight: 700, letterSpacing: '-0.02em', color: n.accent ? style.onSignal : style.ink, lineHeight: 1.05}}>{n.label}</div>
+            {n.sub ? <div style={{fontFamily: MONO, fontSize: 20, color: n.accent ? style.onSignal : style.grey, marginTop: 8}}>{n.sub}</div> : null}
           </div>
         );
       })}

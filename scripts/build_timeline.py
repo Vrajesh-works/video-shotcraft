@@ -26,7 +26,7 @@ from pathlib import Path
 
 from vmcommon import AVATAR, BGM_DIR, SFX_DIR, STUDIO, die, episode_dir, log, out_dir, read_json, write_json
 
-SCENE_TYPES = {"avatar", "title", "bullets", "diagram", "stat", "quote", "manim", "media"}
+SCENE_TYPES = {"avatar", "title", "bullets", "diagram", "stat", "quote", "statement", "manim", "media"}
 MIN_SCENE = 1.2  # seconds
 TAIL = 0.6  # seconds of hold after the last word
 WORDS_PER_SECOND = 2.6  # used only when there is no voice yet (preview renders)
@@ -175,7 +175,7 @@ def main() -> None:
     duration_frames = resolved[-1]["from"] + resolved[-1]["durationInFrames"]
     avatar_frames = sum(r["durationInFrames"] for r in resolved if r["type"] == "avatar")
     share = avatar_frames / max(1, duration_frames)
-    if not 0.18 <= share <= 0.32:
+    if avatar_frames and not 0.18 <= share <= 0.32:
         log(f"WARNING: avatar cut-ins are {share:.0%} of runtime (house rule: 20 to 30 percent)")
 
     cues = (read_json(out / "mouth-cues.json", {}) or {}).get("mouthCues", [])

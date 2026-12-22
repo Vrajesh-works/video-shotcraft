@@ -16,7 +16,8 @@ voice synthesis, no local installs.
 | Path | What |
 |---|---|
 | `/STYLE.md` (repo root) | **the locked house style** every episode uses unless the user says otherwise |
-| `styles/swiss-motion/STYLE.md` | base of the house style: grid, one typeface, one signal colour |
+| `styles/swiss-motion/STYLE.md` | the previous house style (warm grey page, black type, red signal) |
+| `styles/dark-keynote/` | the current house style is based on this one (fetch the library to read it) |
 | `styles/dataviz/STYLE.md` | data storytelling: the chart is the film |
 | `styles/dark-documentary/STYLE.md` | radar sweep documentary: black until scanned, instrument readings |
 | `MY-STYLES.md` | upstream guide for turning a base style into your own |
@@ -29,8 +30,8 @@ voice synthesis, no local installs.
    The Remotion tokens in `studio/src/style/tokens.ts` and the Manim palette in
    `assets/manim/vmotion_style.py` mirror it.
 2. **One-off tweak for one episode** (a different signal colour, say): set
-   `"style": {"signal": "#1F3FFF"}` in that episode's `storyboard.json`. Allowed
-   keys: `page`, `paper`, `ink`, `grey`, `rule`, `signal`. The house style is
+   `"style": {"signal": "#8B7CFF"}` in that episode's `storyboard.json`. Allowed
+   keys: `page`, `paper`, `ink`, `grey`, `rule`, `signal`, `onSignal`. The house style is
    unchanged.
 3. **User wants a different style for a series**: read the base `STYLE.md`
    in full, then follow `MY-STYLES.md` sections 1 to 3 in conversation (one

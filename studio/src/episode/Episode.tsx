@@ -4,7 +4,7 @@ import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {AvatarScene} from '../avatar/AvatarScene';
 import {CaptionRow} from '../components/CaptionRow';
 import {STAGE_SCENES} from '../scenes/registry';
-import {WIPE_FRAMES, colX, resolveStyle} from '../style/tokens';
+import {WIPE_FRAMES, colX, resolveStyle, stageBackground} from '../style/tokens';
 import type {EpisodeProps, Layout} from '../types';
 import {ColorWipe} from './ColorWipe';
 import {ProgressRule, VerticalFrame} from './VerticalFrame';
@@ -15,7 +15,7 @@ export const Episode: React.FC<EpisodeProps & {layout: Layout}> = (props) => {
   const portrait = layout === 'portrait';
 
   return (
-    <AbsoluteFill style={{background: style.page}}>
+    <AbsoluteFill style={{background: stageBackground(style.page)}}>
       {scenes.map((scene) => {
         let body: React.ReactNode;
         if (scene.type === 'avatar') {
@@ -64,7 +64,7 @@ export const Episode: React.FC<EpisodeProps & {layout: Layout}> = (props) => {
 
       {scenes.slice(1).map((scene, i) => (
         <Sequence key={`wipe-${scene.id}`} from={Math.max(0, scene.from - WIPE_FRAMES / 2)} durationInFrames={WIPE_FRAMES} name="wipe">
-          <ColorWipe color={i % 2 === 0 ? style.signal : style.ink} vertical={portrait} />
+          <ColorWipe color={i % 2 === 0 ? style.signal : style.rule} vertical={portrait} />
         </Sequence>
       ))}
 

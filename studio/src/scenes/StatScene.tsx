@@ -2,8 +2,8 @@
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {ClipText} from '../components/ClipText';
 import {Grid} from '../components/Grid';
-import {FONT} from '../style/fonts';
-import {colX, snapEase} from '../style/tokens';
+import {FONT, FONT_TIGHT} from '../style/fonts';
+import {colX, snapEase, stageBackground} from '../style/tokens';
 import type {StageSceneProps} from './types';
 
 export const StatScene: React.FC<StageSceneProps> = ({scene, style}) => {
@@ -14,9 +14,9 @@ export const StatScene: React.FC<StageSceneProps> = ({scene, style}) => {
   const stepped = Math.round(p * steps) / steps;
   const shown = (value * stepped).toLocaleString('en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} />
-      <div style={{position: 'absolute', left: colX(0) - 14, top: 120, fontSize: 420, fontWeight: 800, letterSpacing: '-0.05em', lineHeight: 1, fontVariantNumeric: 'tabular-nums'}}>
+      <div style={{position: 'absolute', left: colX(0) - 14, top: 120, fontFamily: FONT_TIGHT, fontSize: 420, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1, fontVariantNumeric: 'tabular-nums'}}>
         {prefix}
         <span style={{color: style.signal}}>{shown}</span>
         {suffix}

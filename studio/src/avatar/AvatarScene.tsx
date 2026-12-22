@@ -7,7 +7,7 @@ import type {EpisodeStyle, Layout, MouthCue, ResolvedScene} from '../types';
 import {CaptionRow} from '../components/CaptionRow';
 import {Grid} from '../components/Grid';
 import {FONT, MONO} from '../style/fonts';
-import {colX} from '../style/tokens';
+import {colX, stageBackground} from '../style/tokens';
 import {GlbAvatar} from './GlbAvatar';
 import {ProceduralAvatar} from './ProceduralAvatar';
 
@@ -44,7 +44,7 @@ const Presenter: React.FC<AvatarSceneProps & {width: number; height: number}> = 
       ) : (
         <ProceduralAvatar
           cues={cues}
-          ink={style.ink}
+          ink={style.page}
           signal={style.signal}
           paper={style.paper}
           grey={style.grey}
@@ -65,7 +65,7 @@ export const AvatarScene: React.FC<AvatarSceneProps> = (props) => {
   if (layout === 'portrait') {
     // 1080x1920: label band, square presenter panel, large caption below.
     return (
-      <AbsoluteFill style={{background: style.page, fontFamily: FONT}}>
+      <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT}}>
         <Grid color={style.rule} width={1080} height={1920} />
         <div style={{position: 'absolute', left: 64, top: 96, right: 64, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 26, color: style.grey, textTransform: 'uppercase', letterSpacing: '0.05em'}}>
           <span>{series ?? ''}</span>
@@ -90,7 +90,7 @@ export const AvatarScene: React.FC<AvatarSceneProps> = (props) => {
   const panelW = side === 'right' ? 1920 - panelX : colX(6) - 12;
   const textX = side === 'right' ? colX(0) : colX(6) + 12;
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT}}>
       <Grid color={style.rule} />
       <div style={{position: 'absolute', left: panelX, top: 0, width: panelW, height: 1080, background: style.paper}}>
         <div style={{position: 'absolute', left: 0, top: 96, width: 16, height: 120, background: style.signal}} />

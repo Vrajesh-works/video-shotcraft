@@ -5,7 +5,7 @@ import {AbsoluteFill} from 'remotion';
 import {GlbAvatar} from '../avatar/GlbAvatar';
 import {ProceduralAvatar} from '../avatar/ProceduralAvatar';
 import {FONT, MONO} from '../style/fonts';
-import {resolveStyle} from '../style/tokens';
+import {resolveStyle, stageBackground} from '../style/tokens';
 import type {EpisodeProps, MouthCue} from '../types';
 
 const SMILE: MouthCue[] = [{start: 0, end: 3600, value: 'C'}];
@@ -16,13 +16,13 @@ export const Thumbnail: React.FC<EpisodeProps> = (props) => {
   const accent = thumb.accentWord?.toLowerCase();
   const words = thumb.headline.split(/\s+/);
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT}}>
       <div style={{position: 'absolute', right: 0, top: 0, width: 560, height: 720, background: style.paper}}>
         <ThreeCanvas width={560} height={720} style={{position: 'absolute', inset: 0}}>
           {props.avatar.src ? (
             <GlbAvatar src={props.avatar.src} cues={SMILE} rig={props.avatar.rig} framing="close" timeOffset={0} />
           ) : (
-            <ProceduralAvatar cues={SMILE} ink={style.ink} signal={style.signal} paper={style.paper} grey={style.grey} framing="close" timeOffset={0.3} />
+            <ProceduralAvatar cues={SMILE} ink={style.page} signal={style.signal} paper={style.paper} grey={style.grey} framing="close" timeOffset={0.3} />
           )}
         </ThreeCanvas>
       </div>

@@ -3,7 +3,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {ClipText} from '../components/ClipText';
 import {Grid} from '../components/Grid';
 import {FONT, MONO} from '../style/fonts';
-import {colX, snapEase} from '../style/tokens';
+import {colX, snapEase, stageBackground} from '../style/tokens';
 import type {StageSceneProps} from './types';
 
 export const BulletsScene: React.FC<StageSceneProps> = ({scene, style}) => {
@@ -13,7 +13,7 @@ export const BulletsScene: React.FC<StageSceneProps> = ({scene, style}) => {
   // Spread reveals over the first 70 percent of the scene so the last row holds.
   const span = Math.max(12, Math.floor((scene.durationInFrames * 0.7) / n));
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} />
       <div style={{position: 'absolute', left: colX(0), top: 110, width: colX(4) - colX(0)}}>
         <ClipText text={heading} style={{fontSize: 84, fontWeight: 800, letterSpacing: '-0.03em'}} />
