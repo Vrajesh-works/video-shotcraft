@@ -14,7 +14,7 @@ Read `/CLAUDE.md` first if it is not already in context. Style rules live in
 ```
 phone request -> you: script.md + script.txt + storyboard.json (+ manim/*.py)
              -> you: preview stills in this session, push to a branch
-user records script.txt -> uploads episodes/<slug>/voice.mp3 (or .wav) on GitHub
+user records script.txt -> uploads episodes/<slug>/voice.m4a, voice.mp3 or voice.wav on GitHub
              -> Actions: polish voice -> Rhubarb -> librosa -> Manim -> Remotion x2 -> mix
              -> artifact vmotion-<slug>: final-16x9.mp4, final-9x16.mp4, thumb-16x9.png, metadata.md
 ```

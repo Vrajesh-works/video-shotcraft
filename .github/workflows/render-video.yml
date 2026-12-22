@@ -3,7 +3,7 @@ name: Render video
 # Deterministic render engine. No AI models, no API keys: it only runs the
 # scripts and Remotion code already committed to the repo.
 #
-# Trigger: push a voiceover to episodes/<slug>/voice.wav (or voice.mp3), or run
+# Trigger: push a voiceover to episodes/<slug>/voice.wav, voice.mp3 or voice.m4a, or run
 # it by hand from the Actions tab with the episode folder name.
 #
 # Output: one artifact per episode, "vmotion-<slug>", holding
@@ -14,6 +14,7 @@ on:
     paths:
       - 'episodes/*/voice.wav'
       - 'episodes/*/voice.mp3'
+      - 'episodes/*/voice.m4a'
   workflow_dispatch:
     inputs:
       episode:
@@ -72,8 +73,8 @@ jobs:
               if not re.fullmatch(r"[A-Za-z0-9._-]+", name) or not ep.is_dir():
                   print(f"::warning::skipping '{name}': not an episode folder", file=sys.stderr)
                   continue
-              if not any((ep / f).is_file() for f in ("voice.wav", "voice.mp3")):
-                  print(f"::warning::skipping '{name}': no voice.wav or voice.mp3", file=sys.stderr)
+              if not any((ep / f).is_file() for f in ("voice.wav", "voice.mp3", "voice.m4a")):
+                  print(f"::warning::skipping '{name}': no voice.wav, voice.mp3 or voice.m4a", file=sys.stderr)
                   continue
               for need in ("script.txt", "storyboard.json"):
                   if not (ep / need).is_file():
