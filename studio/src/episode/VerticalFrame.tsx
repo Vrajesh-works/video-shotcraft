@@ -1,6 +1,7 @@
 // 9:16 stacking: label band, the full 16:9 stage scaled to the frame width
 // (nothing cropped), and a large caption underneath for phone reading.
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {stageBackground} from '../style/tokens';
 import {CaptionRow} from '../components/CaptionRow';
 import {ClipText} from '../components/ClipText';
 import {Grid} from '../components/Grid';
@@ -21,7 +22,7 @@ export const VerticalFrame: React.FC<{
   const p = scene.props;
   const caption = scene.caption ?? p.headline ?? p.heading ?? p.label ?? p.attribution ?? '';
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} width={1080} height={1920} />
       <div style={{position: 'absolute', left: 64, top: 96, fontFamily: MONO, fontSize: 26, color: style.grey, textTransform: 'uppercase', letterSpacing: '0.05em'}}>
         {series ?? ''}

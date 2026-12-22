@@ -27,7 +27,7 @@ Rules:
 | Grey | `#8A8984` | secondary text |
 | Signal | `#E30613` | the triangle, the one red thing per frame |
 
-These match `/STYLE.md`, `studio/src/style/tokens.ts` and `assets/manim/vmotion_style.py`.
+The logo keeps its own red triangle. The episode look (`/STYLE.md`, `studio/src/style/tokens.ts`, `assets/manim/vmotion_style.py`) uses the dark keynote palette with a lime accent, so use the logo on its own end card or channel art, not inside episode frames.
 
 ## Type
 

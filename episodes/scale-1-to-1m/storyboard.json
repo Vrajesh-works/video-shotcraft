@@ -48,25 +48,25 @@
   "scenes": [
     {
       "id": "hook",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Hook",
       "say": "Your app works great for ten users. Tomorrow it goes viral, and crashes in sixty seconds. Here's how big tech stops that from happening.",
       "props": {
-        "framing": "bust",
-        "side": "right"
-      },
-      "caption": "Ten users fine. A million users, crash."
+        "text": "Ten users fine. A million users, crash.",
+        "accent": "crash.",
+        "kicker": "Hook"
+      }
     },
     {
       "id": "setup",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Setup",
       "say": "I'm Vrajesh, and on Vrajesh Works, I break down complex engineering topics so they actually make sense. Every massive app, Instagram, Uber, Netflix, started on a single computer. System design is just the blueprint for growing that one machine to handle millions of users. In the next six minutes, you'll see the exact steps that make it happen.",
       "props": {
-        "framing": "close",
-        "side": "left"
-      },
-      "caption": "Vrajesh Works"
+        "text": "Every massive app started on one computer.",
+        "accent": "one",
+        "kicker": "Vrajesh Works"
+      }
     },
     {
       "id": "single",
@@ -339,14 +339,14 @@
     },
     {
       "id": "turn1",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Scaling out",
       "say": "Great, your web tier is bulletproof. So what breaks next? Your database.",
       "props": {
-        "framing": "close",
-        "side": "right"
-      },
-      "caption": "Next bottleneck: the database"
+        "text": "So what breaks next? Your database.",
+        "accent": "database.",
+        "kicker": "Next bottleneck"
+      }
     },
     {
       "id": "replicas",
@@ -549,14 +549,14 @@
     },
     {
       "id": "turn2",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Going massive",
       "say": "At this point, your app can easily handle hundreds of thousands of users. To cross a million, you need three final shifts.",
       "props": {
-        "framing": "bust",
-        "side": "left"
-      },
-      "caption": "Three final shifts"
+        "text": "Three final shifts.",
+        "accent": "Three",
+        "kicker": "Going massive"
+      }
     },
     {
       "id": "stateless",
@@ -775,14 +775,14 @@
     },
     {
       "id": "payoff",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Payoff",
       "say": "That's how you go from a single crashing server to an architecture built for a million users, without magic. Here's the one rule to remember for this entire series.",
       "props": {
-        "framing": "close",
-        "side": "right"
-      },
-      "caption": "No magic, just layers"
+        "text": "No magic. Just the next bottleneck.",
+        "accent": "bottleneck.",
+        "kicker": "The rule"
+      }
     },
     {
       "id": "rule",
@@ -796,14 +796,14 @@
     },
     {
       "id": "cta",
-      "type": "avatar",
+      "type": "statement",
       "chapter": "Next episode",
       "say": "In Episode 2, we're zooming right into that very first arrow, how IP addresses, DNS, and HTTP actually get a request to your server in milliseconds. Click the video on screen to watch it next, and I'll see you there.",
       "props": {
-        "framing": "close",
-        "side": "left"
-      },
-      "caption": "Next: DNS and HTTP"
+        "text": "Next: how a request reaches your server.",
+        "accent": "request",
+        "kicker": "Episode 2"
+      }
     }
   ]
 }

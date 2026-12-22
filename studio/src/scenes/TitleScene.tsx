@@ -2,8 +2,8 @@
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {ClipText} from '../components/ClipText';
 import {Grid} from '../components/Grid';
-import {FONT, MONO} from '../style/fonts';
-import {colX, snapEase} from '../style/tokens';
+import {FONT, FONT_TIGHT, MONO} from '../style/fonts';
+import {colX, snapEase, stageBackground} from '../style/tokens';
 import type {StageSceneProps} from './types';
 
 export const TitleScene: React.FC<StageSceneProps> = ({scene, style}) => {
@@ -11,10 +11,10 @@ export const TitleScene: React.FC<StageSceneProps> = ({scene, style}) => {
   const {kicker = '', headline = ''} = scene.props;
   const rise = interpolate(frame, [0, 16], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: snapEase});
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} />
       <div style={{position: 'absolute', left: colX(0) - 18, top: 40, overflow: 'hidden', height: 640}}>
-        <div style={{fontSize: 620, fontWeight: 800, letterSpacing: '-0.06em', lineHeight: 1, color: style.signal, transform: `translateY(${rise * 100}%)`}}>
+        <div style={{fontFamily: FONT_TIGHT, fontSize: 620, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 1, color: style.signal, transform: `translateY(${rise * 100}%)`}}>
           {kicker}
         </div>
       </div>

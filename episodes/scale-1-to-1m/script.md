@@ -2,10 +2,10 @@
 
 Annotated script. `script.txt` holds the same words with every tag and note removed.
 
-[AVATAR] (Hook: Hook, bust, presenter right)
+[STATEMENT] (Hook: Hook, big text, no presenter)
 Your app works great for ten users. Tomorrow it goes viral, and crashes in sixty seconds. Here's how big tech stops that from happening.
 
-[AVATAR] (Setup: Setup, close, presenter left)
+[STATEMENT] (Setup: Setup, big text, no presenter)
 I'm Vrajesh, and on Vrajesh Works, I break down complex engineering topics so they actually make sense. Every massive app, Instagram, Uber, Netflix, started on a single computer. System design is just the blueprint for growing that one machine to handle millions of users. In the next six minutes, you'll see the exact steps that make it happen.
 
 [DIAGRAM] (The single server trap: Browser -> one server holding web app and database)
@@ -29,7 +29,7 @@ Second, horizontal scaling, adding more ordinary machines to share the load. But
 [DIAGRAM] (Scaling out: Users -> load balancer (accent) -> servers 1, 2, 3; server 2 fails, traffic reroutes)
 That's where a load balancer comes in. Think of it as a traffic cop sitting in front of your servers. Every incoming request hits the load balancer first, and it routes traffic evenly to whichever server is healthy and free. If Server 2 crashes, the traffic cop stops sending requests there, and your users never even notice.
 
-[AVATAR] (Scaling out: Section turn, close, presenter right)
+[STATEMENT] (Scaling out: Section turn, big text, no presenter)
 Great, your web tier is bulletproof. So what breaks next? Your database.
 
 [DIAGRAM] (Scaling out: Primary DB syncs to two replicas; reads split across replicas)
@@ -41,7 +41,7 @@ Even with read replicas, fetching the exact same popular data from a database di
 [DIAGRAM] (Caches and CDNs: Tokyo user hits a nearby edge instead of crossing the Pacific)
 Okay, your data is fast now. But what about heavy files, photos, videos, and stylesheets, for a user halfway across the world? Sending a video from a server in Virginia to a phone in Tokyo takes real travel time. That's why apps use a CDN, a Content Delivery Network. It's a global network of edge servers that stores copies of your static files physically close to your users, so images and videos load almost instantly.
 
-[AVATAR] (Going massive: Section turn, bust, presenter left)
+[STATEMENT] (Going massive: Section turn, big text, no presenter)
 At this point, your app can easily handle hundreds of thousands of users. To cross a million, you need three final shifts.
 
 [DIAGRAM] (Going massive: Session cookie moves out of server 1 into a shared store)
@@ -53,11 +53,11 @@ Second, what happens when a user uploads a big video or triggers a thousand emai
 [DIAGRAM] (Going massive: One giant DB splits into shard 1 (A to M) and shard 2 (N to Z))
 Finally, what if your primary database gets so huge that one machine can't even store the data or keep up with writes? You use sharding, splitting your database into smaller pieces across multiple machines. Think of dividing a giant phonebook into A through M on one server, and N through Z on another. Each shard only holds a slice of your users, so your writes scale right alongside your traffic.
 
-[AVATAR] (Payoff: Payoff, close, presenter right)
+[STATEMENT] (Payoff: Payoff, big text, no presenter)
 That's how you go from a single crashing server to an architecture built for a million users, without magic. Here's the one rule to remember for this entire series.
 
 [QUOTE] (Payoff: Rule of the series)
 System design isn't about memorizing buzzwords; it's about spotting the next bottleneck and adding the simplest layer that removes it.
 
-[AVATAR] (Next episode: Outro, close, presenter left)
+[STATEMENT] (Next episode: Outro, big text, no presenter)
 In Episode 2, we're zooming right into that very first arrow, how IP addresses, DNS, and HTTP actually get a request to your server in milliseconds. Click the video on screen to watch it next, and I'll see you there.

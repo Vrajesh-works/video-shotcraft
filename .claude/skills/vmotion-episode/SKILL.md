@@ -60,6 +60,7 @@ on avatar scenes, Manim/media scenes and in 9:16), `props`, and optionally
 | `bullets` | `heading`, `items` (3 to 5) |
 | `diagram` | `heading`, `nodes` [{id, label, x 0..1, y 0..1, sub, accent, w, h}], `edges` [{from, to, label, accent}], `steps` [[ids], ...] where an edge id is `"from->to"` |
 | `stat` | `value`, `decimals`, `prefix`, `suffix`, `label` |
+| `statement` | `text` (one big line), `kicker` (small label), `accent` (one word in the signal colour). Use it in place of `avatar` when an episode has no presenter |
 | `quote` | `quote`, `attribution` |
 | `manim` | `file` (e.g. `manim/sorting.py`), `scene` (class name) |
 | `media` | `src` (file in `episodes/<slug>/media/`), `fit` |

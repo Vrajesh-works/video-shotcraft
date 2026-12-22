@@ -2,13 +2,13 @@ import {AbsoluteFill} from 'remotion';
 import {ClipText} from '../components/ClipText';
 import {Grid} from '../components/Grid';
 import {FONT, MONO} from '../style/fonts';
-import {colX} from '../style/tokens';
+import {colX, stageBackground} from '../style/tokens';
 import type {StageSceneProps} from './types';
 
 export const QuoteScene: React.FC<StageSceneProps> = ({scene, style}) => {
   const {quote = '', attribution = ''} = scene.props;
   return (
-    <AbsoluteFill style={{background: style.page, fontFamily: FONT, color: style.ink}}>
+    <AbsoluteFill style={{background: stageBackground(style.page), fontFamily: FONT, color: style.ink}}>
       <Grid color={style.rule} />
       <div style={{position: 'absolute', left: colX(0), top: 96, width: 16, height: 160, background: style.signal}} />
       <div style={{position: 'absolute', left: colX(1), top: 220, right: 220}}>

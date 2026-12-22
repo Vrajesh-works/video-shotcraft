@@ -15,6 +15,7 @@ export type SceneType =
   | 'diagram'
   | 'stat'
   | 'quote'
+  | 'statement'
   | 'manim'
   | 'media';
 
@@ -61,6 +62,9 @@ export interface SceneProps {
   suffix?: string;
   decimals?: number;
   label?: string;
+  // statement
+  text?: string;
+  accent?: string;
   // quote
   quote?: string;
   attribution?: string;
@@ -90,6 +94,7 @@ export interface EpisodeStyle {
   grey: string;
   rule: string;
   signal: string;
+  onSignal: string; // text colour on signal fills
 }
 
 export interface EpisodeProps {

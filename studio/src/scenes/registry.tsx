@@ -4,6 +4,7 @@ import {DiagramScene} from './DiagramScene';
 import {MediaScene} from './MediaScene';
 import {QuoteScene} from './QuoteScene';
 import {StatScene} from './StatScene';
+import {StatementScene} from './StatementScene';
 import {TitleScene} from './TitleScene';
 import type {StageSceneProps} from './types';
 
@@ -15,6 +16,7 @@ export const STAGE_SCENES: Record<Exclude<SceneType, 'avatar'>, React.FC<StageSc
   diagram: DiagramScene,
   stat: StatScene,
   quote: QuoteScene,
+  statement: StatementScene,
   manim: MediaScene,
   media: MediaScene,
 };
