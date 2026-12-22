@@ -49,6 +49,8 @@ what the content is (relations, numbers, exact motion, sources), not by topic.
   aloud and where to upload the recording.
 - **"Make a Short about X"**: same, in `episodes/<slug>-short/`, 30 to 55
   seconds. Both aspect ratios still render; the 9:16 file is the Short.
+  Long episodes also get their 9:16 cut split into Shorts automatically
+  (`shorts/`, each under 3 minutes, cut at chapter boundaries).
 - **"Change scene N / make the diagram clearer / swap the music"**: edit
   `storyboard.json` (and Manim code), preview, push, then tell the user to run
   "Render video" from the Actions tab with the episode name. No new recording
@@ -88,9 +90,11 @@ episodes/<slug>/
    `Thumbnail-16x9`
 8. `scripts/mix_audio.py`: looped BGM ducked with `sidechaincompress`,
    two-pass loudnorm to -14 LUFS -> `final-16x9.mp4`, `final-9x16.mp4`
+9. `scripts/split_shorts.py`: cuts `final-9x16.mp4` into `shorts/short-NN.mp4`
+   parts under 3 minutes at chapter boundaries, plus `shorts/shorts.md`
 
 Artifact: `vmotion-<slug>` with `final-16x9.mp4`, `final-9x16.mp4`,
-`thumb-16x9.png`, `metadata.md`. `scripts/run_episode.sh` runs the same chain
+`shorts/`, `thumb-16x9.png`, `metadata.md`. `scripts/run_episode.sh` runs the same chain
 locally in a cloud session.
 
 ## The avatar

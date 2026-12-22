@@ -14,7 +14,8 @@ Vmotion turns a topic into a finished YouTube episode without any AI video
 models and without anything installed on your own computer. You message Claude
 from your phone. Claude writes the script and storyboard into this repository.
 You record your own voice and upload it. GitHub Actions then renders a 16:9
-video, a 9:16 Short, a thumbnail and the upload metadata.
+video, a 9:16 version split into Shorts under 3 minutes, a thumbnail and the
+upload metadata.
 
 - **Any genre.** Education, science, history, finance, tutorials, reviews,
   storytelling. Scenes are chosen by what the content is: relations, numbers,
@@ -34,7 +35,7 @@ you (phone)   "make an episode about habits"
 Claude        episodes/<slug>/script.md, script.txt, storyboard.json, manim/*.py
 you           read script.txt aloud, upload episodes/<slug>/voice.mp3
 GitHub Actions  clean voice -> lip sync -> timing map -> Manim -> Remotion x2 -> music mix
-you           download final-16x9.mp4, final-9x16.mp4, thumb-16x9.png, metadata.md
+you           download final-16x9.mp4, final-9x16.mp4, shorts/, thumb-16x9.png, metadata.md
 ```
 
 Details: [episodes/README.md](episodes/README.md) for recording and uploading,

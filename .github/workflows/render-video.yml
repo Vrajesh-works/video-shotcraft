@@ -7,7 +7,7 @@ name: Render video
 # it by hand from the Actions tab with the episode folder name.
 #
 # Output: one artifact per episode, "vmotion-<slug>", holding
-#   final-16x9.mp4, final-9x16.mp4, thumb-16x9.png, metadata.md
+#   final-16x9.mp4, final-9x16.mp4, shorts/ (9:16 parts under 3 min), thumb-16x9.png, metadata.md
 
 on:
   push:
@@ -261,6 +261,13 @@ jobs:
       matrix:
         episode: ${{ fromJSON(needs.detect.outputs.episodes) }}
     steps:
+      - uses: actions/checkout@v4
+
+      - name: FFmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg
+
       - uses: actions/download-artifact@v4
         with:
           pattern: part-${{ matrix.episode }}-*
@@ -275,7 +282,10 @@ jobs:
       - name: Collect files
         run: |
           cp work/metadata.md deliver/
-          ls -la deliver
+          # Shorts: cut the vertical cut into parts under 3 minutes at chapter boundaries.
+          python3 scripts/split_shorts.py --video deliver/final-9x16.mp4 \
+            --timeline work/timeline.json --out-dir deliver/shorts
+          ls -la deliver deliver/shorts
           for f in final-16x9.mp4 final-9x16.mp4 thumb-16x9.png metadata.md; do
             test -s "deliver/$f" || { echo "::error::missing $f"; exit 1; }
           done
@@ -285,6 +295,8 @@ jobs:
             echo "Download the **vmotion-${{ matrix.episode }}** artifact below."
             echo
             cat deliver/metadata.md
+            echo
+            cat deliver/shorts/shorts.md
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -295,5 +307,6 @@ jobs:
             deliver/final-9x16.mp4
             deliver/thumb-16x9.png
             deliver/metadata.md
+            deliver/shorts/
           retention-days: 30
           if-no-files-found: error

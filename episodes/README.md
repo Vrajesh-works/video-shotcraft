@@ -23,6 +23,7 @@ episodes/<slug>/
    (or `voice.m4a` or `voice.wav`). Commit.
 3. Open the Actions tab, "Render video". When it finishes, download the
    `vmotion-<slug>` artifact: `final-16x9.mp4`, `final-9x16.mp4`,
+   `shorts/` (the 9:16 cut split into parts under 3 minutes),
    `thumb-16x9.png`, `metadata.md`.
 
 The GitHub web upload limit is 25 MB per file. A 10 minute MP3 at 128 kbps is
