@@ -62,7 +62,7 @@ jobs:
             else
               files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             fi
-            names=$(printf '%s\n' "$files" | grep -E '^episodes/[^/]+/voice\.(wav|mp3)$' | cut -d/ -f2 | sort -u || true)
+            names=$(printf '%s\n' "$files" | grep -E '^episodes/[^/]+/voice\.(wav|mp3|m4a)$' | cut -d/ -f2 | sort -u || true)
           fi
           NAMES="$names" python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os, re, sys
